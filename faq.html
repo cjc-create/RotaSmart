@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frequently Asked Questions - RotaSmart</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Cairo for Arabic, Plus Jakarta Sans for EN/TR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.48), rgba(67, 49, 98, 0.42) 47%, rgba(32, 33, 43, 0.55));
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(216, 203, 255, 0.28);
+      box-shadow: 
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-input-field {
+      background: rgba(32, 33, 43, 0.38);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+
+    .ios-input-field:focus-within {
+      background: rgba(32, 33, 43, 0.6);
+      border-color: rgba(216, 203, 255, 0.75);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.28);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="bg-[#12131C] text-white font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-purple-500 selection:text-white">
+
+  <!-- Background Image & Overlay Shader -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img 
+      id="bgImage"
+      src="background.jpg" 
+      onerror="this.onerror=null; this.src='./background.png';" 
+      alt="RotaSmart Background" 
+      class="w-full h-full object-cover object-center scale-105 filter brightness-[0.55] saturate-[1.2] transition-all duration-700"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-[#12131C]/65 via-[#181528]/35 to-[#12131C]/90 backdrop-blur-[2px]"></div>
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/25 rounded-full blur-[130px] animate-pulse"></div>
+    <div class="absolute bottom-1/3 right-1/4 w-[28rem] h-[28rem] bg-indigo-600/20 rounded-full blur-[140px]"></div>
+  </div>
+
+  <!-- Page Content Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between p-3 sm:p-6 lg:p-8 max-w-[1440px] mx-auto">
+
+    <!-- Topbar Navigation -->
+    <header class="topbar ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center gap-2.5 sm:gap-3 group">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition-transform">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+        </div>
+        <span class="text-lg sm:text-2xl font-extrabold tracking-tight">
+          Rota<span class="text-purple-300">Smart</span>
+        </span>
+      </a>
+
+      <!-- Right Nav Controls -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <a href="index.html" class="text-xs sm:text-sm font-semibold text-white/80 hover:text-purple-200 transition-colors" data-i18n="navHome">Home</a>
+        <a href="terms.html" class="text-xs sm:text-sm font-semibold text-white/80 hover:text-purple-200 transition-colors" data-i18n="navTerms">Terms</a>
+
+        <!-- Language Selector -->
+        <div class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 text-purple-200">
+          <i data-lucide="languages" class="w-4 h-4 text-purple-300 flex-shrink-0"></i>
+          <select id="languageSelect" onchange="changeLanguage(this.value)" class="bg-transparent text-xs sm:text-sm text-white focus:outline-none cursor-pointer [&>option]:bg-[#20212B] [&>option]:text-white">
+            <option value="en" selected>English</option>
+            <option value="tr">Türkçe</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- FAQ Main Body -->
+    <main class="my-auto py-8 sm:py-12 max-w-4xl mx-auto w-full space-y-8">
+
+      <!-- Header Banner -->
+      <div class="text-center space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-purple-300 bg-purple-500/20 px-3 py-1 rounded-full border border-purple-400/30 inline-block" data-i18n="badgeFaq">Help & Knowledge Base</span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white" data-i18n="faqTitle">
+          Frequently Asked Questions
+        </h1>
+        <p class="text-xs sm:text-sm text-white/80 max-w-xl mx-auto" data-i18n="faqSub">
+          Find instant answers about RotaSmart Escrow payments, student discount verifications, merchant tools, and refund guarantees.
+        </p>
+
+        <!-- Search FAQ Input -->
+        <div class="max-w-md mx-auto pt-2">
+          <div class="ios-input-field rounded-2xl p-3 flex items-center gap-3 shadow-lg">
+            <i data-lucide="search" class="w-4 h-4 text-purple-300 flex-shrink-0"></i>
+            <input type="text" id="faq-search" oninput="filterFaqs()" placeholder="Search questions..." class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none" data-i18n-placeholder="searchPlaceholder">
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Accordions List -->
+      <div id="faq-list" class="space-y-4">
+
+        <!-- Item 1: Escrow Protection -->
+        <div class="ios-glass p-5 rounded-2xl sm:rounded-3xl border border-purple-300/30 space-y-2 faq-item">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left rtl:text-right font-bold text-white text-sm sm:text-base gap-3">
+            <span class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400 flex-shrink-0"></i>
+              <span data-i18n="q1">How does RotaSmart Escrow protection work?</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-purple-300 transition-transform icon-arrow"></i>
+          </button>
+          <div class="faq-content hidden pt-2 text-xs sm:text-sm text-white/80 leading-relaxed border-t border-white/10" data-i18n="a1">
+            When you make a booking or payment, your money is deposited safely into RotaSmart Escrow wallet. The merchant receives the funds only after you arrive and verify the service quality. If any dispute arises, our admin team mediates and guarantees 100% refund protection.
+          </div>
+        </div>
+
+        <!-- Item 2: Student Discount -->
+        <div class="ios-glass p-5 rounded-2xl sm:rounded-3xl border border-purple-300/30 space-y-2 faq-item">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left rtl:text-right font-bold text-white text-sm sm:text-base gap-3">
+            <span class="flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-pink-400 flex-shrink-0"></i>
+              <span data-i18n="q2">How do I claim student discounts?</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-purple-300 transition-transform icon-arrow"></i>
+          </button>
+          <div class="faq-content hidden pt-2 text-xs sm:text-sm text-white/80 leading-relaxed border-t border-white/10" data-i18n="a2">
+            Simply upload your university student ID card in your user profile settings (`index.html`). Once verified, a 15% discount tag will automatically apply at checkout for all participating hotels, cafes, tours, and student housing offers.
+          </div>
+        </div>
+
+        <!-- Item 3: Merchant Selling -->
+        <div class="ios-glass p-5 rounded-2xl sm:rounded-3xl border border-purple-300/30 space-y-2 faq-item">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left rtl:text-right font-bold text-white text-sm sm:text-base gap-3">
+            <span class="flex items-center gap-2">
+              <i data-lucide="store" class="w-5 h-5 text-purple-400 flex-shrink-0"></i>
+              <span data-i18n="q3">Can one seller manage multiple business types (Hotel, Cafe, Guide)?</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-purple-300 transition-transform icon-arrow"></i>
+          </button>
+          <div class="faq-content hidden pt-2 text-xs sm:text-sm text-white/80 leading-relaxed border-t border-white/10" data-i18n="a3">
+            Yes! Merchants can switch between different business entities (e.g. Hotel Suites, Student Cafes, Local Tour Guiding) from the seller dashboard (`seller-dashboard.html`) and list custom offers with flexible pricing structures (per hour, per night, or per combo meal).
+          </div>
+        </div>
+
+        <!-- Item 4: Refund Policy -->
+        <div class="ios-glass p-5 rounded-2xl sm:rounded-3xl border border-purple-300/30 space-y-2 faq-item">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left rtl:text-right font-bold text-white text-sm sm:text-base gap-3">
+            <span class="flex items-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+              <span data-i18n="q4">What is the refund & cancellation policy?</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-purple-300 transition-transform icon-arrow"></i>
+          </button>
+          <div class="faq-content hidden pt-2 text-xs sm:text-sm text-white/80 leading-relaxed border-t border-white/10" data-i18n="a4">
+            Cancellations made 24 hours prior to service date are eligible for full automatic refunds directly back to your RotaSmart wallet. If service quality fails to meet description, users can open a dispute case for admin intervention.
+          </div>
+        </div>
+
+        <!-- Item 5: Wallet Deposits -->
+        <div class="ios-glass p-5 rounded-2xl sm:rounded-3xl border border-purple-300/30 space-y-2 faq-item">
+          <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left rtl:text-right font-bold text-white text-sm sm:text-base gap-3">
+            <span class="flex items-center gap-2">
+              <i data-lucide="wallet" class="w-5 h-5 text-amber-400 flex-shrink-0"></i>
+              <span data-i18n="q5">Which payment methods are supported?</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-purple-300 transition-transform icon-arrow"></i>
+          </button>
+          <div class="faq-content hidden pt-2 text-xs sm:text-sm text-white/80 leading-relaxed border-t border-white/10" data-i18n="a5">
+            We support Credit/Debit cards (Visa, MasterCard, Troy), Papara, Ziraat Mobile, and USDT Crypto wallet deposits directly through our platform.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Support Callout Box -->
+      <div class="ios-glass p-6 rounded-3xl text-center space-y-3 border border-purple-300/40">
+        <h3 class="font-bold text-white text-base" data-i18n="supportTitle">Still have questions?</h3>
+        <p class="text-xs text-white/80" data-i18n="supportSub">Our 24/7 support team is here to assist students, travelers, and merchants.</p>
+        <button onclick="alert('Connecting to RotaSmart Live Support...')" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white shadow-lg shadow-purple-600/30 transition-all" data-i18n="btnSupport">Contact Live Support</button>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 text-xs text-white/70 font-medium">
+      <span>© 2026 RotaSmart — Help Center & FAQ</span>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript Translations & Accordion Logic -->
+  <script>
+    const translations = {
+      en: {
+        navHome: "Home",
+        navTerms: "Terms",
+        badgeFaq: "Help & Knowledge Base",
+        faqTitle: "Frequently Asked Questions",
+        faqSub: "Find instant answers about RotaSmart Escrow payments, student discount verifications, merchant tools, and refund guarantees.",
+        searchPlaceholder: "Search questions...",
+        q1: "How does RotaSmart Escrow protection work?",
+        a1: "When you make a booking or payment, your money is deposited safely into RotaSmart Escrow wallet. The merchant receives the funds only after you arrive and verify the service quality. If any dispute arises, our admin team mediates and guarantees 100% refund protection.",
+        q2: "How do I claim student discounts?",
+        a2: "Simply upload your university student ID card in your user profile settings. Once verified, a 15% discount tag will automatically apply at checkout for all participating hotels, cafes, tours, and student housing offers.",
+        q3: "Can one seller manage multiple business types (Hotel, Cafe, Guide)?",
+        a3: "Yes! Merchants can switch between different business entities (e.g. Hotel Suites, Student Cafes, Local Tour Guiding) from the seller dashboard and list custom offers with flexible pricing structures (per hour, per night, or per combo meal).",
+        q4: "What is the refund & cancellation policy?",
+        a4: "Cancellations made 24 hours prior to service date are eligible for full automatic refunds directly back to your RotaSmart wallet. If service quality fails to meet description, users can open a dispute case for admin intervention.",
+        q5: "Which payment methods are supported?",
+        a5: "We support Credit/Debit cards (Visa, MasterCard, Troy), Papara, Ziraat Mobile, and USDT Crypto wallet deposits directly through our platform.",
+        supportTitle: "Still have questions?",
+        supportSub: "Our 24/7 support team is here to assist students, travelers, and merchants.",
+        btnSupport: "Contact Live Support"
+      },
+      tr: {
+        navHome: "Anasayfa",
+        navTerms: "Şartlar",
+        badgeFaq: "Yardım ve Bilgi Merkezi",
+        faqTitle: "Sıkça Sorulan Sorular",
+        faqSub: "RotaSmart Escrow ödemeleri, öğrenci indirimi doğrulamaları, satıcı araçları ve iade garantisi hakkında hızlı yanıtlar bulun.",
+        searchPlaceholder: "Soru arayın...",
+        q1: "RotaSmart Escrow koruması nasıl çalışır?",
+        a1: "Bir rezervasyon veya ödeme yaptığınızda, paranız güvende tutulmak üzere RotaSmart Escrow cüzdanına aktarılır. Satıcı, yalnızca hizmeti alıp onayladıktan sonra ödemeyi alır. Bir anlaşmazlık durumunda yönetici ekibimiz müdahale eder ve %100 iade güvencesi sağlar.",
+        q2: "Öğrenci indiriminden nasıl yararlanabilirim?",
+        a2: "Kullanıcı profilinizden üniversite öğrenci kimlik kartınızı yüklemeniz yeterlidir. Doğrulandıktan sonra, tüm katılımcı otel, kafe, tur ve öğrenci evi ilanlarında %15 indirim otomatik olarak uygulanır.",
+        q3: "Bir satıcı birden fazla işletme türü (Otel, Kafe, Rehber) yönetebilir mi?",
+        a3: "Evet! Satıcılar, satıcı panelinden farklı işletme profilleri arasında geçiş yapabilir ve saatlik, günlük veya menü bazlı esnek fiyatlandırma ile ilan oluşturabilirler.",
+        q4: "İade ve iptal politikası nedir?",
+        a4: "Hizmet tarihinden 24 saat önce yapılan iptallerde tutar RotaSmart cüzdanınıza anında ve eksiksiz iade edilir. Hizmet kalitesi açıklamayla uyuşmazsa anlaşmazlık talebi açabilirsiniz.",
+        q5: "Hangi ödeme yöntemleri destekleniyor?",
+        a5: "Kredi/Banka kartları (Visa, MasterCard, Troy), Papara, Ziraat Mobil ve USDT Kripto cüzdan yatırımlarını destekliyoruz.",
+        supportTitle: "Hala sorularınız mı var?",
+        supportSub: "7/24 destek ekibimiz öğrencilere, gezginlere ve satıcılara yardımcı olmaya hazır.",
+        btnSupport: "Canlı Desteğe Bağlan"
+      },
+      ar: {
+        navHome: "الرئيسية",
+        navTerms: "الشروط",
+        badgeFaq: "مركز المساعدة والمعرفة",
+        faqTitle: "الأسئلة الشائعة",
+        faqSub: "إجابات فورية حول نظام حماية Escrow، توثيق خصومات الطلاب، أدوات التجار، وسياسة ضمان استرداد الأموال.",
+        searchPlaceholder: "ابحث عن سؤال...",
+        q1: "كيف يعمل نظام الحماية الضامنة Escrow؟",
+        a1: "عند قيامك بالحجز والدفع، يتم إيداع مبلغك في محفظة RotaSmart Escrow بأمان. ولا يتم تسليم المبلغ للتاجر إلا بعد وصولك وتأكيد جودة الخدمة. وفي حال وجود خلاف يتدخل فريق الإدارة لضمان استرداد حقك بالكامل.",
+        q2: "كيف أحصل على خصم الطلاب؟",
+        a2: "قم برفع بطاقة الطالب الجامعية في إعدادات ملفك الشخصي. وبمجرد التوثيق يتم تطبيق خصم 15% تلقائياً عند الدفع لجميع الفنادق والمقاهي والجولات والسكن الطلابي المشارك.",
+        q3: "هل يمكن للبائع إدارة أكثر من نشاط (فندق، مقهى، مرشد)؟",
+        a3: "نعم! يمكن للبائع التنقل بين أنشطته التجارية المختلفة من لوحة تحكم البائع وإضافة خدمات بأسعار مرنة (بالساعة، بالليلة، أو بالوجبة).",
+        q4: "ما هي سياسة الإلغاء واسترداد الأموال؟",
+        a4: "الإلغاء قبل 24 ساعة من موعد الخدمة يمنحك استرداداً كاملاً وتلقائياً لمحفظتك. وفي حال عدم مطابقة الخدمة للمواصفات يمكن فتح طلب نزاع.",
+        q5: "ما هي طرق الدفع المدعومة؟",
+        a5: "ندعم البطاقات البنكية (فيزا، ماستركارد، ترcheck)، بابارا، زراعات بنك، وإيداع USDT عبر الكريبتو مباشرة.",
+        supportTitle: "هل لديك أسئلة أخرى؟",
+        supportSub: "فريق الدعم الفني متواجد 24/7 لمساعدة الطلاب والمسافرين والتجار.",
+        btnSupport: "التواصل مع الدعم المباشر"
+      }
+    };
+
+    let activeLang = 'en';
+
+    function changeLanguage(lang) {
+      activeLang = translations[lang] ? lang : 'en';
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[activeLang][key]) el.innerHTML = translations[activeLang][key];
+      });
+
+      lucide.createIcons();
+    }
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const content = item.querySelector('.faq-content');
+      const arrow = item.querySelector('.icon-arrow');
+
+      content.classList.toggle('hidden');
+      arrow.classList.toggle('rotate-180');
+    }
+
+    function filterFaqs() {
+      const q = document.getElementById('faq-search').value.toLowerCase();
+      document.querySelectorAll('.faq-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? 'block' : 'none';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

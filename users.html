@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Kullanıcı ve Satıcı Yönetim Merkezi</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (EN/TR) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND MATCHING MAIN DASHBOARD / HERO
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.74));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 0.75rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Keystroke Impulse Animation while typing */
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.01) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Field Label float-glow on focus */
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, CARDS, TABLE & INTERACTIVE KEYFRAMES
+       ========================================================================= */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes tableRowReveal {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.2) rotate(-8deg); }
+      75% { transform: scale(0.95) rotate(4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes pulseGlowPurple {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(151, 113, 240, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(151, 113, 240, 0); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animation Utility Classes */
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-section-left { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards; }
+    .animate-section-right { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
+    .animate-footer-enter { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; }
+    .animate-pop-in { animation: popIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-field-swap { animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.20s forwards; }
+    .stagger-4 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards; }
+
+    .table-row-anim {
+      opacity: 0;
+      animation: tableRowReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Stat Cards with Shimmer & Hover Lift */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px) scale(1.012);
+      border-color: rgba(216, 203, 255, 0.55);
+      box-shadow: 0 16px 34px rgba(121, 86, 216, 0.24);
+    }
+
+    .stat-card:hover::after {
+      animation: shimmerSweep 0.85s ease forwards;
+    }
+
+    .stat-card:hover .stat-icon-wrap {
+      animation: iconSpring 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.54);
+    }
+
+    .modal-tab {
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-tab:hover:not(.active) {
+      transform: translateY(-1px);
+    }
+
+    .modal-tab.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #9771F0;
+      box-shadow: 0 6px 18px rgba(121, 86, 216, 0.45);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER (Exact Match with wallet-topup — Crisp, Vibrant, Animated) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg';" alt="" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.62] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/35 to-ink/85"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[16%] left-[12%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[28%] right-[16%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[26%] left-[24%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[18%] right-[20%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-purpleBright/25"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass animate-header-enter rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/85 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white hover:-translate-y-0.5 active:scale-95 transition-all shrink-0 group" data-i18n-title="backToAdmin" title="Yönetici Paneline Dön">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Kullanıcı & Satıcı Yönetim Merkezi</h1>
+            <span class="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purpleAccent/30 text-lavender border border-purpleBright/40" style="animation: pulseGlowPurple 3s infinite;">ADMIN • USERS</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Tüm kullanıcı ve satıcı hesaplarını arayın, düzenleyin, engelleyin ve analiz edin</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button type="button" onclick="loadUsers(this)" class="ios-glass px-3 py-2 rounded-xl sm:rounded-2xl text-xs font-extrabold text-lavender hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 border border-purpleBright/35 flex items-center gap-1.5 transition-all group">
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 transition-transform duration-500"></i>
+          <span class="hidden sm:inline" data-i18n="btnRefresh">Yenile</span>
+        </button>
+        <!-- Export CSV -->
+        <button type="button" onclick="exportToCSV()" class="ios-glass px-3 py-2 rounded-xl sm:rounded-2xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 hover:-translate-y-0.5 active:scale-95 border border-emeraldAccent/35 flex items-center gap-1.5 transition-all group">
+          <i data-lucide="download" class="w-4 h-4 group-hover:translate-y-0.5 transition-transform"></i>
+          <span class="hidden sm:inline" data-i18n="btnExport">CSV Dışa Aktar</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+          </button>
+          <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. DETAILED ACCOUNT & LOGIN ANALYTICS (WITH PERCENTAGES) -->
+    <section aria-label="Account Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Accounts (Users vs Merchants) -->
+      <div class="stat-card stagger-1 ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotal">Toplam Kayıtlı Hesap</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
+          </div>
+          <div class="stat-icon-wrap w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statRegular">Normal Kullanıcılar</span>
+            <span class="font-extrabold text-white"><span id="st-regular">0</span> <span id="st-regular-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statMerchant">Satıcılar / Tacirler</span>
+            <span class="font-extrabold text-white"><span id="st-merchant">0</span> <span id="st-merchant-pct" class="text-[11px] font-black text-purpleBright ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="bar-regular" class="bg-sky-400 h-full transition-all duration-700 ease-out" style="width: 50%"></div>
+            <div id="bar-merchant" class="bg-purpleBright h-full transition-all duration-700 ease-out" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Login Activity & Session Metrics -->
+      <div class="stat-card stagger-2 ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-emeraldAccent/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-200/90" data-i18n="statLoginToday">Bugün Giriş Yapanlar</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-login-today" class="text-2xl sm:text-3xl font-black text-emeraldAccent">0</h3>
+              <span id="st-login-today-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-emeraldAccent/20 text-emeraldAccent">0%</span>
+            </div>
+          </div>
+          <div class="stat-icon-wrap w-11 h-11 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="log-in" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statLoginWeek">Son 7 Günde Aktif</span>
+            <span class="font-extrabold text-white"><span id="st-login-week">0</span> <span id="st-login-week-pct" class="text-[11px] font-black text-emeraldAccent ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: KYC Verification Breakdown -->
+      <div class="stat-card stagger-3 ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-amber-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-amber-200/90" data-i18n="statVerified">Onaylı (KYC) Hesaplar</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-verified" class="text-2xl sm:text-3xl font-black text-white">0</h3>
+              <span id="st-verified-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0%</span>
+            </div>
+          </div>
+          <div class="stat-icon-wrap w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statUnverified">Doğrulama Bekleyen</span>
+            <span class="font-extrabold text-amber-300"><span id="st-unverified">0</span> <span id="st-unverified-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statNewWeek">Bu Hafta Kayıt Olan</span>
+            <span class="font-extrabold text-white"><span id="st-new">0</span> <span id="st-new-pct" class="text-[11px] font-black text-lavender ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Account Status -->
+      <div class="stat-card stagger-4 ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-rose-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-rose-200/90" data-i18n="statBanned">Engelli / Dondurulan</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-banned" class="text-2xl sm:text-3xl font-black text-rose-400">0</h3>
+              <span id="st-banned-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300">0%</span>
+            </div>
+          </div>
+          <div class="stat-icon-wrap w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+            <i data-lucide="shield-ban" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statActiveAccounts">Aktif Durumdaki Hesaplar</span>
+            <span class="font-extrabold text-emeraldAccent"><span id="st-active">0</span> <span id="st-active-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SEARCH & MULTI-DIMENSIONAL FILTERS -->
+    <div class="ios-glass animate-section-left p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+      <div class="input-anim-wrapper flex-1 min-w-[260px]">
+        <div class="flex items-center gap-2.5 ios-input-field px-3.5 py-2.5 rounded-xl text-xs">
+          <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+          <input type="text" id="searchInput" oninput="triggerTypingFX(this.parentElement); applyFilters();" data-i18n-placeholder="phSearch" placeholder="İsim, kullanıcı adı, e-posta, telefon, mağaza adı veya #ID ile ara..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+        </div>
+        <span class="typing-beam"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="filterType" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllTypes">Tüm Hesap Türleri</option>
+          <option value="user" data-i18n="typeUser">Normal Kullanıcı</option>
+          <option value="merchant" data-i18n="typeMerchant">Satıcı / Tacir</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllStatus">Tüm Durumlar</option>
+          <option value="active" data-i18n="statusActive">Aktif</option>
+          <option value="banned" data-i18n="statusBanned">Engelli</option>
+        </select>
+
+        <select id="filterVerified" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllVerification">Doğrulama (Tümü)</option>
+          <option value="verified" data-i18n="verifiedOnly">Onaylı (KYC)</option>
+          <option value="unverified" data-i18n="unverifiedOnly">Onaysız</option>
+        </select>
+
+        <button type="button" onclick="resetFilters()" class="p-2.5 rounded-xl ios-input-field text-lavender hover:text-white active:scale-95 transition-all group" data-i18n-title="btnResetFilters" title="Filtreleri Sıfırla">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 group-hover:-rotate-90 transition-transform duration-300"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. USERS & MERCHANTS MANAGEMENT TABLE -->
+    <p id="usersLoadStatus" role="status" aria-live="polite" class="hidden animate-field-swap rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"></p>
+    <div class="ios-glass animate-section-right rounded-3xl overflow-hidden border border-purpleBright/25">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-xs border-collapse">
+          <thead>
+            <tr class="text-gray-300 bg-white/5 border-b border-white/10 font-extrabold">
+              <th class="p-3.5" data-i18n="thUser">Kullanıcı / Mağaza</th>
+              <th class="p-3.5" data-i18n="thContact">İletişim</th>
+              <th class="p-3.5" data-i18n="thType">Hesap Türü</th>
+              <th class="p-3.5" data-i18n="thLocation">Ülke & Şehir</th>
+              <th class="p-3.5" data-i18n="thLogin">Son Giriş & Oturum</th>
+              <th class="p-3.5" data-i18n="thVerified">Doğrulama</th>
+              <th class="p-3.5" data-i18n="thStatus">Durum</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyTableState" class="hidden animate-pop-in p-12 text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 text-lavender flex items-center justify-center mx-auto">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white" data-i18n="emptyTitle">Eşleşen kullanıcı bulunamadı</h3>
+        <p class="text-xs text-gray-400" data-i18n="emptyDesc">Arama kelimesini veya filtre seçeneklerini değiştirerek tekrar deneyin.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="animate-footer-enter text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Kullanıcı ve Satıcı Yönetim Merkezi</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: EDIT USER / MERCHANT MODAL                                   -->
+  <!-- ===================================================================== -->
+  <div id="editUserModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="ios-glass animate-pop-in max-w-4xl w-full rounded-3xl p-5 sm:p-6 space-y-4 border border-purpleBright/45 max-h-[92vh] flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modal_avatar" class="w-11 h-11 rounded-2xl bg-purpleAccent/30 text-lavender font-black flex items-center justify-center text-base border border-purpleBright/40 shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="modal_user_name" class="font-black text-base text-white truncate">...</h3>
+              <span id="modal_role_badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purpleAccent/25 text-lavender"></span>
+            </div>
+            <p id="modal_user_id" class="text-[11px] font-mono text-gray-400">#ID</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('editUserModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-gray-300 hover:text-white flex items-center justify-center text-lg transition-all">&times;</button>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs shrink-0">
+        <button type="button" onclick="toggleUserBanFromModal()" id="btnModalBan" class="p-2.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white hover:-translate-y-0.5 active:scale-95 font-extrabold border border-rose-400/35 flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+          <span id="btnModalBanText">Engelle / Kaldır</span>
+        </button>
+        <button type="button" onclick="toggleUserVerifyFromModal()" id="btnModalVerify" class="p-2.5 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink hover:-translate-y-0.5 active:scale-95 font-extrabold border border-emeraldAccent/35 flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+          <span id="btnModalVerifyText">Doğrula / İptal</span>
+        </button>
+        <button type="button" onclick="openSendNotificationModal()" class="p-2.5 rounded-xl bg-purpleAccent/25 text-lavender hover:bg-purpleAccent hover:text-white hover:-translate-y-0.5 active:scale-95 font-extrabold border border-purpleBright/35 flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+          <span data-i18n="btnSendNotif">Bildirim Gönder</span>
+        </button>
+        <button type="button" onclick="deleteUserFromModal()" class="p-2.5 rounded-xl bg-white/10 text-gray-200 hover:bg-rose-600 hover:text-white hover:-translate-y-0.5 active:scale-95 font-extrabold flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span data-i18n="btnDeleteAccount">Hesabı Sil</span>
+        </button>
+      </div>
+
+      <!-- 7 Tabs Navigation -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-white/10 text-xs font-extrabold no-scrollbar shrink-0">
+        <button type="button" onclick="switchModalTab('personal')" id="mtab-personal" class="modal-tab active px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap" data-i18n="tabPersonal">1. Kişisel Bilgiler</button>
+        <button type="button" onclick="switchModalTab('location')" id="mtab-location" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabLocation">2. Konum & Dil</button>
+        <button type="button" onclick="switchModalTab('type')" id="mtab-type" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabType">3. Hesap Türü & Ticari</button>
+        <button type="button" onclick="switchModalTab('status')" id="mtab-status" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabStatus">4. Durum & Onay</button>
+        <button type="button" onclick="switchModalTab('permissions')" id="mtab-permissions" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabPermissions">5. Erişim İzinleri</button>
+        <button type="button" onclick="switchModalTab('stats')" id="mtab-stats" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabStats">6. Giriş & İstatistikler</button>
+        <button type="button" onclick="switchModalTab('security')" id="mtab-security" class="modal-tab px-3.5 py-2 rounded-xl border border-white/10 whitespace-nowrap bg-white/5 hover:bg-white/10" data-i18n="tabSecurity">7. Güvenlik</button>
+      </div>
+
+      <!-- TAB CONTENTS FORM -->
+      <form id="editUserForm" onsubmit="saveUserChanges(event)" class="space-y-4 overflow-y-auto pe-1 flex-1 text-xs">
+
+        <!-- SECTION 1: Personal Info -->
+        <div id="msec-personal" class="modal-section animate-field-swap space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblFirstName">Ad</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_firstName" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblLastName">Soyad</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_lastName" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblUsername">Kullanıcı Adı (Username)</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_username" dir="ltr" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblEmail">E-Posta Adresi</label>
+              <div class="input-anim-wrapper">
+                <input type="email" id="ed_email" dir="ltr" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblPhone">Telefon Numarası</label>
+              <div class="input-anim-wrapper">
+                <input type="tel" id="ed_phone" dir="ltr" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblBirthDate">Doğum Tarihi</label>
+              <input type="date" id="ed_birthDate" class="w-full ios-input-field p-2.5 rounded-xl text-white" style="color-scheme: dark">
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblGender">Cinsiyet</label>
+              <select id="ed_gender" class="w-full ios-input-field p-2.5 rounded-xl text-white" style="color-scheme: dark">
+                <option value="unspecified" data-i18n="genUnspecified">Belirtilmedi</option>
+                <option value="male" data-i18n="genMale">Erkek</option>
+                <option value="female" data-i18n="genFemale">Kadın</option>
+              </select>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblBio">Hakkında / Biyografi</label>
+            <div class="input-anim-wrapper">
+              <textarea id="ed_bio" rows="2" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white"></textarea>
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Location & Preferences -->
+        <div id="msec-location" class="modal-section hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblCountry">Ülke</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_country" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblCity">Şehir / İl</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_city" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblDistrict">İlçe / Semt</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_district" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblPrefLang">Tercih Edilen Dil</label>
+              <select id="ed_prefLang" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                <option value="tr">Türkçe (TR)</option>
+                <option value="ar">العربية (AR)</option>
+                <option value="en">English (EN)</option>
+              </select>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblPrefCurrency">Tercih Edilen Para Birimi</label>
+              <select id="ed_prefCurrency" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                <option value="TRY">₺ TRY</option>
+                <option value="USD">$ USD</option>
+                <option value="EUR">€ EUR</option>
+              </select>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblFullAddress">Detaylı Açık Adres</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_fullAddress" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Account Type & Student / Merchant Profile -->
+        <div id="msec-type" class="modal-section hidden space-y-3">
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblAccountType">Ana Hesap Türü</label>
+            <select id="ed_type" onchange="toggleRoleFields(this.value)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-extrabold" style="color-scheme: dark">
+              <option value="user" data-i18n="typeUser">Normal Kullanıcı / Öğrenci</option>
+              <option value="merchant" data-i18n="typeMerchant">Satıcı / Hizmet Sağlayıcı</option>
+            </select>
+          </div>
+
+          <!-- Regular User / Student Specific Fields -->
+          <div id="studentSpecificFields" class="animate-field-swap ios-glass p-4 rounded-2xl space-y-3 border border-sky-400/30">
+            <h4 class="font-black text-sky-300 text-xs flex items-center gap-1.5">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span data-i18n="secStudentProfile">Öğrenci / Kullanıcı Profil Bilgileri</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblUniversity">Üniversite / Kurum</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="ed_university" oninput="triggerTypingFX(this)" placeholder="İstanbul Arel Üniversitesi" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblMajor">Bölüm / Alan</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="ed_major" oninput="triggerTypingFX(this)" placeholder="Bilgisayar Mühendisliği" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Merchant Specific Fields -->
+          <div id="merchantSpecificFields" class="hidden animate-field-swap ios-glass p-4 rounded-2xl space-y-3 border border-purpleBright/35">
+            <h4 class="font-black text-lavender text-xs flex items-center gap-1.5">
+              <i data-lucide="store" class="w-4 h-4 text-purpleBright"></i>
+              <span data-i18n="secMerchantProfile">Ticari Mağaza Bilgileri</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblBizName">Ticari İşletme / Mağaza Adı</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="ed_bizName" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblBizCategory">Ana Hizmet Kategorisi</label>
+                <select id="ed_bizCategory" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="housing">Kiralık Daire & Yurt (Housing)</option>
+                  <option value="konaklama">Oteller & Konaklama (Hotels)</option>
+                  <option value="egitim">Eğitim & Üniversite (Education)</option>
+                  <option value="ulasim">Ulaşım & Araçlar (Transport)</option>
+                  <option value="tourism">Turizm & Turlar (Tourism)</option>
+                  <option value="food">Yeme & İçme (Food)</option>
+                  <option value="is">İş & Kariyer (Jobs)</option>
+                  <option value="consulting">Hukuk & Danışmanlık (Consulting)</option>
+                </select>
+              </div>
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblBizRegNo">Vergi / Ticaret Sicil No</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="ed_bizRegNo" dir="ltr" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1 field-group">
+                <label class="field-label-anim font-bold text-white" data-i18n="lblBizPhone">Ticari İletişim Telefonu</label>
+                <div class="input-anim-wrapper">
+                  <input type="tel" id="ed_bizPhone" dir="ltr" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblBizAddress">İşletme Adresi</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="ed_bizAddress" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: Status & Verification -->
+        <div id="msec-status" class="modal-section hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblAccountStatus">Hesap Durumu</label>
+              <select id="ed_status" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                <option value="active" data-i18n="statusActive">Aktif</option>
+                <option value="suspended" data-i18n="statusSuspended">Dondurulmuş</option>
+                <option value="banned" data-i18n="statusBanned">Engellenmiş</option>
+              </select>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblVerifyStatus">Doğrulama Durumu</label>
+              <select id="ed_isVerified" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                <option value="true" data-i18n="verifiedOnly">Onaylı (Verified)</option>
+                <option value="false" data-i18n="unverifiedOnly">Onaysız</option>
+              </select>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-white" data-i18n="lblKycStatus">KYC İnceleme Durumu</label>
+              <select id="ed_kycReviewStatus" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+                <option value="pending">İnceleme Bekliyor (Pending)</option>
+                <option value="approved">Kabul Edildi (Approved)</option>
+                <option value="rejected">Reddedildi (Rejected)</option>
+              </select>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblBanReason">Engelleme / Askıya Alma Nedeni</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="ed_banReason" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblAdminNotes">Dahili Yönetici Notları</label>
+            <div class="input-anim-wrapper">
+              <textarea id="ed_adminNotes" rows="2" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white"></textarea>
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: Permissions -->
+        <div id="msec-permissions" class="modal-section hidden space-y-2.5">
+          <label class="flex items-center justify-between ios-input-field p-3 rounded-xl cursor-pointer">
+            <span class="font-bold text-white" data-i18n="permPlatform">Platform Kullanım ve Rezervasyon İzni</span>
+            <input type="checkbox" id="perm_usePlatform" checked class="w-4 h-4 accent-purple-500 rounded">
+          </label>
+          <label class="flex items-center justify-between ios-input-field p-3 rounded-xl cursor-pointer">
+            <span class="font-bold text-white" data-i18n="permAddServices">Yeni Hizmet / İlan Yayınlama İzni</span>
+            <input type="checkbox" id="perm_addServices" checked class="w-4 h-4 accent-purple-500 rounded">
+          </label>
+          <label class="flex items-center justify-between ios-input-field p-3 rounded-xl cursor-pointer">
+            <span class="font-bold text-white" data-i18n="permWithdraw">Cüzdandan Para Çekme İzni</span>
+            <input type="checkbox" id="perm_withdraw" checked class="w-4 h-4 accent-purple-500 rounded">
+          </label>
+          <label class="flex items-center justify-between ios-input-field p-3 rounded-xl cursor-pointer">
+            <span class="font-bold text-white" data-i18n="permMerchantPanel">Satıcı Paneli Erişimi</span>
+            <input type="checkbox" id="perm_merchantPanel" checked class="w-4 h-4 accent-purple-500 rounded">
+          </label>
+        </div>
+
+        <!-- SECTION 6: Login & Account Statistics -->
+        <div id="msec-stats" class="modal-section hidden space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="ios-input-field p-3 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="stLoginCount">Giriş Sayısı</span>
+              <strong id="st_loginCount" class="text-base font-black text-emeraldAccent">0</strong>
+            </div>
+            <div class="ios-input-field p-3 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="stOrdersCount">Siparişler</span>
+              <strong id="st_ordersCount" class="text-base font-black text-white">0</strong>
+            </div>
+            <div class="ios-input-field p-3 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="stServicesCount">İlanlar</span>
+              <strong id="st_servicesCount" class="text-base font-black text-purpleBright">0</strong>
+            </div>
+            <div class="ios-input-field p-3 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="stWalletBal">Cüzdan Bakiyesi</span>
+              <strong id="st_walletBalance" class="text-base font-black text-amber-300">₺0</strong>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="ios-input-field p-3 rounded-xl">
+              <span class="text-gray-400 block" data-i18n="stCreatedAt">Kayıt Tarihi:</span>
+              <span id="st_createdDate" class="font-extrabold text-white mt-0.5 block">-</span>
+            </div>
+            <div class="ios-input-field p-3 rounded-xl">
+              <span class="text-gray-400 block" data-i18n="stLastLogin">Son Giriş Tarihi:</span>
+              <span id="st_lastLogin" class="font-extrabold text-emeraldAccent mt-0.5 block">-</span>
+            </div>
+            <div class="ios-input-field p-3 rounded-xl">
+              <span class="text-gray-400 block" data-i18n="stLastIp">Son IP / Cihaz:</span>
+              <span id="st_lastIp" class="font-mono font-bold text-lavender mt-0.5 block">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 7: Security -->
+        <div id="msec-security" class="modal-section hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="resetUserPasswordPrompt()" class="p-3 rounded-xl bg-purpleAccent/25 text-lavender border border-purpleBright/35 font-extrabold hover:bg-purpleAccent hover:text-white active:scale-95 transition-all" data-i18n="btnResetPass">Şifre Sıfırlama Bağlantısı Gönder</button>
+            <button type="button" onclick="logoutAllSessionsPrompt()" class="p-3 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/35 font-extrabold hover:bg-rose-500 hover:text-white active:scale-95 transition-all" data-i18n="btnKillSessions">Tüm Oturumlardan Çıkış Yaptır</button>
+          </div>
+          <label class="flex items-center justify-between ios-input-field p-3 rounded-xl cursor-pointer">
+            <span class="font-bold text-white" data-i18n="lbl2FA">İki Faktörlü Doğrulama (2FA)</span>
+            <input type="checkbox" id="sec_2fa" class="w-4 h-4 accent-purple-500 rounded">
+          </label>
+        </div>
+
+        <!-- MODAL FOOTER SAVE -->
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10 shrink-0">
+          <button type="button" onclick="closeModal('editUserModal')" class="px-5 py-2.5 rounded-xl ios-input-field text-gray-200 font-bold hover:bg-white/10 active:scale-95 transition-all" data-i18n="btnCancel">İptal</button>
+          <button type="submit" class="btn-cta-animated px-7 py-2.5 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 active:scale-95 text-white font-black shadow-lg shadow-purpleAccent/35" data-i18n="btnSave">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: MANUAL CREATE USER / MERCHANT MODAL                          -->
+  <!-- ===================================================================== -->
+  <div id="createUserModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="ios-glass animate-pop-in max-w-xl w-full rounded-3xl p-6 space-y-4 border border-purpleBright/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-black text-base text-white flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-5 h-5 text-purpleBright"></i>
+          <span data-i18n="modalCreateTitle">Yeni Kullanıcı veya Satıcı Ekle</span>
+        </h3>
+        <button type="button" onclick="closeModal('createUserModal')" class="text-gray-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <form onsubmit="handleCreateUser(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblFirstName">Ad</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="new_firstName" required oninput="triggerTypingFX(this)" placeholder="Fadi" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblLastName">Soyad</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="new_lastName" required oninput="triggerTypingFX(this)" placeholder="Alatawna" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblEmail">E-Posta</label>
+            <div class="input-anim-wrapper">
+              <input type="email" id="new_email" dir="ltr" required oninput="triggerTypingFX(this)" placeholder="user@rotasmart.com" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblPhone">Telefon</label>
+            <div class="input-anim-wrapper">
+              <input type="tel" id="new_phone" dir="ltr" oninput="triggerTypingFX(this)" placeholder="+90 5XX XXX XX XX" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblAccountType">Hesap Türü</label>
+            <select id="new_type" onchange="document.getElementById('newMerchantBox').classList.toggle('hidden', this.value !== 'merchant')" class="w-full ios-input-field p-2.5 rounded-xl text-white font-extrabold" style="color-scheme: dark">
+              <option value="user" data-i18n="typeUser">Normal Kullanıcı</option>
+              <option value="merchant" data-i18n="typeMerchant">Satıcı / Tacir</option>
+            </select>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblPrefLang">Tercih Edilen Dil</label>
+            <select id="new_lang" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold" style="color-scheme: dark">
+              <option value="tr">Türkçe (TR)</option>
+              <option value="ar">العربية (AR)</option>
+              <option value="en">English (EN)</option>
+            </select>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblCountry">Ülke</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="new_country" value="Türkiye" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-white" data-i18n="lblCity">Şehir</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="new_city" value="İstanbul" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Merchant Fields when creating a merchant -->
+        <div id="newMerchantBox" class="hidden animate-field-swap ios-glass p-3.5 rounded-2xl space-y-2.5 border border-purpleBright/35">
+          <div class="space-y-1 field-group">
+            <label class="field-label-anim font-bold text-lavender" data-i18n="lblBizName">Ticari Mağaza Adı</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="new_bizName" oninput="triggerTypingFX(this)" placeholder="Örn: Kadıköy Student Residence" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-lavender" data-i18n="lblBizCategory">Kategori</label>
+              <select id="new_bizCategory" class="w-full ios-input-field p-2.5 rounded-xl text-white" style="color-scheme: dark">
+                <option value="housing">Housing</option>
+                <option value="konaklama">Hotels</option>
+                <option value="egitim">Education</option>
+                <option value="ulasim">Transport</option>
+                <option value="tourism">Tourism</option>
+                <option value="food">Food</option>
+                <option value="is">Jobs</option>
+                <option value="consulting">Consulting</option>
+              </select>
+            </div>
+            <div class="space-y-1 field-group">
+              <label class="field-label-anim font-bold text-lavender" data-i18n="lblBizRegNo">Vergi No</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="new_bizRegNo" dir="ltr" oninput="triggerTypingFX(this)" placeholder="TR-8849201" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+          <button type="button" onclick="closeModal('createUserModal')" class="px-4 py-2.5 rounded-xl ios-input-field text-gray-300 font-bold hover:bg-white/10 active:scale-95 transition-all" data-i18n="btnCancel">İptal</button>
+          <button type="submit" class="btn-cta-animated px-6 py-2.5 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright text-white font-black active:scale-95" data-i18n="btnSave">Oluştur ve Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SEND DIRECT NOTIFICATION                                     -->
+  <!-- ===================================================================== -->
+  <div id="sendNotificationModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="ios-glass animate-pop-in max-w-md w-full rounded-3xl p-6 space-y-4 border border-purpleBright/45">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-black text-base text-white flex items-center gap-2">
+          <i data-lucide="bell" class="w-5 h-5 text-purpleBright"></i>
+          <span data-i18n="modalNotifTitle">Özel Bildirim Gönder</span>
+        </h3>
+        <button type="button" onclick="closeModal('sendNotificationModal')" class="text-gray-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <form onsubmit="handleSendNotification(event)" class="space-y-3 text-xs">
+        <div class="space-y-1 field-group">
+          <label class="field-label-anim font-bold text-white" data-i18n="lblNotifTitle">Bildirim Başlığı</label>
+          <div class="input-anim-wrapper">
+            <input type="text" id="notif_title" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white">
+            <span class="typing-beam"></span>
+          </div>
+        </div>
+        <div class="space-y-1 field-group">
+          <label class="field-label-anim font-bold text-white" data-i18n="lblNotifBody">Bildirim İçeriği</label>
+          <div class="input-anim-wrapper">
+            <textarea id="notif_body" rows="3" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white"></textarea>
+            <span class="typing-beam"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+          <button type="button" onclick="closeModal('sendNotificationModal')" class="px-4 py-2 rounded-xl ios-input-field text-gray-300 font-bold hover:bg-white/10 active:scale-95 transition-all" data-i18n="btnCancel">İptal</button>
+          <button type="submit" class="btn-cta-animated px-6 py-2 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright text-white font-black active:scale-95" data-i18n="btnSendNotif">Bildirimi İlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/50 bg-[#1a192b]/95 backdrop-blur-xl text-lavender text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- JAVASCRIPT STATE ENGINE -->
+  <script>
+    /* =========================================================================
+       LIVE TYPING & NUMBER COUNTER ANIMATION ENGINE
+       ========================================================================= */
+    function triggerTypingFX(inputEl) {
+      if (!inputEl) return;
+      inputEl.classList.remove('is-typing-active');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('is-typing-active');
+
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+    }
+
+    function animateStatNumber(el, targetVal, duration = 650) {
+      if (!el) return;
+      const startVal = parseInt(el.textContent.replace(/\D/g, ''), 10) || 0;
+      const startTime = performance.now();
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startVal + (targetVal - startVal) * easeOut);
+        el.textContent = current;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Kullanıcı ve Satıcı Yönetim Merkezi',
+        pageSubtitle: 'Kullanıcı ve satıcı hesaplarını gerçek verilerle görüntüleyin ve analiz edin',
+        btnRefresh: 'Yenile',
+        loadingUsers: 'Kullanıcı kayıtları yükleniyor…',
+        usersAccessError: 'Kullanıcı kayıtlarına erişilemiyor. Yönetici olarak giriş yapın veya yerel sunucuyu kullanın.',
+        usersLoadError: 'Kullanıcı verileri yüklenemedi. Sunucu bağlantısını kontrol edip yeniden deneyin.',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnExport: 'CSV Dışa Aktar',
+        // Stats
+        statTotal: 'Toplam Kayıtlı Hesap',
+        statRegular: 'Normal Kullanıcılar',
+        statMerchant: 'Satıcılar / Tacirler',
+        statLoginToday: 'Bugün Giriş Yapanlar',
+        statLoginWeek: 'Son 7 Günde Aktif',
+        statTotalSessions: 'Toplam Oturum Girişi',
+        statVerified: 'Onaylı (KYC) Hesaplar',
+        statUnverified: 'Doğrulanmamış Hesaplar',
+        statNewWeek: 'Son 7 Günde Kaydolan',
+        statBanned: 'Engelli Hesaplar',
+        statTest: 'Test Hesapları [TEST]',
+        statActiveAccounts: 'Aktif Durumdaki Hesaplar',
+        // Toolbar & Filters
+        btnCreateUser: 'Yeni Hesap Oluştur',
+        btnGenerate5: '5 Rastgele Gerçekçi Test Hesabı Oluştur',
+        btnDeleteAllTest: 'Test Hesaplarını Temizle',
+        btnBulkBan: 'Toplu Engelle',
+        btnBulkDelete: 'Toplu Sil',
+        selectedSuffix: 'seçildi',
+        phSearch: 'İsim, kullanıcı adı, e-posta, telefon, mağaza adı veya #ID ile ara...',
+        filterAllTypes: 'Tüm Hesap Türleri',
+        typeUser: 'Normal Kullanıcı',
+        typeMerchant: 'Satıcı / Tacir',
+        filterAllStatus: 'Tüm Durumlar',
+        statusActive: 'Aktif',
+        statusBanned: 'Engelli',
+        statusSuspended: 'Dondurulmuş',
+        filterAllVerification: 'Doğrulama (Tümü)',
+        verifiedOnly: 'Onaylı (KYC)',
+        unverifiedOnly: 'Onaysız',
+        filterAllSource: 'Tüm Kayıtlar',
+        sourceReal: 'Gerçek Hesaplar',
+        sourceTest: 'Test Hesapları',
+        btnResetFilters: 'Filtreleri Sıfırla',
+        // Table Headers & Badges
+        thUser: 'Kullanıcı / Mağaza',
+        thContact: 'İletişim',
+        thType: 'Hesap Türü',
+        thLocation: 'Ülke & Şehir',
+        thLogin: 'Son Giriş',
+        thVerified: 'Doğrulama',
+        thStatus: 'Durum',
+        thActions: 'Hızlı İşlemler',
+        badgeVerified: 'Onaylı',
+        badgeUnverified: 'Onaysız',
+        sessionsLabel: 'oturum',
+        btnEdit: 'Düzenle',
+        btnBan: 'Engelle',
+        btnUnban: 'Engeli Kaldır',
+        emptyTitle: 'Eşleşen kullanıcı bulunamadı',
+        emptyDesc: 'Arama kelimesini veya filtre seçeneklerini değiştirerek tekrar deneyin.',
+        // Modal Tabs & Fields
+        btnSendNotif: 'Bildirim Gönder',
+        btnDeleteAccount: 'Hesabı Sil',
+        tabPersonal: '1. Kişisel Bilgiler',
+        tabLocation: '2. Konum & Dil',
+        tabType: '3. Hesap Türü & Ticari',
+        tabStatus: '4. Durum & Onay',
+        tabPermissions: '5. Erişim İzinleri',
+        tabStats: '6. Giriş & İstatistikler',
+        tabSecurity: '7. Güvenlik',
+        lblFirstName: 'Ad',
+        lblLastName: 'Soyad',
+        lblUsername: 'Kullanıcı Adı (Username)',
+        lblEmail: 'E-Posta Adresi',
+        lblPhone: 'Telefon Numarası',
+        lblBirthDate: 'Doğum Tarihi',
+        lblGender: 'Cinsiyet',
+        genUnspecified: 'Belirtilmedi',
+        genMale: 'Erkek',
+        genFemale: 'Kadın',
+        lblBio: 'Hakkında / Biyografi',
+        lblCountry: 'Ülke',
+        lblCity: 'Şehir / İl',
+        lblDistrict: 'İlçe / Semt',
+        lblPrefLang: 'Tercih Edilen Dil',
+        lblPrefCurrency: 'Tercih Edilen Para Birimi',
+        lblFullAddress: 'Detaylı Açık Adres',
+        lblAccountType: 'Ana Hesap Türü',
+        secStudentProfile: 'Öğrenci / Kullanıcı Profil Bilgileri',
+        lblUniversity: 'Üniversite / Kurum',
+        lblMajor: 'Bölüm / Alan',
+        secMerchantProfile: 'Ticari Mağaza Bilgileri',
+        lblBizName: 'Ticari İşletme / Mağaza Adı',
+        lblBizCategory: 'Ana Hizmet Kategorisi',
+        lblBizRegNo: 'Vergi / Ticaret Sicil No',
+        lblBizPhone: 'Ticari İletişim Telefonu',
+        lblBizAddress: 'İşletme Adresi',
+        lblAccountStatus: 'Hesap Durumu',
+        lblVerifyStatus: 'Doğrulama Durumu',
+        lblKycStatus: 'KYC İnceleme Durumu',
+        lblBanReason: 'Engelleme / Askıya Alma Nedeni',
+        lblAdminNotes: 'Dahili Yönetici Notları',
+        permPlatform: 'Platform Kullanım ve Rezervasyon İzni',
+        permAddServices: 'Yeni Hizmet / İlan Yayınlama İzni',
+        permWithdraw: 'Cüzdandan Para Çekme İzni',
+        permMerchantPanel: 'Satıcı Paneli Erişimi',
+        stLoginCount: 'Giriş Sayısı',
+        stOrdersCount: 'Siparişler',
+        stServicesCount: 'İlanlar',
+        stWalletBal: 'Cüzdan Bakiyesi',
+        stCreatedAt: 'Kayıt Tarihi:',
+        stLastLogin: 'Son Giriş Tarihi:',
+        stLastIp: 'Son IP / Cihaz:',
+        btnResetPass: 'Şifre Sıfırlama Bağlantısı Gönder',
+        btnKillSessions: 'Tüm Oturumlardan Çıkış Yaptır',
+        lbl2FA: 'İki Faktörlü Doğrulama (2FA)',
+        btnCancel: 'İptal',
+        btnSave: 'Değişiklikleri Kaydet',
+        modalCreateTitle: 'Yeni Kullanıcı veya Satıcı Ekle',
+        modalNotifTitle: 'Özel Bildirim Gönder',
+        lblNotifTitle: 'Bildirim Başlığı',
+        lblNotifBody: 'Bildirim İçeriği',
+        footerText: '© 2026 RotaSmart — Kullanıcı ve Satıcı Yönetim Merkezi',
+        // Toasts & Confirms
+        toastSaved: 'Kullanıcı bilgileri başarıyla güncellendi!',
+        toastCreated: 'Yeni hesap başarıyla oluşturuldu!',
+        toast5Generated: '5 gerçekçi test hesabı (kullanıcı ve satıcı) oluşturuldu!',
+        toastTestsDeleted: 'Tüm test hesapları silindi.',
+        confirmDelete: 'Bu hesabı kalıcı olarak silmek istediğinizden emin misiniz?',
+        confirmDeleteTests: 'Tüm [TEST] hesapları silinecek. Onaylıyor musunuz?'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | إدارة المستخدمين والتجار',
+        pageSubtitle: 'عرض وتحليل بيانات المستخدمين والتجار الفعلية',
+        btnRefresh: 'تحديث',
+        loadingUsers: 'جارٍ تحميل سجلات المستخدمين…',
+        usersAccessError: 'تعذر الوصول إلى سجلات المستخدمين. سجّل الدخول كأدمن أو افتح الخادم المحلي.',
+        usersLoadError: 'تعذر تحميل بيانات المستخدمين. تحقق من اتصال الخادم ثم أعد المحاولة.',
+        backToAdmin: 'العودة إلى لوحة الأدمن',
+        btnExport: 'تصدير CSV',
+        // Stats
+        statTotal: 'إجمالي الحسابات المسجلة',
+        statRegular: 'المستخدمون العاديون',
+        statMerchant: 'التجار ومزودو الخدمات',
+        statLoginToday: 'سجلوا الدخول اليوم',
+        statLoginWeek: 'نشطون آخر 7 أيام',
+        statTotalSessions: 'إجمالي مرات تسجيل الدخول',
+        statVerified: 'الحسابات الموثقة (KYC)',
+        statUnverified: 'حسابات غير موثقة',
+        statNewWeek: 'انضموا خلال آخر 7 أيام',
+        statBanned: 'الحسابات المحظورة',
+        statTest: 'حسابات تجريبية [TEST]',
+        statActiveAccounts: 'الحسابات النشطة حالياً',
+        // Toolbar & Filters
+        btnCreateUser: 'إنشاء حساب جديد',
+        btnGenerate5: 'إنشاء 5 حسابات تجريبية ببيانات حقيقية',
+        btnDeleteAllTest: 'حذف الحسابات التجريبية',
+        btnBulkBan: 'حظر المحدد',
+        btnBulkDelete: 'حذف المحدد',
+        selectedSuffix: 'محدد',
+        phSearch: 'ابحث بالاسم، اسم المستخدم، البريد، الهاتف، اسم المتجر أو #ID...',
+        filterAllTypes: 'جميع أنواع الحسابات',
+        typeUser: 'مستخدم عادي',
+        typeMerchant: 'تاجر / مزود خدمة',
+        filterAllStatus: 'جميع الحالات',
+        statusActive: 'نشط',
+        statusBanned: 'محظور',
+        statusSuspended: 'موقوف مؤقتاً',
+        filterAllVerification: 'حالة التوثيق (الكل)',
+        verifiedOnly: 'موثق (KYC)',
+        unverifiedOnly: 'غير موثق',
+        filterAllSource: 'جميع السجلات',
+        sourceReal: 'الحسابات الحقيقية',
+        sourceTest: 'الحسابات التجريبية',
+        btnResetFilters: 'إعادة ضبط الفلاتر',
+        // Table Headers & Badges
+        thUser: 'المستخدم / المتجر',
+        thContact: 'بيانات التواصل',
+        thType: 'نوع الحساب',
+        thLocation: 'الدولة والمدينة',
+        thLogin: 'آخر دخول',
+        thVerified: 'التوثيق',
+        thStatus: 'الحالة',
+        thActions: 'إجراءات سريعة',
+        badgeVerified: 'موثق',
+        badgeUnverified: 'غير موثق',
+        sessionsLabel: 'جلسة',
+        btnEdit: 'تعديل',
+        btnBan: 'حظر',
+        btnUnban: 'فك الحظر',
+        emptyTitle: 'لم يتم العثور على مستخدمين مطابقين',
+        emptyDesc: 'جرّب تغيير كلمات البحث أو إعادة ضبط الفلاتر.',
+        // Modal Tabs & Fields
+        btnSendNotif: 'إرسال إشعار',
+        btnDeleteAccount: 'حذف الحساب',
+        tabPersonal: '1. المعلومات الشخصية',
+        tabLocation: '2. الموقع واللغة',
+        tabType: '3. نوع الحساب والمتجر',
+        tabStatus: '4. الحالة والتوثيق',
+        tabPermissions: '5. الصلاحيات',
+        tabStats: '6. الدخول والإحصائيات',
+        tabSecurity: '7. الأمان',
+        lblFirstName: 'الاسم الأول',
+        lblLastName: 'اسم العائلة',
+        lblUsername: 'اسم المستخدم (Username)',
+        lblEmail: 'البريد الإلكتروني',
+        lblPhone: 'رقم الهاتف',
+        lblBirthDate: 'تاريخ الميلاد',
+        lblGender: 'الجنس',
+        genUnspecified: 'غير محدد',
+        genMale: 'ذكر',
+        genFemale: 'أنثى',
+        lblBio: 'نبذة تعريفية',
+        lblCountry: 'الدولة',
+        lblCity: 'المدينة',
+        lblDistrict: 'المنطقة / الحي',
+        lblPrefLang: 'اللغة المفضلة',
+        lblPrefCurrency: 'العملة المفضلة',
+        lblFullAddress: 'العنوان التفصيلي',
+        lblAccountType: 'نوع الحساب الأساسي',
+        secStudentProfile: 'بيانات الملف الشخصي / الجامعي',
+        lblUniversity: 'الجامعة / المؤسسة',
+        lblMajor: 'التخصص الدراسي',
+        secMerchantProfile: 'بيانات المتجر والنشاط التجاري',
+        lblBizName: 'اسم المتجر / الشركة',
+        lblBizCategory: 'قسم الخدمة الرئيسي',
+        lblBizRegNo: 'الرقم الضريبي / السجل التجاري',
+        lblBizPhone: 'هاتف العمل التجاري',
+        lblBizAddress: 'عنوان مقر العمل',
+        lblAccountStatus: 'حالة الحساب',
+        lblVerifyStatus: 'حالة التوثيق',
+        lblKycStatus: 'حالة مراجعة الهوية KYC',
+        lblBanReason: 'سبب الحظر أو الإيقاف',
+        lblAdminNotes: 'ملاحظات الأدمن الداخلية',
+        permPlatform: 'صلاحية استخدام المنصة والحجز',
+        permAddServices: 'صلاحية نشر الخدمات والإعلانات',
+        permWithdraw: 'صلاحية سحب الرصيد من المحفظة',
+        permMerchantPanel: 'صلاحية الدخول للوحة التاجر',
+        stLoginCount: 'مرات الدخول',
+        stOrdersCount: 'الطلبات',
+        stServicesCount: 'الخدمات',
+        stWalletBal: 'رصيد المحفظة',
+        stCreatedAt: 'تاريخ التسجيل:',
+        stLastLogin: 'آخر تسجيل دخول:',
+        stLastIp: 'آخر عنوان IP / جهاز:',
+        btnResetPass: 'إرسال رابط إعادة تعيين كلمة المرور',
+        btnKillSessions: 'تسجيل الخروج من جميع الأجهزة',
+        lbl2FA: 'المصادقة الثنائية (2FA)',
+        btnCancel: 'إلغاء',
+        btnSave: 'حفظ التعديلات',
+        modalCreateTitle: 'إضافة مستخدم أو تاجر جديد',
+        modalNotifTitle: 'إرسال إشعار مباشر للمستخدم',
+        lblNotifTitle: 'عنوان الإشعار',
+        lblNotifBody: 'محتوى الرسالة',
+        footerText: '© 2026 RotaSmart — مركز إدارة المستخدمين والتجار',
+        // Toasts & Confirms
+        toastSaved: 'تم حفظ تعديلات الحساب بنجاح!',
+        toastCreated: 'تم إنشاء الحساب الجديد بنجاح!',
+        toast5Generated: 'تم إنشاء 5 حسابات تجريبية ببيانات حقيقية عشوائية!',
+        toastTestsDeleted: 'تم حذف جميع الحسابات التجريبية.',
+        confirmDelete: 'هل أنت متأكد من رغبتك في حذف هذا الحساب نهائياً؟',
+        confirmDeleteTests: 'سيتم حذف جميع الحسابات التجريبية [TEST]، هل تؤكد؟'
+      },
+      en: {
+        pageTitle: 'RotaSmart | User & Merchant Management',
+        pageSubtitle: 'View and analyze real user and merchant account data',
+        btnRefresh: 'Refresh',
+        loadingUsers: 'Loading user records…',
+        usersAccessError: 'User records are unavailable. Sign in as an administrator or use the local server.',
+        usersLoadError: 'Could not load user data. Check the server connection and try again.',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnExport: 'Export CSV',
+        // Stats
+        statTotal: 'Total Registered Accounts',
+        statRegular: 'Regular Users',
+        statMerchant: 'Merchants / Sellers',
+        statLoginToday: 'Logged In Today',
+        statLoginWeek: 'Active Last 7 Days',
+        statTotalSessions: 'Total Login Sessions',
+        statVerified: 'Verified (KYC) Accounts',
+        statUnverified: 'Unverified Accounts',
+        statNewWeek: 'Joined in the Last 7 Days',
+        statBanned: 'Banned Accounts',
+        statTest: 'Test Accounts [TEST]',
+        statActiveAccounts: 'Currently Active Accounts',
+        // Toolbar & Filters
+        btnCreateUser: 'Create New Account',
+        btnGenerate5: 'Generate 5 Realistic Test Accounts',
+        btnDeleteAllTest: 'Clear Test Accounts',
+        btnBulkBan: 'Ban Selected',
+        btnBulkDelete: 'Delete Selected',
+        selectedSuffix: 'selected',
+        phSearch: 'Search by name, username, email, phone, store name, or #ID...',
+        filterAllTypes: 'All Account Types',
+        typeUser: 'Regular User',
+        typeMerchant: 'Merchant / Seller',
+        filterAllStatus: 'All Statuses',
+        statusActive: 'Active',
+        statusBanned: 'Banned',
+        statusSuspended: 'Suspended',
+        filterAllVerification: 'Verification (All)',
+        verifiedOnly: 'Verified (KYC)',
+        unverifiedOnly: 'Unverified',
+        filterAllSource: 'All Records',
+        sourceReal: 'Real Accounts',
+        sourceTest: 'Test Accounts',
+        btnResetFilters: 'Reset Filters',
+        // Table Headers & Badges
+        thUser: 'User / Store',
+        thContact: 'Contact Info',
+        thType: 'Account Type',
+        thLocation: 'Country & City',
+        thLogin: 'Last Login',
+        thVerified: 'Verification',
+        thStatus: 'Status',
+        thActions: 'Quick Actions',
+        badgeVerified: 'Verified',
+        badgeUnverified: 'Unverified',
+        sessionsLabel: 'logins',
+        btnEdit: 'Edit',
+        btnBan: 'Ban',
+        btnUnban: 'Unban',
+        emptyTitle: 'No matching users found',
+        emptyDesc: 'Try adjusting your search query or filter criteria.',
+        // Modal Tabs & Fields
+        btnSendNotif: 'Send Notification',
+        btnDeleteAccount: 'Delete Account',
+        tabPersonal: '1. Personal Info',
+        tabLocation: '2. Location & Lang',
+        tabType: '3. Role & Business',
+        tabStatus: '4. Status & KYC',
+        tabPermissions: '5. Permissions',
+        tabStats: '6. Login & Stats',
+        tabSecurity: '7. Security',
+        lblFirstName: 'First Name',
+        lblLastName: 'Last Name',
+        lblUsername: 'Username',
+        lblEmail: 'Email Address',
+        lblPhone: 'Phone Number',
+        lblBirthDate: 'Date of Birth',
+        lblGender: 'Gender',
+        genUnspecified: 'Unspecified',
+        genMale: 'Male',
+        genFemale: 'Female',
+        lblBio: 'Bio / About',
+        lblCountry: 'Country',
+        lblCity: 'City',
+        lblDistrict: 'District / Area',
+        lblPrefLang: 'Preferred Language',
+        lblPrefCurrency: 'Preferred Currency',
+        lblFullAddress: 'Detailed Address',
+        lblAccountType: 'Primary Account Role',
+        secStudentProfile: 'Student / User Profile Details',
+        lblUniversity: 'University / Institution',
+        lblMajor: 'Department / Major',
+        secMerchantProfile: 'Merchant Store Details',
+        lblBizName: 'Business / Store Name',
+        lblBizCategory: 'Primary Service Category',
+        lblBizRegNo: 'Tax / Registration Number',
+        lblBizPhone: 'Business Phone',
+        lblBizAddress: 'Business Address',
+        lblAccountStatus: 'Account Status',
+        lblVerifyStatus: 'Verification Status',
+        lblKycStatus: 'KYC Review Status',
+        lblBanReason: 'Ban / Suspension Reason',
+        lblAdminNotes: 'Internal Admin Notes',
+        permPlatform: 'Platform Access & Booking Permission',
+        permAddServices: 'Publish Services & Listings Permission',
+        permWithdraw: 'Wallet Withdrawal Permission',
+        permMerchantPanel: 'Merchant Dashboard Access',
+        stLoginCount: 'Total Logins',
+        stOrdersCount: 'Orders',
+        stServicesCount: 'Listings',
+        stWalletBal: 'Wallet Balance',
+        stCreatedAt: 'Registered Date:',
+        stLastLogin: 'Last Login:',
+        stLastIp: 'Last IP / Device:',
+        btnResetPass: 'Send Password Reset Link',
+        btnKillSessions: 'Force Logout All Devices',
+        lbl2FA: 'Two-Factor Authentication (2FA)',
+        btnCancel: 'Cancel',
+        btnSave: 'Save Changes',
+        modalCreateTitle: 'Create New User or Merchant',
+        modalNotifTitle: 'Send Direct Notification',
+        lblNotifTitle: 'Notification Title',
+        lblNotifBody: 'Message Content',
+        footerText: '© 2026 RotaSmart — User & Merchant Management Center',
+        // Toasts & Confirms
+        toastSaved: 'Account changes saved successfully!',
+        toastCreated: 'New account created successfully!',
+        toast5Generated: '5 realistic test accounts (users & merchants) generated!',
+        toastTestsDeleted: 'All test accounts have been removed.',
+        confirmDelete: 'Are you sure you want to permanently delete this account?',
+        confirmDeleteTests: 'All [TEST] accounts will be deleted. Confirm?'
+      }
+    };
+
+    /* =========================================================================
+       2. INITIAL REALISTIC ACCOUNTS & STATE
+       ========================================================================= */
+    const todayIso = new Date().toISOString().split('T')[0];
+
+    let usersList = [];
+    let dashboardStats = null;
+    let usersLoaded = false;
+
+    let currentSelectedUserId = null;
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      renderTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        toggleLanguageMenu(false);
+        closeModal('editUserModal');
+        closeModal('createUserModal');
+        closeModal('sendNotificationModal');
+      }
+    });
+
+    /* =========================================================================
+       4. ANALYTICS & TABLE RENDERING
+       ========================================================================= */
+    function saveToStorage() {
+      localStorage.setItem('rotasmart_users', JSON.stringify(usersList));
+    }
+
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function updateAnalyticsCards() {
+      if (!dashboardStats) {
+        ['st-total', 'st-regular', 'st-merchant', 'st-login-today', 'st-login-week', 'st-verified', 'st-unverified', 'st-new', 'st-banned', 'st-active']
+          .forEach(id => { document.getElementById(id).textContent = '—'; });
+        ['st-regular-pct', 'st-merchant-pct', 'st-login-today-pct', 'st-login-week-pct', 'st-verified-pct', 'st-unverified-pct', 'st-new-pct', 'st-banned-pct', 'st-active-pct']
+          .forEach(id => { document.getElementById(id).textContent = '—'; });
+        document.getElementById('bar-regular').style.width = '0%';
+        document.getElementById('bar-merchant').style.width = '0%';
+        return;
+      }
+
+      const stats = dashboardStats || {};
+      const total = Number(stats.total) || 0;
+      const regular = Number(stats.regular) || 0;
+      const merchant = Number(stats.merchants) || 0;
+      const verified = Number(stats.verified) || 0;
+      const unverified = Number(stats.unverified) || 0;
+      const banned = Number(stats.banned) || 0;
+      const active = Number(stats.active) || 0;
+      const loginToday = Number(stats.loginToday) || 0;
+      const loginWeek = Number(stats.loginWeek) || 0;
+      const newThisWeek = Number(stats.newThisWeek) || 0;
+
+      // Card 1: Total Users vs Merchants (with smooth number roll)
+      animateStatNumber(document.getElementById('st-total'), total);
+      animateStatNumber(document.getElementById('st-regular'), regular);
+      animateStatNumber(document.getElementById('st-merchant'), merchant);
+      const regPct = calcPct(regular, total);
+      const merPct = calcPct(merchant, total);
+      document.getElementById('st-regular-pct').textContent = `(${regPct})`;
+      document.getElementById('st-merchant-pct').textContent = `(${merPct})`;
+      document.getElementById('bar-regular').style.width = total ? regPct : '50%';
+      document.getElementById('bar-merchant').style.width = total ? merPct : '50%';
+
+      // Card 2: Login Stats
+      animateStatNumber(document.getElementById('st-login-today'), loginToday);
+      document.getElementById('st-login-today-pct').textContent = calcPct(loginToday, total);
+      animateStatNumber(document.getElementById('st-login-week'), loginWeek);
+      document.getElementById('st-login-week-pct').textContent = `(${calcPct(loginWeek, total)})`;
+
+      // Card 3: KYC & New
+      animateStatNumber(document.getElementById('st-verified'), verified);
+      document.getElementById('st-verified-pct').textContent = calcPct(verified, total);
+      animateStatNumber(document.getElementById('st-unverified'), unverified);
+      document.getElementById('st-unverified-pct').textContent = `(${calcPct(unverified, total)})`;
+      animateStatNumber(document.getElementById('st-new'), newThisWeek);
+      document.getElementById('st-new-pct').textContent = `(${calcPct(newThisWeek, total)})`;
+
+      // Card 4: Banned & Active
+      animateStatNumber(document.getElementById('st-banned'), banned);
+      document.getElementById('st-banned-pct').textContent = calcPct(banned, total);
+      animateStatNumber(document.getElementById('st-active'), active);
+      document.getElementById('st-active-pct').textContent = `(${calcPct(active, total)})`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function formatDateTime(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? '—'
+        : new Intl.DateTimeFormat(currentLang, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    }
+
+    function renderTable() {
+      updateAnalyticsCards();
+
+      const tbody = document.getElementById('usersTableBody');
+      const emptyState = document.getElementById('emptyTableState');
+      const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const fType = document.getElementById('filterType')?.value || 'all';
+      const fStatus = document.getElementById('filterStatus')?.value || 'all';
+      const fVerified = document.getElementById('filterVerified')?.value || 'all';
+
+      const filtered = usersList.filter(u => {
+        const haystack = [u.fullName, u.username, u.email, u.phone, u.storeName, u.id, u.city, u.country]
+          .filter(Boolean).join(' ').toLowerCase();
+
+        const matchSearch = !search || haystack.includes(search);
+        const matchType = fType === 'all' || u.type === fType;
+        const matchStatus = fStatus === 'all' || u.status === fStatus;
+        const matchVerified = fVerified === 'all' || (fVerified === 'verified' ? u.isVerified : !u.isVerified);
+        return matchSearch && matchType && matchStatus && matchVerified;
+      });
+
+      tbody.replaceChildren();
+      emptyState.classList.toggle('hidden', !usersLoaded || filtered.length > 0);
+
+      filtered.forEach((u, index) => {
+        const fullName = u.fullName || u.username || '—';
+        const initials = fullName.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+        const isMerchant = u.type === 'merchant';
+
+        const tr = document.createElement('tr');
+        tr.style.animationDelay = `${Math.min(index * 0.035, 0.45)}s`;
+        tr.className = 'table-row-anim hover:bg-white/[0.05] transition-colors group';
+        tr.innerHTML = `
+          <td class="p-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl ${isMerchant ? 'bg-purpleAccent/30 text-lavender border-purpleBright/40' : 'bg-sky-500/20 text-sky-300 border-sky-400/35'} border flex items-center justify-center font-black text-xs shrink-0 group-hover:scale-105 transition-transform">
+                ${escapeHtml(initials)}
+              </div>
+              <div class="min-w-0">
+                <span class="font-extrabold text-white truncate group-hover:text-lavender transition-colors">${escapeHtml(fullName)}</span>
+                ${isMerchant && u.storeName ? `<span class="block text-[11px] font-bold text-purpleBright truncate">${escapeHtml(u.storeName)}</span>` : ''}
+                <span class="block text-[10px] text-gray-400 font-mono">${escapeHtml(u.id)} • @${escapeHtml(u.username || 'user')}</span>
+              </div>
+            </div>
+          </td>
+          <td class="p-3.5">
+            <span class="font-mono text-white block" dir="ltr">${escapeHtml(u.email || '—')}</span>
+            <span class="font-mono text-[11px] text-gray-400 block mt-0.5" dir="ltr">${escapeHtml(u.phone || '—')}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-extrabold text-[10px] ${isMerchant ? 'bg-purpleAccent/25 text-lavender border border-purpleBright/35' : 'bg-sky-500/20 text-sky-300 border border-sky-400/30'}">
+              <i data-lucide="${isMerchant ? 'store' : 'user'}" class="w-3 h-3"></i>
+              ${isMerchant ? t('typeMerchant') : t('typeUser')}
+            </span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-bold text-white block">${escapeHtml(u.country || '—')}</span>
+            <span class="text-[11px] text-gray-400 block">${escapeHtml(u.city || '—')}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-bold text-gray-200 block text-[11px]" dir="ltr">${formatDateTime(u.lastLoginAt)}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${u.isVerified ? 'bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/35' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
+              <i data-lucide="${u.isVerified ? 'check-circle-2' : 'clock'}" class="w-3 h-3"></i>
+              ${u.isVerified ? t('badgeVerified') : t('badgeUnverified')}
+            </span>
+          </td>
+          <td class="p-3.5">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${u.status === 'active' ? 'bg-emeraldAccent/20 text-emeraldAccent' : 'bg-rose-500/20 text-rose-400'}">
+              ${u.status === 'active' ? t('statusActive') : t('statusBanned')}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function loadUsers(btnEl = null) {
+      const status = document.getElementById('usersLoadStatus');
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon && btnEl) {
+        refreshIcon.style.transform = 'rotate(360deg)';
+        setTimeout(() => { refreshIcon.style.transform = 'rotate(0deg)'; }, 550);
+      }
+
+      usersLoaded = false;
+      status.textContent = t('loadingUsers');
+      status.classList.remove('hidden', 'text-rose-200');
+      status.classList.add('text-lavender');
+      renderTable();
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/admin/users');
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !Array.isArray(data.users) || !data.stats) {
+          const error = new Error(data.message || t('usersLoadError'));
+          error.status = response.status;
+          throw error;
+        }
+        usersList = data.users;
+        dashboardStats = data.stats;
+        usersLoaded = true;
+        status.classList.add('hidden');
+        renderTable();
+      } catch (error) {
+        console.error('Unable to load admin user records:', error);
+        usersList = [];
+        dashboardStats = null;
+        status.textContent = [401, 403].includes(error.status) ? t('usersAccessError') : t('usersLoadError');
+        status.classList.remove('text-lavender');
+        status.classList.add('text-rose-200');
+        status.classList.remove('hidden');
+        renderTable();
+      }
+    }
+
+    function applyFilters() { renderTable(); }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      document.getElementById('filterVerified').value = 'all';
+      renderTable();
+    }
+
+    /* =========================================================================
+       5. MODAL HELPERS
+       ========================================================================= */
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function switchModalTab(tabKey) {
+      document.querySelectorAll('.modal-tab').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-white/5');
+      });
+      const activeTab = document.getElementById(`mtab-${tabKey}`);
+      if (activeTab) {
+        activeTab.classList.add('active');
+        activeTab.classList.remove('bg-white/5');
+      }
+
+      document.querySelectorAll('.modal-section').forEach(s => {
+        s.classList.add('hidden');
+        s.classList.remove('animate-field-swap');
+      });
+      const activeSec = document.getElementById(`msec-${tabKey}`);
+      if (activeSec) {
+        activeSec.classList.remove('hidden');
+        void activeSec.offsetWidth;
+        activeSec.classList.add('animate-field-swap');
+      }
+    }
+
+    function toggleRoleFields(roleVal) {
+      const isMerchant = roleVal === 'merchant';
+      document.getElementById('merchantSpecificFields').classList.toggle('hidden', !isMerchant);
+      document.getElementById('studentSpecificFields').classList.toggle('hidden', isMerchant);
+    }
+
+    function openEditUserModal(id) {
+      currentSelectedUserId = id;
+      const u = usersList.find(x => x.id === id);
+      if (!u) return;
+
+      const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'User';
+      document.getElementById('modal_user_name').textContent = fullName;
+      document.getElementById('modal_user_id').textContent = `${u.id} • @${u.username || 'user'}`;
+      document.getElementById('modal_avatar').textContent = fullName.charAt(0).toUpperCase();
+      document.getElementById('modal_role_badge').textContent = u.type === 'merchant' ? t('typeMerchant') : t('typeUser');
+
+      // 1. Personal
+      document.getElementById('ed_firstName').value = u.firstName || '';
+      document.getElementById('ed_lastName').value = u.lastName || '';
+      document.getElementById('ed_username').value = u.username || '';
+      document.getElementById('ed_email').value = u.email || '';
+      document.getElementById('ed_phone').value = u.phone || '';
+      document.getElementById('ed_birthDate').value = u.birthDate || '';
+      document.getElementById('ed_gender').value = u.gender || 'unspecified';
+      document.getElementById('ed_bio').value = u.bio || '';
+
+      // 2. Location & Prefs
+      document.getElementById('ed_country').value = u.country || 'Türkiye';
+      document.getElementById('ed_city').value = u.city || '';
+      document.getElementById('ed_district').value = u.district || '';
+      document.getElementById('ed_prefLang').value = u.prefLang || 'tr';
+      document.getElementById('ed_prefCurrency').value = u.prefCurrency || 'TRY';
+      document.getElementById('ed_fullAddress').value = u.fullAddress || '';
+
+      // 3. Role & Business
+      document.getElementById('ed_type').value = u.type || 'user';
+      toggleRoleFields(u.type || 'user');
+      document.getElementById('ed_university').value = u.university || '';
+      document.getElementById('ed_major').value = u.major || '';
+      document.getElementById('ed_bizName').value = u.bizName || '';
+      document.getElementById('ed_bizCategory').value = u.bizCategory || 'housing';
+      document.getElementById('ed_bizRegNo').value = u.bizRegNo || '';
+      document.getElementById('ed_bizPhone').value = u.bizPhone || '';
+      document.getElementById('ed_bizAddress').value = u.bizAddress || '';
+
+      // 4. Status & KYC
+      document.getElementById('ed_status').value = u.status || 'active';
+      document.getElementById('ed_isVerified').value = u.isVerified ? 'true' : 'false';
+      document.getElementById('ed_kycReviewStatus').value = u.kycReviewStatus || (u.isVerified ? 'approved' : 'pending');
+      document.getElementById('ed_banReason').value = u.banReason || '';
+      document.getElementById('ed_adminNotes').value = u.adminNotes || '';
+
+      // 5. Permissions
+      const perms = u.permissions || {};
+      document.getElementById('perm_usePlatform').checked = perms.usePlatform !== false;
+      document.getElementById('perm_addServices').checked = Boolean(perms.addServices);
+      document.getElementById('perm_withdraw').checked = perms.withdraw !== false;
+      document.getElementById('perm_merchantPanel').checked = Boolean(perms.merchantPanel);
+
+      // 6. Stats & Login Metrics
+      document.getElementById('st_loginCount').textContent = u.loginCount || 1;
+      document.getElementById('st_ordersCount').textContent = u.ordersCount || 0;
+      document.getElementById('st_servicesCount').textContent = u.servicesCount || 0;
+      document.getElementById('st_walletBalance').textContent = '₺' + new Intl.NumberFormat().format(u.walletBalance || 0);
+      document.getElementById('st_createdDate').textContent = u.createdAt || '-';
+      document.getElementById('st_lastLogin').textContent = u.lastLogin || '-';
+      document.getElementById('st_lastIp').textContent = u.lastIp || 'N/A';
+
+      // 7. Security
+      document.getElementById('sec_2fa').checked = Boolean(u.twoFactorEnabled);
+
+      switchModalTab('personal');
+      document.getElementById('editUserModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveUserChanges(e) {
+      e.preventDefault();
+      const u = usersList.find(x => x.id === currentSelectedUserId);
+      if (!u) return;
+
+      u.firstName = document.getElementById('ed_firstName').value.trim();
+      u.lastName = document.getElementById('ed_lastName').value.trim();
+      u.username = document.getElementById('ed_username').value.trim();
+      u.email = document.getElementById('ed_email').value.trim();
+      u.phone = document.getElementById('ed_phone').value.trim();
+      u.birthDate = document.getElementById('ed_birthDate').value;
+      u.gender = document.getElementById('ed_gender').value;
+      u.bio = document.getElementById('ed_bio').value.trim();
+
+      u.country = document.getElementById('ed_country').value.trim();
+      u.city = document.getElementById('ed_city').value.trim();
+      u.district = document.getElementById('ed_district').value.trim();
+      u.prefLang = document.getElementById('ed_prefLang').value;
+      u.prefCurrency = document.getElementById('ed_prefCurrency').value;
+      u.fullAddress = document.getElementById('ed_fullAddress').value.trim();
+
+      u.type = document.getElementById('ed_type').value;
+      u.university = document.getElementById('ed_university').value.trim();
+      u.major = document.getElementById('ed_major').value.trim();
+      u.bizName = document.getElementById('ed_bizName').value.trim();
+      u.bizCategory = document.getElementById('ed_bizCategory').value;
+      u.bizRegNo = document.getElementById('ed_bizRegNo').value.trim();
+      u.bizPhone = document.getElementById('ed_bizPhone').value.trim();
+      u.bizAddress = document.getElementById('ed_bizAddress').value.trim();
+
+      u.status = document.getElementById('ed_status').value;
+      u.isVerified = document.getElementById('ed_isVerified').value === 'true';
+      u.kycReviewStatus = document.getElementById('ed_kycReviewStatus').value;
+      u.banReason = document.getElementById('ed_banReason').value.trim();
+      u.adminNotes = document.getElementById('ed_adminNotes').value.trim();
+
+      u.permissions = {
+        usePlatform: document.getElementById('perm_usePlatform').checked,
+        addServices: document.getElementById('perm_addServices').checked,
+        withdraw: document.getElementById('perm_withdraw').checked,
+        merchantPanel: document.getElementById('perm_merchantPanel').checked
+      };
+      u.twoFactorEnabled = document.getElementById('sec_2fa').checked;
+
+      saveToStorage();
+      closeModal('editUserModal');
+      renderTable();
+      showToast(t('toastSaved'));
+    }
+
+    function toggleUserBanFromModal() {
+      const u = usersList.find(x => x.id === currentSelectedUserId);
+      if (!u) return;
+      u.status = u.status === 'active' ? 'banned' : 'active';
+      saveToStorage();
+      openEditUserModal(u.id);
+      renderTable();
+      showToast(t('toastSaved'));
+    }
+
+    function toggleUserVerifyFromModal() {
+      const u = usersList.find(x => x.id === currentSelectedUserId);
+      if (!u) return;
+      u.isVerified = !u.isVerified;
+      u.kycReviewStatus = u.isVerified ? 'approved' : 'pending';
+      saveToStorage();
+      openEditUserModal(u.id);
+      renderTable();
+      showToast(t('toastSaved'));
+    }
+
+    function deleteUserFromModal() {
+      if (!confirm(t('confirmDelete'))) return;
+      usersList = usersList.filter(x => x.id !== currentSelectedUserId);
+      saveToStorage();
+      closeModal('editUserModal');
+      renderTable();
+    }
+
+    function openSendNotificationModal() {
+      document.getElementById('sendNotificationModal').classList.remove('hidden');
+    }
+
+    function handleSendNotification(e) {
+      e.preventDefault();
+      closeModal('sendNotificationModal');
+      document.getElementById('notif_title').value = '';
+      document.getElementById('notif_body').value = '';
+      showToast(t('toastSaved'));
+    }
+
+    function resetUserPasswordPrompt() { showToast(t('toastSaved')); }
+    function logoutAllSessionsPrompt() { showToast(t('toastSaved')); }
+
+    function handleCreateUser(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('new_firstName').value.trim();
+      const lastName = document.getElementById('new_lastName').value.trim();
+      const type = document.getElementById('new_type').value;
+      const isMerchant = type === 'merchant';
+      const nowStr = new Date().toISOString().split('T')[0];
+
+      const newUser = {
+        id: 'USR-' + Math.floor(1000 + Math.random() * 9000),
+        firstName,
+        lastName,
+        username: `${firstName.toLowerCase()}_${lastName.toLowerCase()}`.replace(/[^a-z0-9_]/g, ''),
+        email: document.getElementById('new_email').value.trim(),
+        phone: document.getElementById('new_phone').value.trim(),
+        country: document.getElementById('new_country').value.trim(),
+        city: document.getElementById('new_city').value.trim(),
+        prefLang: document.getElementById('new_lang').value,
+        prefCurrency: 'TRY',
+        type,
+        bizName: isMerchant ? document.getElementById('new_bizName').value.trim() : '',
+        bizCategory: isMerchant ? document.getElementById('new_bizCategory').value : '',
+        bizRegNo: isMerchant ? document.getElementById('new_bizRegNo').value.trim() : '',
+        isVerified: false,
+        kycReviewStatus: 'pending',
+        status: 'active',
+        loginCount: 1,
+        lastLogin: `${nowStr} 12:00`,
+        ordersCount: 0,
+        servicesCount: 0,
+        walletBalance: 0,
+        createdAt: nowStr,
+        isTest: false,
+        permissions: { usePlatform: true, addServices: isMerchant, withdraw: true, merchantPanel: isMerchant }
+      };
+
+      usersList.unshift(newUser);
+      saveToStorage();
+      closeModal('createUserModal');
+      e.target.reset();
+      renderTable();
+      showToast(t('toastCreated'));
+    }
+
+    function exportToCSV() {
+      const fields = ['ID', 'Name', 'Email', 'Phone', 'Type', 'Store', 'Country', 'City', 'Verified', 'Status', 'Last Login', 'Created At'];
+      const csvCell = value => {
+        const text = String(value ?? '');
+        const safeText = /^[=+\-@]/.test(text.trim()) ? `'${text}` : text;
+        return `"${safeText.replace(/"/g, '""')}"`;
+      };
+      const rows = usersList.map(user => [
+        user.id, user.fullName, user.email, user.phone, user.type, user.storeName,
+        user.country, user.city, user.isVerified, user.status, user.lastLoginAt, user.createdAt
+      ]);
+      const csv = [fields, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_users_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden', 'animate-pop-in');
+      void toast.offsetWidth;
+      toast.classList.add('animate-pop-in');
+      clearTimeout(window.usersToastTimer);
+      window.usersToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      loadUsers();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

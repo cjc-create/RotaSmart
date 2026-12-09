@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">المنصة متوقفة مؤقتاً للصيانة - RotaSmart</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts: Cairo for Arabic, Plus Jakarta Sans for EN/TR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND & AMBIENT ANIMATIONS (MATCHING ROTASMART PAGES)
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & COMPONENT ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.78));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.46),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: slowSpin 14s linear infinite;
+    }
+
+    @keyframes wrenchWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-14deg) scale(1.08); }
+      50% { transform: rotate(10deg) scale(1.04); }
+      75% { transform: rotate(-6deg) scale(1.06); }
+    }
+    .wrench-animate {
+      animation: wrenchWiggle 3.6s ease-in-out infinite;
+    }
+
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes tickPulse {
+      0% { transform: scale(1.16); color: #D8CBFF; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .tick-pop { animation: tickPulse 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards; }
+    .stagger-4 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards; }
+
+    /* Countdown Tile Hover */
+    .cd-tile {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cd-tile:hover {
+      transform: translateY(-3px);
+      border-color: rgba(216, 203, 255, 0.48);
+      box-shadow: 0 12px 24px rgba(121, 86, 216, 0.24);
+    }
+
+    /* Progress Bar Shimmer */
+    .progress-bar-animated {
+      position: relative;
+      overflow: hidden;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .progress-bar-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmerSweep 2.4s ease-in-out infinite;
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.42);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between p-3 sm:p-6 lg:p-8 max-w-[1440px] mx-auto selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND SHADER LAYER (Matching RotaSmart Theme) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img 
+      id="bgImage"
+      src="background2.jpg" 
+      onerror="this.onerror=null; this.src='./background.jpg'; this.onerror=function(){this.src='./background.png';};" 
+      alt="RotaSmart Background" 
+      class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.52] saturate-[1.22]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/50 to-ink/95"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[16%] left-[14%]" style="--dur: 8.5s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[26%] right-[16%]" style="--dur: 11s; --delay: 1.4s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[24%] left-[20%]" style="--dur: 9.5s; --delay: 0.7s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[18%] right-[18%]" style="--dur: 12s; --delay: 2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] bottom-0 -left-28 bg-amber-500/20"></div>
+  </div>
+
+  <!-- TOPBAR HEADER -->
+  <header class="animate-header-enter relative z-50 topbar ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3 bg-[#151423]/90">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purpleAccent to-indigo-600 flex items-center justify-center shadow-lg shadow-purpleAccent/35">
+        <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+      </div>
+      <span class="text-lg sm:text-2xl font-black tracking-tight text-white">
+        Rota<span class="text-lavender">Smart</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <!-- Live Status Indicator -->
+      <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-extrabold">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+        </span>
+        <span data-i18n="statusBadge">تحديث النظام جارٍ</span>
+      </div>
+
+      <!-- Unified Language Selector -->
+      <div id="languageControl" class="relative z-[99]">
+        <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+          <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">AR</span>
+          <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+        </button>
+        <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+          <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+          <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+          <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAINTENANCE MAIN CARD -->
+  <main class="relative z-10 my-auto py-8 max-w-xl mx-auto w-full text-center">
+    <div class="ios-glass animate-pop-in p-7 sm:p-11 rounded-3xl space-y-6 border border-purpleBright/40 shadow-2xl">
+      
+      <!-- Animated Wrench/Settings Icon -->
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-3xl bg-gradient-to-br from-purpleAccent/35 to-amber-500/20 border border-lavender/40 flex items-center justify-center text-amber-300 shadow-xl shadow-purpleAccent/30">
+        <i data-lucide="settings" class="w-10 h-10 sm:w-12 sm:h-12 spin-slow text-lavender"></i>
+        <span class="wrench-animate absolute -bottom-1.5 -end-1.5 w-8 h-8 rounded-xl bg-amber-500 text-ink flex items-center justify-center shadow-lg">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+        </span>
+      </div>
+
+      <!-- Title & Description -->
+      <div class="stagger-1 space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 uppercase tracking-wider bg-amber-500/15 px-3.5 py-1 rounded-full border border-amber-400/35" data-i18n="pillTag">
+          صيانة مجدولة • تحديثات النظام
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight" data-i18n="maintTitle">
+          المنصة متوقفة مؤقتًا للصيانة. يرجى المحاولة لاحقًا.
+        </h1>
+        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-md mx-auto" data-i18n="maintSub">
+          نعمل حالياً على تحسين الأداء وإضافة مزايا جديدة لتجربة أكثر سرعة واستقراراً.
+        </p>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="stagger-2 grid grid-cols-3 gap-2.5 sm:gap-3 max-w-sm mx-auto pt-1" dir="ltr">
+        <div class="cd-tile p-3.5 rounded-2xl bg-ink/75 border border-lavender/20">
+          <span id="cd-hours" class="block text-xl sm:text-2xl font-black text-lavender font-mono">01</span>
+          <span class="text-[10px] sm:text-xs font-bold text-gray-400" data-i18n="lblHours">ساعة</span>
+        </div>
+        <div class="cd-tile p-3.5 rounded-2xl bg-ink/75 border border-lavender/20">
+          <span id="cd-mins" class="block text-xl sm:text-2xl font-black text-white font-mono">45</span>
+          <span class="text-[10px] sm:text-xs font-bold text-gray-400" data-i18n="lblMins">دقيقة</span>
+        </div>
+        <div class="cd-tile p-3.5 rounded-2xl bg-ink/75 border border-lavender/20">
+          <span id="cd-secs" class="block text-xl sm:text-2xl font-black text-amber-300 font-mono">00</span>
+          <span class="text-[10px] sm:text-xs font-bold text-gray-400" data-i18n="lblSecs">ثانية</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="stagger-3 space-y-1.5 max-w-md mx-auto text-start">
+        <div class="flex justify-between text-[11px] font-bold text-lavender/90">
+          <span data-i18n="progressLabel">تقدم عملية التحديث</span>
+          <span id="progressPercent" class="font-mono font-black">82%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden p-0.5 border border-white/10">
+          <div id="progressBar" class="progress-bar-animated h-full rounded-full bg-gradient-to-r from-purpleAccent via-purpleBright to-amber-400" style="width: 82%"></div>
+        </div>
+      </div>
+
+      <!-- Refresh Button -->
+      <div class="stagger-4 pt-2 flex justify-center text-xs sm:text-sm font-bold">
+        <button type="button" onclick="checkPlatformStatus(this)" class="btn-cta-animated w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white font-black shadow-lg shadow-purpleAccent/35 transition-all flex items-center justify-center gap-2 active:scale-95 group">
+          <i data-lucide="refresh-cw" class="w-4 h-4 group-hover:rotate-45 transition-transform"></i>
+          <span data-i18n="btnRefresh">تحديث والتحقق من العودة</span>
+        </button>
+      </div>
+
+      <p id="statusFeedback" class="hidden text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 py-2.5 px-3.5 rounded-xl"></p>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 text-center py-3 text-xs text-gray-300/80 font-medium">
+    <span data-i18n="footerText">© 2026 RotaSmart — نعتذر عن الإزعاج، نعمل على تقديم تجربة أفضل لك</span>
+  </footer>
+
+  <!-- JAVASCRIPT TRANSLATIONS, COUNTDOWN & STATUS CHECK -->
+  <script>
+    const translations = {
+      ar: {
+        pageTitle: "المنصة متوقفة مؤقتاً للصيانة - RotaSmart",
+        statusBadge: "تحديث النظام جارٍ",
+        pillTag: "صيانة مجدولة • تحديثات النظام",
+        maintTitle: "المنصة متوقفة مؤقتًا للصيانة. يرجى المحاولة لاحقًا.",
+        maintSub: "نعمل حالياً على تحسين الأداء وإضافة مزايا جديدة لتجربة أكثر سرعة واستقراراً.",
+        lblHours: "ساعة",
+        lblMins: "دقيقة",
+        lblSecs: "ثانية",
+        progressLabel: "تقدم عملية التحديث",
+        btnRefresh: "تحديث والتحقق من العودة",
+        stillMaintMsg: "لا تزال أعمال الصيانة مستمرة حالياً، يرجى المحاولة بعد قليل.",
+        footerText: "© 2026 RotaSmart — نعتذر عن الإزعاج، نعمل على تقديم تجربة أفضل لك"
+      },
+      tr: {
+        pageTitle: "Platform Geçici Olarak Bakımda - RotaSmart",
+        statusBadge: "Sistem Güncelleniyor",
+        pillTag: "Planlı Bakım • Sistem Güncellemesi",
+        maintTitle: "Platform geçici olarak bakıma alınmıştır. Lütfen daha sonra tekrar deneyin.",
+        maintSub: "Daha hızlı ve kararlı bir deneyim sunmak için altyapımızı güncelliyoruz.",
+        lblHours: "Saat",
+        lblMins: "Dakika",
+        lblSecs: "Saniye",
+        progressLabel: "Güncelleme İlerlemesi",
+        btnRefresh: "Sayfayı Yenile ve Kontrol Et",
+        stillMaintMsg: "Bakım çalışmaları halen devam etmektedir, lütfen kısa süre sonra tekrar deneyin.",
+        footerText: "© 2026 RotaSmart — Anlayışınız için teşekkür ederiz"
+      },
+      en: {
+        pageTitle: "Temporarily Under Maintenance - RotaSmart",
+        statusBadge: "System Upgrade in Progress",
+        pillTag: "Scheduled Maintenance",
+        maintTitle: "The platform is temporarily unavailable for maintenance. Please try again later.",
+        maintSub: "We are upgrading our systems to deliver a faster and more reliable experience.",
+        lblHours: "Hours",
+        lblMins: "Minutes",
+        lblSecs: "Seconds",
+        progressLabel: "Upgrade Progress",
+        btnRefresh: "Refresh & Check Status",
+        stillMaintMsg: "Maintenance is still in progress. Please check back again shortly.",
+        footerText: "© 2026 RotaSmart — Thank you for your patience"
+      }
+    };
+
+    let activeLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'ar';
+    if (!translations[activeLang]) activeLang = 'ar';
+
+    function changeLanguage(lang) {
+      activeLang = translations[lang] ? lang : 'ar';
+      localStorage.setItem('rotasmart_lang', activeLang);
+      localStorage.setItem('rotasmart_language', activeLang);
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = translations[activeLang].pageTitle;
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = activeLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[activeLang][key]) {
+          el.textContent = translations[activeLang][key];
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      changeLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleLanguageMenu(false);
+    });
+
+    // Randomized maintenance estimate only; actual status comes from the platform settings.
+    let remainingSeconds = (25 + Math.floor(Math.random() * 150)) * 60;
+    let maintenanceProgress = 35 + Math.floor(Math.random() * 61);
+
+    function showRandomMaintenanceProgress() {
+      const percent = document.getElementById('progressPercent');
+      const bar = document.getElementById('progressBar');
+      if (percent) percent.textContent = `${maintenanceProgress}%`;
+      if (bar) bar.style.width = `${maintenanceProgress}%`;
+    }
+
+    function updateCountdown() {
+      if (remainingSeconds <= 0) return;
+      remainingSeconds--;
+      const hrs = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(remainingSeconds % 60).padStart(2, '0');
+
+      const hrsEl = document.getElementById('cd-hours');
+      const minsEl = document.getElementById('cd-mins');
+      const secsEl = document.getElementById('cd-secs');
+
+      if (hrsEl && hrsEl.textContent !== hrs) hrsEl.textContent = hrs;
+      if (minsEl && minsEl.textContent !== mins) minsEl.textContent = mins;
+      if (secsEl) {
+        secsEl.textContent = secs;
+        secsEl.classList.remove('tick-pop');
+        void secsEl.offsetWidth;
+        secsEl.classList.add('tick-pop');
+      }
+    }
+
+    async function checkPlatformStatus(btn) {
+      const icon = btn.querySelector('svg');
+      if (icon) icon.classList.add('animate-spin');
+      const feedback = document.getElementById('statusFeedback');
+      try {
+        const response = await (window.RotaSmartApi?.fetch
+          ? window.RotaSmartApi.fetch('/api/settings')
+          : fetch('/api/settings', { credentials: 'include' }));
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.settings?.isMaintenance === false) {
+          const meResponse = await (window.RotaSmartApi?.fetch
+            ? window.RotaSmartApi.fetch('/api/auth/me')
+            : fetch('/api/auth/me', { credentials: 'include' }));
+          const meData = await meResponse.json().catch(() => ({}));
+          const role = meData.user?.governance?.role || meData.user?.role || '';
+          if (role === 'merchant' || role === 'seller') {
+            window.location.replace('seller-dashboard.html');
+            return;
+          }
+          if (role === 'admin') {
+            window.location.replace('admin-dashboard.html');
+            return;
+          }
+          window.location.replace(meData.user ? 'dashboard.html' : 'login.html');
+          return;
+        }
+      } catch (_) {}
+      if (icon) icon.classList.remove('animate-spin');
+      feedback.textContent = translations[activeLang].stillMaintMsg;
+      feedback.classList.remove('hidden');
+      feedback.classList.remove('animate-shake');
+      void feedback.offsetWidth;
+      feedback.classList.add('animate-shake');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      changeLanguage(activeLang);
+      showRandomMaintenanceProgress();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    });
+  </script>
+</body>
+</html>

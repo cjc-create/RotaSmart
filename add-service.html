@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Hizmet Yönetimi ve Çok Dilli İlan Ekleme</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND & AMBIENT ANIMATIONS (MATCHING WALLET TOPUP)
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.74));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 0.75rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Keystroke Impulse Animation while typing */
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.008) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Field Label float-glow on focus */
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, CARDS, TABS & BUTTON KEYFRAMES
+       ========================================================================= */
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes cardItemReveal {
+      0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(-8deg); }
+      75% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes pulseGlowEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animation Utility Classes */
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-section-main { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; }
+    .animate-footer-enter { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; }
+    .animate-pop-in { animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-field-swap { animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.20s forwards; }
+    .stagger-4 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards; }
+    .stagger-5 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards; }
+    .stagger-6 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards; }
+
+    /* Category Cards */
+    .category-card {
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: cardItemReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+    }
+
+    .category-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .category-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: rgba(216, 203, 255, 0.58);
+      box-shadow: 0 12px 26px rgba(121, 86, 216, 0.25);
+    }
+
+    .category-card:hover::after {
+      animation: shimmerSweep 0.85s ease forwards;
+    }
+
+    .category-card:active {
+      transform: scale(0.96);
+    }
+
+    .category-card.selected {
+      border-color: #9771F0;
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.44), rgba(16, 185, 129, 0.18));
+      box-shadow: 0 12px 30px rgba(121, 86, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .category-card.selected .cat-icon-wrap {
+      animation: iconSpring 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 0 16px rgba(151, 113, 240, 0.38);
+    }
+
+    /* Service Listing Cards */
+    .service-card-item {
+      opacity: 0;
+      animation: cardItemReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Language Pills & Editor Tabs */
+    .lang-pill {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lang-pill:hover {
+      transform: translateY(-2px);
+    }
+    .lang-pill.active {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.45), rgba(151, 113, 240, 0.28));
+      border-color: #9771F0;
+      box-shadow: 0 8px 22px rgba(121, 86, 216, 0.35);
+    }
+
+    .lang-editor-tab {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lang-editor-tab:hover {
+      transform: translateY(-1px);
+    }
+    .lang-editor-tab.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #D8CBFF;
+      box-shadow: 0 8px 20px rgba(121, 86, 216, 0.45);
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.54);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER (Exact Match with Wallet Topup & Dashboard) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.png';" alt="RotaSmart Background" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.58] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/65 via-ink/40 to-ink/90"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[16%] left-[14%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[30%] right-[18%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[26%] left-[24%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[18%] right-[20%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[480px] h-[480px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[440px] h-[440px] top-1/2 -left-32 bg-purpleBright/25"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1360px] mx-auto w-full gap-6">
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="ios-glass animate-header-enter rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1312px] z-50 bg-[#12131c]/85 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="seller-dashboard.html" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center text-lavender hover:text-white transition-all shrink-0 group" data-i18n-title="backToSeller" title="Satıcı Paneline Dön">
+          <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Hizmet ve İlan Yönetimi</h1>
+            <span class="hidden md:inline-flex items-center gap-1 rounded-full bg-emeraldAccent/15 border border-emeraldAccent/30 px-2.5 py-0.5 text-[10px] font-extrabold text-emeraldAccent" style="animation: pulseGlowEmerald 3s infinite;">
+              <i data-lucide="globe" class="w-3 h-3"></i>
+              <span data-i18n="multiLangBadge">3 Dil Desteği (TR / AR / EN)</span>
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Tek ilanla Arapça, Türkçe ve İngilizce müşterilere kendi dillerinde ulaşın</p>
+        </div>
+      </div>
+
+      <!-- UI Language Selector Dropdown -->
+      <div id="languageControl" class="relative z-[99] shrink-0">
+        <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+          <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+          <span id="currentLanguageLabel" class="text-xs sm:text-sm font-bold text-white">TR</span>
+          <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+        </button>
+        <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+          <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+          <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+          <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS + QUICK STATS -->
+    <div class="ios-glass animate-section-main rounded-2xl p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-purpleAccent/30">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('my-services')" id="tab-my-services" class="tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 bg-purpleAccent text-white shadow-lg active:scale-95">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span data-i18n="tabMyServices">Hizmetlerim</span>
+          <span id="serviceCountBadge" class="px-2 py-0.5 text-[10px] bg-black/25 rounded-full">0</span>
+        </button>
+
+        <button type="button" onclick="openCreateMode()" id="tab-add-service" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 text-gray-300 hover:text-white hover:bg-white/5 active:scale-95">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span id="formTabTitle" data-i18n="tabAddService">Yeni Hizmet Ekle</span>
+        </button>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="flex items-center gap-4 px-2 text-xs font-bold text-gray-300">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emeraldAccent animate-pulse"></span><span data-i18n="statActive">Yayında:</span> <strong id="statActiveCount" class="text-emeraldAccent">0</strong></span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span data-i18n="statPending">İncelemede:</span> <strong id="statPendingCount" class="text-amber-300">0</strong></span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gray-400"></span><span data-i18n="statPaused">Durduruldu:</span> <strong id="statPausedCount" class="text-gray-200">0</strong></span>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: MY SERVICES LIST                                           -->
+    <!-- ================================================================= -->
+    <section id="view-my-services" class="space-y-4 animate-section-main">
+      <div id="servicesListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyServicesState" class="ios-glass animate-pop-in rounded-3xl p-12 text-center space-y-4 hidden border border-dashed border-purpleBright/30">
+        <div class="w-16 h-16 rounded-2xl bg-purpleAccent/20 text-purpleBright flex items-center justify-center mx-auto" style="animation: iconSpring 0.7s ease forwards;">
+          <i data-lucide="package-open" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-white" data-i18n="emptyTitle">Henüz Eklemiş Olduğunuz Bir Hizmet Bulunmuyor</h3>
+        <p class="text-xs sm:text-sm text-gray-400 max-w-md mx-auto" data-i18n="emptyDesc">Mağazanıza yeni bir konaklama, araç kiralama, eğitim veya gezi hizmeti ekleyerek hemen satışa başlayabilirsiniz.</p>
+        <button type="button" onclick="openCreateMode()" class="btn-cta-animated px-6 py-3 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright text-white font-extrabold text-xs hover:brightness-110 active:scale-95 transition inline-flex items-center gap-2 shadow-lg">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="tabAddService">Yeni Hizmet Ekle</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: ADD / EDIT SINGLE MULTI-LANGUAGE SERVICE FORM              -->
+    <!-- ================================================================= -->
+    <section id="view-add-service" class="hidden">
+      <!-- Edit Mode Banner -->
+      <div id="editModeBanner" class="hidden animate-pop-in mb-5 ios-glass rounded-2xl px-5 py-3.5 border border-amber-400/50 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-amber-200">
+          <i data-lucide="edit-3" class="w-4 h-4 text-amber-300 shrink-0"></i>
+          <span id="editModeBannerText">—</span>
+        </div>
+        <button type="button" onclick="resetFormAndSwitch()" class="text-xs font-extrabold text-white bg-white/10 hover:bg-white/20 active:scale-95 px-3 py-1.5 rounded-xl transition" data-i18n="btnCancelEdit">Düzenlemeden Vazgeç</button>
+      </div>
+
+      <form id="createServiceForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+
+        <!-- STEP 1: All 8 Platform Categories -->
+        <div class="ios-glass stagger-1 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-purpleAccent/30 flex items-center justify-center text-lavender font-black text-sm">1</div>
+              <h2 class="text-base font-extrabold text-white" data-i18n="step1Title">Hizmet Kategorisini Seçin (8 Ana Bölüm)</h2>
+            </div>
+            <span id="selectedCategoryHint" class="text-xs font-extrabold text-lavender bg-purpleAccent/20 px-3 py-1 rounded-full border border-purpleBright/30 transition-all duration-300"></span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5" id="categorySelector"></div>
+        </div>
+
+        <!-- STEP 2: Target Audience Languages & Per-Language Content -->
+        <div class="ios-glass stagger-2 p-5 sm:p-6 rounded-3xl space-y-5 border border-purpleBright/45">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-purpleAccent flex items-center justify-center text-white font-black text-sm shadow-md shadow-purpleAccent/40">2</div>
+              <div>
+                <h2 class="text-base font-extrabold text-white" data-i18n="step2LangTitle">Hedef Diller ve Çok Dilli İçerik Girişi</h2>
+                <p class="text-[11px] text-gray-300 mt-0.5" data-i18n="step2LangDesc">Her kullanıcı ilanı kendi seçtiği dilde görür. İstediğiniz dilleri aktif edip bilgilerini ayrı ayrı girin.</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="enableAllThreeLanguages()" class="self-start md:self-auto px-3.5 py-2 rounded-xl bg-emeraldAccent/20 hover:bg-emeraldAccent/30 hover:-translate-y-0.5 active:scale-95 border border-emeraldAccent/40 text-emeraldAccent text-xs font-extrabold flex items-center gap-1.5 transition-all shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span data-i18n="btnSelectAll3">3 Dili Birden Aktif Et (Herkese Göster)</span>
+            </button>
+          </div>
+
+          <!-- Language Target Checkboxes -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label id="pill-ar" class="lang-pill ios-input-field p-3.5 rounded-2xl flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="enable-lang-ar" onchange="toggleTargetLanguage('ar')" class="w-4 h-4 accent-purple-500 rounded cursor-pointer">
+                <div>
+                  <div class="text-xs font-black text-white">العربية (Arabic)</div>
+                  <div class="text-[10px] text-gray-400" data-i18n="subAr">Arapça konuşan kullanıcılara gösterilir</div>
+                </div>
+              </div>
+              <span id="status-dot-ar" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-gray-400 transition-colors">AR</span>
+            </label>
+
+            <label id="pill-tr" class="lang-pill ios-input-field p-3.5 rounded-2xl flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="enable-lang-tr" onchange="toggleTargetLanguage('tr')" class="w-4 h-4 accent-purple-500 rounded cursor-pointer">
+                <div>
+                  <div class="text-xs font-black text-white">Türkçe (Turkish)</div>
+                  <div class="text-[10px] text-gray-400" data-i18n="subTr">Türkçe kullanan müşterilere gösterilir</div>
+                </div>
+              </div>
+              <span id="status-dot-tr" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-gray-400 transition-colors">TR</span>
+            </label>
+
+            <label id="pill-en" class="lang-pill ios-input-field p-3.5 rounded-2xl flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="enable-lang-en" onchange="toggleTargetLanguage('en')" class="w-4 h-4 accent-purple-500 rounded cursor-pointer">
+                <div>
+                  <div class="text-xs font-black text-white">English (İngilizce)</div>
+                  <div class="text-[10px] text-gray-400" data-i18n="subEn">Uluslararası öğrencilere gösterilir</div>
+                </div>
+              </div>
+              <span id="status-dot-en" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-gray-400 transition-colors">EN</span>
+            </label>
+          </div>
+
+          <!-- Language Content Editor Tabs -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-b border-white/10 pb-3" id="langEditorTabs"></div>
+
+          <!-- Per-Language Panels (AR / TR / EN) -->
+          <div id="langPanelsWrapper">
+            <!-- ARABIC PANEL -->
+            <div id="lang-panel-ar" dir="rtl" class="lang-content-panel animate-field-swap space-y-4 text-xs font-arabic">
+              <div class="flex items-center justify-between bg-purpleAccent/15 border border-purpleBright/30 rounded-xl px-3.5 py-2">
+                <span class="font-extrabold text-lavender">محتوى الإعلان باللغة العربية (سيظهر للمستخدمين بالواجهة العربية)</span>
+                <span id="badge-req-ar" class="text-[10px] font-black px-2 py-0.5 rounded bg-emeraldAccent/20 text-emeraldAccent">مُفعّل</span>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">عنوان الخدمة / الإعلان (بالعربية) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="title_ar" oninput="triggerTypingFX(this)" placeholder="مثال: شقة طلابية مفروشة بالكامل في كاديكوي قرب المترو" class="w-full ios-input-field p-3 rounded-xl text-white font-bold">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">الوصف التفصيلي والكامل (بالعربية) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <textarea id="desc_ar" rows="3" oninput="triggerTypingFX(this)" placeholder="اكتب تفاصيل الشقة أو الخدمة، القوانين، وما يشمله السعر باللغة العربية..." class="w-full ios-input-field p-3 rounded-xl text-white leading-relaxed"></textarea>
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">العنوان التفصيلي / نقطة الالتقاء (بالعربية)</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="address_ar" oninput="triggerTypingFX(this)" placeholder="مثال: إسطنبول، كاديكوي، تبعد 3 دقائق سيراً عن محطة المترو..." class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <!-- Arabic Amenities -->
+              <div class="space-y-2 pt-2 border-t border-white/10 field-group">
+                <label class="field-label-anim font-bold text-white block">المميزات والخدمات المشمولة (بالعربية):</label>
+                <div class="flex gap-2">
+                  <div class="input-anim-wrapper flex-1">
+                    <input type="text" id="amenityInput_ar" oninput="triggerTypingFX(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();addLangAmenity('ar');}" placeholder="مثال: إنترنت سريع، فواتير مشمولة، إفطار مجاني..." class="w-full ios-input-field p-3 rounded-xl text-xs text-white">
+                    <span class="typing-beam"></span>
+                  </div>
+                  <button type="button" onclick="addLangAmenity('ar')" class="px-5 py-3 rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 text-white text-xs font-extrabold transition">إضافة</button>
+                </div>
+                <div id="amenitiesList_ar" class="flex flex-wrap gap-2 pt-1"></div>
+              </div>
+            </div>
+
+            <!-- TURKISH PANEL -->
+            <div id="lang-panel-tr" dir="ltr" class="lang-content-panel animate-field-swap hidden space-y-4 text-xs">
+              <div class="flex items-center justify-between bg-purpleAccent/15 border border-purpleBright/30 rounded-xl px-3.5 py-2">
+                <span class="font-extrabold text-lavender">Türkçe İlan İçeriği (Türkçe arayüz kullanan kullanıcılara görünür)</span>
+                <span id="badge-req-tr" class="text-[10px] font-black px-2 py-0.5 rounded bg-emeraldAccent/20 text-emeraldAccent">Aktif</span>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Hizmet / İlan Başlığı (Türkçe) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="title_tr" oninput="triggerTypingFX(this)" placeholder="Örn: Kadıköy Metro Yakını Tam Eşyalı Öğrenci Dairesi" class="w-full ios-input-field p-3 rounded-xl text-white font-bold">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Detaylı Hizmet Açıklaması (Türkçe) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <textarea id="desc_tr" rows="3" oninput="triggerTypingFX(this)" placeholder="Hizmet detaylarını, kuralları ve fiyata dahil olan imkanları Türkçe olarak açıklayın..." class="w-full ios-input-field p-3 rounded-xl text-white leading-relaxed"></textarea>
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Açık Adres / Buluşma Noktası (Türkçe)</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="address_tr" oninput="triggerTypingFX(this)" placeholder="Örn: İstanbul, Kadıköy, Metro durağına 3 dakika yürüme mesafesi..." class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <!-- Turkish Amenities -->
+              <div class="space-y-2 pt-2 border-t border-white/10 field-group">
+                <label class="field-label-anim font-bold text-white block">Dahil Olan Hizmetler / Özellikler (Türkçe):</label>
+                <div class="flex gap-2">
+                  <div class="input-anim-wrapper flex-1">
+                    <input type="text" id="amenityInput_tr" oninput="triggerTypingFX(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();addLangAmenity('tr');}" placeholder="Örn: Ücretsiz Wi-Fi, Faturalar Dahil, Kahvaltı..." class="w-full ios-input-field p-3 rounded-xl text-xs text-white">
+                    <span class="typing-beam"></span>
+                  </div>
+                  <button type="button" onclick="addLangAmenity('tr')" class="px-5 py-3 rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 text-white text-xs font-extrabold transition">Ekle</button>
+                </div>
+                <div id="amenitiesList_tr" class="flex flex-wrap gap-2 pt-1"></div>
+              </div>
+            </div>
+
+            <!-- ENGLISH PANEL -->
+            <div id="lang-panel-en" dir="ltr" class="lang-content-panel animate-field-swap hidden space-y-4 text-xs">
+              <div class="flex items-center justify-between bg-purpleAccent/15 border border-purpleBright/30 rounded-xl px-3.5 py-2">
+                <span class="font-extrabold text-lavender">English Listing Content (Shown to users browsing in English)</span>
+                <span id="badge-req-en" class="text-[10px] font-black px-2 py-0.5 rounded bg-emeraldAccent/20 text-emeraldAccent">Active</span>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Service / Listing Title (English) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="title_en" oninput="triggerTypingFX(this)" placeholder="e.g., Fully Furnished Student Suite in Kadikoy near Metro" class="w-full ios-input-field p-3 rounded-xl text-white font-bold">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Detailed Description & Terms (English) <span class="text-red-400">*</span></label>
+                <div class="input-anim-wrapper">
+                  <textarea id="desc_en" rows="3" oninput="triggerTypingFX(this)" placeholder="Describe all amenities, rules, and what is included in English..." class="w-full ios-input-field p-3 rounded-xl text-white leading-relaxed"></textarea>
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 field-group">
+                <label class="field-label-anim font-bold text-white block">Full Address / Meeting Point (English)</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="address_en" oninput="triggerTypingFX(this)" placeholder="e.g., Istanbul, Kadikoy, 3 mins walk from Metro station..." class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+
+              <!-- English Amenities -->
+              <div class="space-y-2 pt-2 border-t border-white/10 field-group">
+                <label class="field-label-anim font-bold text-white block">Included Amenities & Features (English):</label>
+                <div class="flex gap-2">
+                  <div class="input-anim-wrapper flex-1">
+                    <input type="text" id="amenityInput_en" oninput="triggerTypingFX(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();addLangAmenity('en');}" placeholder="e.g., Free High-Speed Wi-Fi, Bills Included, Breakfast..." class="w-full ios-input-field p-3 rounded-xl text-xs text-white">
+                    <span class="typing-beam"></span>
+                  </div>
+                  <button type="button" onclick="addLangAmenity('en')" class="px-5 py-3 rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 text-white text-xs font-extrabold transition">Add</button>
+                </div>
+                <div id="amenitiesList_en" class="flex flex-wrap gap-2 pt-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Pricing, Currency & Student Discount -->
+        <div class="ios-glass stagger-3 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <div class="w-8 h-8 rounded-xl bg-purpleAccent/30 flex items-center justify-center text-lavender font-black text-sm">3</div>
+            <h2 class="text-base font-extrabold text-white" data-i18n="step3PricingTitle">Fiyatlandırma ve Öğrenci İndirimi</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div class="space-y-1.5 field-group">
+              <label for="common_price" class="field-label-anim font-bold text-white flex items-center gap-1">
+                <span data-i18n="labelPrice">Taban Fiyat</span>
+                <span class="text-red-400">*</span>
+              </label>
+              <div class="input-anim-wrapper">
+                <input type="number" id="common_price" min="1" step="any" required oninput="triggerTypingFX(this)" placeholder="1500" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white font-mono font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_currency" class="field-label-anim font-bold text-white" data-i18n="labelCurrency">Para Birimi</label>
+              <select id="common_currency" class="w-full ios-input-field p-3 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+                <option value="TRY">TRY (₺)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_price_unit" class="field-label-anim font-bold text-white" data-i18n="labelPriceUnit">Fiyatlandırma Birimi</label>
+              <select id="common_price_unit" class="w-full ios-input-field p-3 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+                <option value="per_night" data-i18n="unitNight">Gece Başına</option>
+                <option value="per_month" data-i18n="unitMonth">Aylık</option>
+                <option value="per_day" data-i18n="unitDay">Günlük</option>
+                <option value="per_person" data-i18n="unitPerson">Kişi Başına</option>
+                <option value="per_term" data-i18n="unitTerm">Akademik Dönem</option>
+                <option value="fixed" data-i18n="unitFixed">Sabit / Hizmet Başına</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_student_discount" class="field-label-anim font-bold text-pink-300 flex items-center gap-1">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                <span data-i18n="labelStudentDiscount">Öğrenci İndirimi (%)</span>
+              </label>
+              <div class="input-anim-wrapper">
+                <input type="number" id="common_student_discount" min="0" max="100" oninput="triggerTypingFX(this)" placeholder="15" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white font-mono font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Category-Specific Technical Details -->
+        <div class="ios-glass stagger-4 p-5 sm:p-6 rounded-3xl space-y-5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-purpleAccent/30 flex items-center justify-center text-lavender font-black text-sm">4</div>
+              <h2 class="text-base font-extrabold text-white" data-i18n="step4TechTitle">Kategoriye Özel Teknik Detaylar</h2>
+            </div>
+            <span class="text-[11px] font-bold text-emeraldAccent" data-i18n="syncedWithDetailNote">İlan detay sayfasında özel kartlar olarak görünür</span>
+          </div>
+
+          <!-- 1. HOUSING -->
+          <div id="section-housing" class="dynamic-section animate-field-swap space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="housing_type" class="field-label-anim font-bold text-white" data-i18n="housingType">Konaklama Türü</label>
+                <select id="housing_type" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="flat" data-i18n="hFlat">Müstakil Eşyalı Daire</option>
+                  <option value="dorm" data-i18n="hDorm">Öğrenci Yurdu</option>
+                  <option value="shared" data-i18n="hShared">Paylaşımlı Daire</option>
+                  <option value="hotel" data-i18n="hHotel">Rezidans / Apart</option>
+                </select>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="housing_rooms" class="field-label-anim font-bold text-white" data-i18n="housingRooms">Oda / Yatak Sayısı</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="housing_rooms" oninput="triggerTypingFX(this)" data-i18n-placeholder="phHousingRooms" placeholder="Örn: 2+1 (4 Yatak)" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="housing_available_date" class="field-label-anim font-bold text-white" data-i18n="housingAvailability">Müsaitlik Tarihi</label>
+                <input type="date" id="housing_available_date" class="w-full ios-input-field p-3 rounded-xl text-white" style="color-scheme: dark">
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="housing_min_lease" class="field-label-anim font-bold text-white" data-i18n="housingMinLease">Minimum Sözleşme</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="housing_min_lease" oninput="triggerTypingFX(this)" data-i18n-placeholder="phMinLease" placeholder="Örn: 6 Ay / 1 Yıl" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="housing_furnished" class="field-label-anim font-bold text-white" data-i18n="housingFurnished">Eşya Durumu</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="housing_furnished" oninput="triggerTypingFX(this)" data-i18n-placeholder="phFurnished" placeholder="Örn: Tam Eşyalı + Beyaz Eşya" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="housing_deposit" class="field-label-anim font-bold text-white" data-i18n="housingDeposit">Depozito / Aidat</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="housing_deposit" oninput="triggerTypingFX(this)" data-i18n-placeholder="phDeposit" placeholder="Örn: 1 Kira Depozito + Faturalar Dahil" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. KONAKLAMA / HOTELS -->
+          <div id="section-konaklama" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="checkInOut" class="field-label-anim font-bold text-white" data-i18n="hotelCheckInOut">Giriş / Çıkış Saatleri</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="checkInOut" oninput="triggerTypingFX(this)" placeholder="14:00 Check-in / 12:00 Check-out" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="cancellation" class="field-label-anim font-bold text-white" data-i18n="hotelCancellation">İptal Politikası</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="cancellation" oninput="triggerTypingFX(this)" data-i18n-placeholder="phCancellation" placeholder="Örn: 48 saat öncesine kadar ücretsiz iptal" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="hotel_rooms" class="field-label-anim font-bold text-white" data-i18n="hotelRoomClass">Oda Sınıfı / Kapasite</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="hotel_rooms" oninput="triggerTypingFX(this)" data-i18n-placeholder="phRoomClass" placeholder="Örn: Deluxe Çift Kişilik Oda" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. EDUCATION -->
+          <div id="section-egitim" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="edu_university" class="field-label-anim font-bold text-white" data-i18n="eduUniversity">Üniversite / Kurum</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="edu_university" oninput="triggerTypingFX(this)" data-i18n-placeholder="phUniv" placeholder="Örn: İstanbul Arel Üniversitesi" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="edu_major" class="field-label-anim font-bold text-white" data-i18n="eduMajor">Fakülte / Bölüm</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="edu_major" oninput="triggerTypingFX(this)" data-i18n-placeholder="phMajor" placeholder="Örn: Bilgisayar Mühendisliği" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="edu_language" class="field-label-anim font-bold text-white" data-i18n="eduLanguage">Eğitim Dili</label>
+                <select id="edu_language" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="tr">Türkçe</option>
+                  <option value="en">English (100%)</option>
+                  <option value="ar">العربية</option>
+                  <option value="tr_en">Türkçe / English</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. TRANSPORT -->
+          <div id="section-ulasim" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="trans_vehicle" class="field-label-anim font-bold text-white" data-i18n="transVehicle">Araç Modeli / Tipi</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="trans_vehicle" oninput="triggerTypingFX(this)" placeholder="Mercedes Vito VIP 2025" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="trans_seats" class="field-label-anim font-bold text-white" data-i18n="transSeats">Koltuk Kapasitesi</label>
+                <div class="input-anim-wrapper">
+                  <input type="number" id="trans_seats" min="1" max="60" oninput="triggerTypingFX(this)" placeholder="8" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="trans_driver" class="field-label-anim font-bold text-white" data-i18n="transDriver">Şoför Durumu</label>
+                <select id="trans_driver" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="with_driver" data-i18n="withDriver">Şoförlü Transfer</option>
+                  <option value="self_drive" data-i18n="selfDrive">Şoförsüz Kiralama</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. TOURISM -->
+          <div id="section-tourism" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="tour_duration" class="field-label-anim font-bold text-white" data-i18n="tourDuration">Tur Süresi</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="tour_duration" oninput="triggerTypingFX(this)" data-i18n-placeholder="phTourDur" placeholder="Tam Gün (10 Saat)" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="tour_guide" class="field-label-anim font-bold text-white" data-i18n="tourGuide">Rehber İmkânı</label>
+                <select id="tour_guide" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="yes" data-i18n="yesGuide">Dahil (Arapça / İngilizce / Türkçe)</option>
+                  <option value="no" data-i18n="noGuide">Hariç</option>
+                </select>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="tour_capacity" class="field-label-anim font-bold text-white" data-i18n="tourCapacity">Max Katılımcı</label>
+                <div class="input-anim-wrapper">
+                  <input type="number" id="tour_capacity" min="1" max="100" oninput="triggerTypingFX(this)" placeholder="15" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1.5 field-group">
+              <label for="tour_itinerary" class="field-label-anim font-bold text-white" data-i18n="tourItinerary">Tur Programı & Duraklar</label>
+              <div class="input-anim-wrapper">
+                <textarea id="tour_itinerary" rows="2" oninput="triggerTypingFX(this)" placeholder="1. Ayasofya -> 2. Boğaz Turu -> 3. Kapalıçarşı" class="w-full ios-input-field p-3 rounded-xl text-white"></textarea>
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. FOOD -->
+          <div id="section-food" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="food_hours" class="field-label-anim font-bold text-white" data-i18n="foodHours">Çalışma Saatleri</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="food_hours" oninput="triggerTypingFX(this)" placeholder="09:00 - 23:30" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="food_delivery" class="field-label-anim font-bold text-white" data-i18n="foodDelivery">Teslimat Durumu</label>
+                <select id="food_delivery" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="yes" data-i18n="yesDelivery">Eve / Yurda Teslimat Var</option>
+                  <option value="no" data-i18n="noDelivery">Sadece Restoranda</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. JOBS -->
+          <div id="section-is" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="job_type" class="field-label-anim font-bold text-white" data-i18n="jobType">Çalışma Türü</label>
+                <select id="job_type" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="part_time" data-i18n="jPart">Yarı Zamanlı (Part-Time)</option>
+                  <option value="full_time" data-i18n="jFull">Tam Zamanlı (Full-Time)</option>
+                  <option value="remote" data-i18n="jRemote">Uzaktan (Remote)</option>
+                </select>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="job_salary" class="field-label-anim font-bold text-white" data-i18n="jobSalary">Maaş / Ödeme Ritmi</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="job_salary" oninput="triggerTypingFX(this)" placeholder="22,104 ₺ / Ay" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="job_deadline" class="field-label-anim font-bold text-white" data-i18n="jobDeadline">Son Başvuru Tarihi</label>
+                <input type="date" id="job_deadline" class="w-full ios-input-field p-3 rounded-xl text-white" style="color-scheme: dark">
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. CONSULTING & LEGAL -->
+          <div id="section-consulting" class="dynamic-section animate-field-swap hidden space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 field-group">
+                <label for="consult_field" class="field-label-anim font-bold text-white" data-i18n="consultField">Danışmanlık Alanı</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="consult_field" oninput="triggerTypingFX(this)" data-i18n-placeholder="phConsultField" placeholder="Örn: Öğrenci İkamet İzni / Şirket Kuruluşu" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="consult_duration" class="field-label-anim font-bold text-white" data-i18n="consultDuration">Seans / Süre</label>
+                <div class="input-anim-wrapper">
+                  <input type="text" id="consult_duration" oninput="triggerTypingFX(this)" data-i18n-placeholder="phConsultDur" placeholder="Örn: 45 Dakika Görüşme + Dosya Takibi" class="w-full ios-input-field p-3 rounded-xl text-white">
+                  <span class="typing-beam"></span>
+                </div>
+              </div>
+              <div class="space-y-1.5 field-group">
+                <label for="consult_mode" class="field-label-anim font-bold text-white" data-i18n="consultMode">Görüşme Şekli</label>
+                <select id="consult_mode" class="w-full ios-input-field p-3 rounded-xl text-white font-bold" style="color-scheme: dark">
+                  <option value="online_office" data-i18n="modeBoth">Ofis & Online (Zoom/WhatsApp)</option>
+                  <option value="online" data-i18n="modeOnline">Sadece Online</option>
+                  <option value="office" data-i18n="modeOffice">Yüz Yüze Ofiste</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: Location, Country/City Autocomplete & Map Coordinates -->
+        <div class="ios-glass stagger-5 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-white/10 pb-3">
+            <div class="w-8 h-8 rounded-xl bg-purpleAccent/30 flex items-center justify-center text-lavender font-black text-sm">5</div>
+            <h2 class="text-base font-extrabold text-white" data-i18n="step5LocTitle">Konum, İletişim ve Harita Koordinatları</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div class="space-y-1.5 field-group">
+              <label for="common_country" class="field-label-anim font-bold text-white" data-i18n="labelCountry">Ülke</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="common_country" list="service-country-options" oninput="renderLocationOptions(); triggerTypingFX(this);" placeholder="Türkiye / UAE / UK..." class="w-full ios-input-field p-3 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+              <datalist id="service-country-options"></datalist>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_city" class="field-label-anim font-bold text-white flex items-center gap-1">
+                <span data-i18n="labelCity">Şehir / İl</span>
+                <span class="text-red-400">*</span>
+              </label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="common_city" list="service-city-options" required oninput="triggerTypingFX(this)" placeholder="İstanbul / Dubai / London..." class="w-full ios-input-field p-3 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+              <datalist id="service-city-options"></datalist>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_district" class="field-label-anim font-bold text-white" data-i18n="labelDistrict">İlçe / Semt</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="common_district" oninput="triggerTypingFX(this)" placeholder="Kadıköy, Beşiktaş, Fatih..." class="w-full ios-input-field p-3 rounded-xl text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 field-group">
+              <label for="common_phone" class="field-label-anim font-bold text-white" data-i18n="labelPhone">İletişim Telefonu</label>
+              <div class="input-anim-wrapper">
+                <input type="tel" id="common_phone" dir="ltr" oninput="triggerTypingFX(this)" placeholder="+90 5XX XXX XX XX" class="w-full ios-input-field p-3 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2 field-group">
+              <label for="common_lat" class="field-label-anim font-bold text-gray-300" data-i18n="labelLat">Enlem / Latitude (İsteğe Bağlı)</label>
+              <div class="input-anim-wrapper">
+                <input type="number" id="common_lat" step="any" dir="ltr" oninput="triggerTypingFX(this)" placeholder="41.0082" class="w-full ios-input-field p-3 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2 field-group">
+              <label for="common_lng" class="field-label-anim font-bold text-gray-300" data-i18n="labelLng">Boylam / Longitude (İsteğe Bağlı)</label>
+              <div class="input-anim-wrapper">
+                <input type="number" id="common_lng" step="any" dir="ltr" oninput="triggerTypingFX(this)" placeholder="28.9784" class="w-full ios-input-field p-3 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 6: Visual Media Upload & Gallery URLs -->
+        <div class="ios-glass stagger-6 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-purpleAccent/30 flex items-center justify-center text-lavender font-black text-sm">6</div>
+              <h2 class="text-base font-extrabold text-white" data-i18n="step6MediaTitle">Görseller ve Galeri Yönetimi</h2>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="space-y-1.5 field-group">
+              <label for="directFileInput" class="field-label-anim font-bold text-white block" data-i18n="labelDirectUpload">Cihazdan Fotoğraf Yükle (Max 1.2 MB / Fotoğraf):</label>
+              <input type="file" id="directFileInput" accept="image/jpeg,image/png,image/webp" multiple onchange="handleFileUpload(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white text-xs file:me-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-purpleAccent file:text-white hover:file:bg-purpleBright cursor-pointer">
+            </div>
+
+            <div class="relative flex py-1 items-center">
+              <div class="flex-grow border-t border-white/10"></div>
+              <span class="flex-shrink mx-4 text-[10px] text-gray-400 font-extrabold uppercase" data-i18n="orUrl">VEYA DOĞRUDAN GÖRSEL BAĞLANTISI (URL)</span>
+              <div class="flex-grow border-t border-white/10"></div>
+            </div>
+
+            <div id="imageUrlsContainer" class="space-y-3"></div>
+
+            <button type="button" onclick="addImageUrlInput('')" class="text-xs font-extrabold text-lavender hover:text-white hover:translate-x-1 rtl:hover:-translate-x-1 flex items-center gap-1.5 pt-1 transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-purpleBright"></i>
+              <span data-i18n="btnAddImageLink">+ Yeni Görsel Bağlantısı Ekle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FORM SUBMISSION ACTIONS -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="resetFormAndSwitch()" class="px-6 py-3.5 rounded-2xl ios-input-field text-xs sm:text-sm font-extrabold text-gray-200 hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 transition-all" data-i18n="btnCancel">İptal</button>
+          <button type="submit" id="btnSubmitForm" class="btn-cta-animated px-8 py-3.5 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-xl shadow-purpleAccent/40 flex items-center gap-2 transition-all active:scale-95 group">
+            <i data-lucide="check-circle-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+            <span id="btnSubmitText" data-i18n="btnSubmit">İlanı Yayınla</span>
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="animate-footer-enter text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Tacir & Hizmet Sağlayıcı Portalı</span>
+    </footer>
+  </div>
+
+  <!-- TOAST -->
+  <div id="service-toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-2xl border border-purpleBright/50 bg-[#1a192b]/95 backdrop-blur-xl px-5 py-3 text-center text-xs sm:text-sm font-bold text-lavender shadow-2xl max-w-md"></div>
+
+  <!-- JAVASCRIPT & STATE MANAGEMENT -->
+  <script>
+    /* =========================================================================
+       1. UNIFIED 8 PLATFORM CATEGORIES
+       ========================================================================= */
+    const platformCategories = [
+      { id: 'housing', icon: 'home', color: 'text-purpleBright bg-purpleAccent/20', key: 'catHousing' },
+      { id: 'konaklama', icon: 'hotel', color: 'text-indigo-300 bg-indigo-500/20', key: 'catHotel' },
+      { id: 'egitim', icon: 'graduation-cap', color: 'text-blue-400 bg-blue-500/20', key: 'catEducation' },
+      { id: 'ulasim', icon: 'car', color: 'text-emeraldAccent bg-emeraldAccent/20', key: 'catTransport' },
+      { id: 'tourism', icon: 'compass', color: 'text-amber-400 bg-amber-500/20', key: 'catTourism' },
+      { id: 'food', icon: 'utensils', color: 'text-rose-400 bg-rose-500/20', key: 'catFood' },
+      { id: 'is', icon: 'briefcase', color: 'text-pink-400 bg-pink-500/20', key: 'catJobs' },
+      { id: 'consulting', icon: 'scale', color: 'text-cyan-300 bg-cyan-500/20', key: 'catConsulting' }
+    ];
+
+    function normalizeCategoryId(raw) {
+      return ({
+        housing: 'housing',
+        apartment: 'housing',
+        yurt: 'housing',
+        konaklama: 'konaklama',
+        hotel: 'konaklama',
+        accommodation: 'konaklama',
+        egitim: 'egitim',
+        education: 'egitim',
+        university: 'egitim',
+        ulasim: 'ulasim',
+        transport: 'ulasim',
+        flight: 'ulasim',
+        tourism: 'tourism',
+        tour: 'tourism',
+        food: 'food',
+        restaurant: 'food',
+        is: 'is',
+        jobs: 'is',
+        job: 'is',
+        consulting: 'consulting',
+        legal: 'consulting'
+      })[String(raw || '').toLowerCase()] || 'housing';
+    }
+
+    /* =========================================================================
+       2. TRILINGUAL UI TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Hizmet Yönetimi ve Çok Dilli İlan Ekleme',
+        pageSubtitle: 'Tek ilanla Arapça, Türkçe ve İngilizce müşterilere kendi dillerinde ulaşın',
+        backToSeller: 'Satıcı Paneline Dön',
+        multiLangBadge: '3 Dil Desteği (TR / AR / EN)',
+        tabMyServices: 'Hizmetlerim',
+        tabAddService: 'Yeni Hizmet Ekle',
+        tabEditService: 'Hizmeti Düzenle',
+        statActive: 'Yayında:',
+        statPending: 'İncelemede:',
+        statPaused: 'Durduruldu:',
+        emptyTitle: 'Henüz Eklemiş Olduğunuz Bir Hizmet Bulunmuyor',
+        emptyDesc: 'Mağazanıza yeni bir konaklama, araç kiralama, eğitim veya gezi hizmeti ekleyerek hemen satışa başlayabilirsiniz.',
+        editingBannerPrefix: 'Şu an düzenleniyor:',
+        btnCancelEdit: 'Düzenlemeden Vazgeç',
+        step1Title: 'Hizmet Kategorisini Seçin (8 Ana Bölüm)',
+        catHousing: 'Kiralık Daire & Yurt',
+        catHotel: 'Oteller & Konaklama',
+        catEducation: 'Eğitim & Üniversite',
+        catTransport: 'Ulaşım & Araçlar',
+        catTourism: 'Turizm & Turlar',
+        catFood: 'Yeme & İçme',
+        catJobs: 'İş & Kariyer',
+        catConsulting: 'Hukuk & Danışmanlık',
+        step2LangTitle: 'Hedef Diller ve Çok Dilli İçerik Girişi',
+        step2LangDesc: 'Her kullanıcı ilanı kendi seçtiği dilde görür. İstediğiniz dilleri aktif edip bilgilerini ayrı ayrı girin.',
+        btnSelectAll3: '3 Dili Birden Aktif Et (Herkese Göster)',
+        subAr: 'Arapça konuşan kullanıcılara gösterilir',
+        subTr: 'Türkçe kullanan müşterilere gösterilir',
+        subEn: 'Uluslararası öğrencilere gösterilir',
+        step3PricingTitle: 'Fiyatlandırma ve Öğrenci İndirimi',
+        labelPrice: 'Taban Fiyat',
+        labelCurrency: 'Para Birimi',
+        labelPriceUnit: 'Fiyatlandırma Birimi',
+        labelStudentDiscount: 'Öğrenci İndirimi (%)',
+        unitNight: 'Gece Başına',
+        unitMonth: 'Aylık',
+        unitDay: 'Günlük',
+        unitPerson: 'Kişi Başına',
+        unitTerm: 'Akademik Dönem',
+        unitFixed: 'Sabit / Hizmet Başına',
+        step4TechTitle: 'Kategoriye Özel Teknik Detaylar',
+        syncedWithDetailNote: 'İlan detay sayfasında özel kartlar olarak görünür',
+        step5LocTitle: 'Konum, İletişim ve Harita Koordinatları',
+        labelCountry: 'Ülke',
+        labelCity: 'Şehir / İl',
+        labelDistrict: 'İlçe / Semt',
+        labelPhone: 'İletişim Telefonu',
+        labelLat: 'Enlem / Latitude (İsteğe Bağlı)',
+        labelLng: 'Boylam / Longitude (İsteğe Bağlı)',
+        step6MediaTitle: 'Görseller ve Galeri Yönetimi',
+        labelDirectUpload: 'Cihazdan Fotoğraf Yükle (Max 1.2 MB / Fotoğraf):',
+        orUrl: 'VEYA DOĞRUDAN GÖRSEL BAĞLANTISI (URL)',
+        btnAddImageLink: '+ Yeni Görsel Bağlantısı Ekle',
+        housingType: 'Konaklama Türü',
+        hFlat: 'Müstakil Eşyalı Daire',
+        hDorm: 'Öğrenci Yurdu',
+        hShared: 'Paylaşımlı Daire',
+        hHotel: 'Rezidans / Apart',
+        housingRooms: 'Oda / Yatak Sayısı',
+        phHousingRooms: 'Örn: 2+1 (4 Yatak)',
+        housingAvailability: 'Müsaitlik Tarihi',
+        housingMinLease: 'Minimum Sözleşme',
+        phMinLease: 'Örn: 6 Ay / 1 Yıl',
+        housingFurnished: 'Eşya Durumu',
+        phFurnished: 'Örn: Tam Eşyalı + Beyaz Eşya',
+        housingDeposit: 'Depozito / Aidat',
+        phDeposit: 'Örn: 1 Kira Depozito + Faturalar Dahil',
+        hotelCheckInOut: 'Giriş / Çıkış Saatleri',
+        hotelCancellation: 'İptal Politikası',
+        phCancellation: 'Örn: 48 saat öncesine kadar ücretsiz iptal',
+        hotelRoomClass: 'Oda Sınıfı / Kapasite',
+        phRoomClass: 'Örn: Deluxe Çift Kişilik Oda',
+        eduUniversity: 'Üniversite / Kurum',
+        phUniv: 'Örn: İstanbul Arel Üniversitesi',
+        eduMajor: 'Fakülte / Bölüm',
+        phMajor: 'Örn: Bilgisayar Mühendisliği',
+        eduLanguage: 'Eğitim Dili',
+        transVehicle: 'Araç Modeli / Tipi',
+        transSeats: 'Koltuk Kapasitesi',
+        transDriver: 'Şoför Durumu',
+        withDriver: 'Şoförlü Transfer',
+        selfDrive: 'Şoförsüz Kiralama',
+        tourDuration: 'Tur Süresi',
+        phTourDur: 'Tam Gün (10 Saat)',
+        tourGuide: 'Rehber İmkânı',
+        yesGuide: 'Dahil (Arapça / İngilizce / Türkçe)',
+        noGuide: 'Hariç',
+        tourCapacity: 'Max Katılımcı',
+        tourItinerary: 'Tur Programı & Duraklar',
+        foodHours: 'Çalışma Saatleri',
+        foodDelivery: 'Teslimat Durumu',
+        yesDelivery: 'Eve / Yurda Teslimat Var',
+        noDelivery: 'Sadece Restoranda',
+        jobType: 'Çalışma Türü',
+        jPart: 'Yarı Zamanlı (Part-Time)',
+        jFull: 'Tam Zamanlı (Full-Time)',
+        jRemote: 'Uzaktan (Remote)',
+        jobSalary: 'Maaş / Ödeme Ritmi',
+        jobDeadline: 'Son Başvuru Tarihi',
+        consultField: 'Danışmanlık Alanı',
+        phConsultField: 'Örn: Öğrenci İkamet İzni / Şirket Kuruluşu',
+        consultDuration: 'Seans / Süre',
+        phConsultDur: 'Örn: 45 Dakika Görüşme + Dosya Takibi',
+        consultMode: 'Görüşme Şekli',
+        modeBoth: 'Ofis & Online (Zoom/WhatsApp)',
+        modeOnline: 'Sadece Online',
+        modeOffice: 'Yüz Yüze Ofiste',
+        btnCancel: 'İptal',
+        btnSubmit: 'İlanı Yayınla',
+        btnUpdate: 'Değişiklikleri Kaydet',
+        statusPending: 'İncelemede',
+        statusRejected: 'Reddedildi',
+        statusActive: 'Yayında',
+        statusPaused: 'Durduruldu',
+        btnEdit: 'Düzenle',
+        btnView: 'Görüntüle',
+        btnDelete: 'Sil',
+        confirmDelete: 'Bu hizmeti silmek istediğinizden emin misiniz?',
+        publishSuccess: 'Hizmetiniz seçilen dillerle başarıyla yayınlandı.',
+        jimiDraftLoaded: 'Jimi taslağı forma doldurdu. Bilgileri kontrol edip hizmeti siz yayınlayabilirsiniz.',
+        jimiDraftLoadFailed: 'Jimi taslağı forma yüklenemedi. Bilgileri elle girebilirsiniz.',
+        updateSuccess: 'Çok dilli hizmet değişiklikleri kaydedildi.',
+        imageTooLarge: 'Görsel boyutu en fazla 1,2 MB olabilir.',
+        serviceNotFound: 'Düzenlenecek hizmet hesabınızda bulunamadı.',
+        errSelectOneLang: 'En az bir hedef dil seçmelisiniz.',
+        errMissingLangFields: 'Aktif ettiğiniz tüm diller için Başlık ve Açıklama alanlarını doldurun:',
+        all3EnabledToast: '3 dil (AR + TR + EN) aktif edildi. Her dil sekmesinden bilgilerini girebilirsiniz.',
+        footerText: '© 2026 RotaSmart — Tacir & Hizmet Sağlayıcı Portalı'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | إدارة الخدمات والإعلانات متعددة اللغات',
+        pageSubtitle: 'انشر عرضاً واحداً باللغات الثلاث (العربية، التركية، الإنجليزية) ليظهر لكل مستخدم بلغته',
+        backToSeller: 'العودة إلى لوحة التاجر',
+        multiLangBadge: 'دعم 3 لغات (AR / TR / EN)',
+        tabMyServices: 'خدماتي',
+        tabAddService: 'إضافة خدمة جديدة',
+        tabEditService: 'تعديل الخدمة',
+        statActive: 'منشورة:',
+        statPending: 'قيد المراجعة:',
+        statPaused: 'متوقفة:',
+        emptyTitle: 'لا توجد أي خدمات مضافة حالياً',
+        emptyDesc: 'يمكنك البدء فوراً بإضافة خدمات السكن، الفنادق، التعليم، تأجير السيارات أو الجولات السياحية إلى متجرك.',
+        editingBannerPrefix: 'جارٍ تعديل الإعلان:',
+        btnCancelEdit: 'إلغاء التعديل',
+        step1Title: 'اختر قسم الخدمة (جميع الأقسام الـ 8 المعتمدة)',
+        catHousing: 'الشقق والسكن الجامعي',
+        catHotel: 'الفنادق والإقامة',
+        catEducation: 'التعليم والجامعات',
+        catTransport: 'المواصلات والمركبات',
+        catTourism: 'السياحة والرحلات',
+        catFood: 'المطاعم والطعام',
+        catJobs: 'الوظائف وفرص العمل',
+        catConsulting: 'الاستشارات والقانون',
+        step2LangTitle: 'اللغات المستهدفة وإدخال المحتوى لكل لغة',
+        step2LangDesc: 'سيظهر العرض لكل عميل بلغته الخاصة. حدد اللغات التي تريد استهدافها وأدخل بيانات كل لغة بشكل منفصل.',
+        btnSelectAll3: 'تفعيل اللغات الـ 3 معاً (للجميع)',
+        subAr: 'يظهر للمستخدمين بالواجهة العربية',
+        subTr: 'يظهر للعملاء بالواجهة التركية',
+        subEn: 'يظهر للطلاب والزوار الدوليين بالإنجليزية',
+        step3PricingTitle: 'التسعير وخصم الطلاب المباشر',
+        labelPrice: 'السعر الأساسي',
+        labelCurrency: 'العملة',
+        labelPriceUnit: 'وحدة التسعير',
+        labelStudentDiscount: 'خصم الطلاب المباشر (%)',
+        unitNight: 'لكل ليلة',
+        unitMonth: 'شهرياً',
+        unitDay: 'يومياً',
+        unitPerson: 'لكل شخص',
+        unitTerm: 'لكل فصل دراسي',
+        unitFixed: 'سعر ثابت / لكل خدمة',
+        step4TechTitle: 'المواصفات الفنية الخاصة بالقسم',
+        syncedWithDetailNote: 'تظهر كبطاقات مواصفات منظمة في صفحة تفاصيل العرض',
+        step5LocTitle: 'الموقع الجغرافي، التواصل وإحداثيات الخريطة',
+        labelCountry: 'الدولة',
+        labelCity: 'المدينة / الولاية',
+        labelDistrict: 'المنطقة / الحي',
+        labelPhone: 'رقم الهاتف للتواصل',
+        labelLat: 'خط العرض Latitude (اختياري للخريطة)',
+        labelLng: 'خط الطول Longitude (اختياري للخريطة)',
+        step6MediaTitle: 'معرض الصور والوسائط',
+        labelDirectUpload: 'رفع صور مباشرة من الجهاز (الحد الأقصى 1.2 ميغابايت لكل صورة):',
+        orUrl: 'أو عبر رابط صورة مباشر (URL)',
+        btnAddImageLink: '+ إضافة رابط صورة آخر',
+        housingType: 'نوع السكن',
+        hFlat: 'شقة خاصة مفروشة',
+        hDorm: 'سكن طلابي',
+        hShared: 'سكن مشترك',
+        hHotel: 'شقق فندقية / ريزيدنس',
+        housingRooms: 'عدد الغرف / الأسرّة',
+        phHousingRooms: 'مثال: 2+1 (4 أسرّة)',
+        housingAvailability: 'تاريخ التوفر',
+        housingMinLease: 'الحد الأدنى للعقد',
+        phMinLease: 'مثال: 6 أشهر / سنة كاملة',
+        housingFurnished: 'حالة الأثاث',
+        phFurnished: 'مثال: مفروشة بالكامل مع أجهزة كهربائية',
+        housingDeposit: 'التأمين والفواتير',
+        phDeposit: 'مثال: شهر تأمين + الفواتير مشمولة',
+        hotelCheckInOut: 'مواعيد الدخول والخروج',
+        hotelCancellation: 'سياسة الإلغاء',
+        phCancellation: 'مثال: إلغاء مجاني قبل 48 ساعة من الوصول',
+        hotelRoomClass: 'فئة الغرفة / السعة',
+        phRoomClass: 'مثال: جناح ديلوكس مزدوج',
+        eduUniversity: 'الجامعة / المؤسسة التعليمية',
+        phUniv: 'مثال: جامعة إسطنبول آريل',
+        eduMajor: 'الكلية / التخصص الدراسي',
+        phMajor: 'مثال: هندسة الحاسوب',
+        eduLanguage: 'لغة الدراسة',
+        transVehicle: 'طراز / نوع المركبة',
+        transSeats: 'سعة المقاعد',
+        transDriver: 'خيار السائق',
+        withDriver: 'مع سائق خاص',
+        selfDrive: 'بدون سائق (قيادة ذاتية)',
+        tourDuration: 'مدة الجولة',
+        phTourDur: 'يوم كامل (10 ساعات)',
+        tourGuide: 'المرشد السياحي',
+        yesGuide: 'متاح (عربي / إنجليزي / تركي)',
+        noGuide: 'غير متاح',
+        tourCapacity: 'أقصى عدد مشاركين',
+        tourItinerary: 'خط ومحطات الرحلة',
+        foodHours: 'ساعات العمل',
+        foodDelivery: 'خدمة التوصيل',
+        yesDelivery: 'يوجد توصيل للمنازل والسكن',
+        noDelivery: 'تناول بالداخل فقط',
+        jobType: 'طبيعة العمل',
+        jPart: 'دوام جزئي (Part-Time)',
+        jFull: 'دوام كامل (Full-Time)',
+        jRemote: 'عن بُعد (Remote)',
+        jobSalary: 'الراتب المتوقع',
+        jobDeadline: 'آخر موعد للتقديم',
+        consultField: 'مجال الاستشارة',
+        phConsultField: 'مثال: إقامة الطالب / تأسيس الشركات',
+        consultDuration: 'مدة الجلسة / الخدمة',
+        phConsultDur: 'مثال: جلسة 45 دقيقة + متابعة الملف',
+        consultMode: 'طريقة التقديم',
+        modeBoth: 'حضوري في المكتب وأونلاين',
+        modeOnline: 'أونلاين فقط',
+        modeOffice: 'في المكتب فقط',
+        btnCancel: 'إلغاء',
+        btnSubmit: 'نشر الخدمة',
+        btnUpdate: 'حفظ التعديلات',
+        statusPending: 'قيد المراجعة',
+        statusRejected: 'مرفوض',
+        statusActive: 'منشورة',
+        statusPaused: 'متوقفة',
+        btnEdit: 'تعديل',
+        btnView: 'معاينة',
+        btnDelete: 'حذف',
+        confirmDelete: 'هل أنت متأكد من رغبتك في حذف هذه الخدمة؟',
+        publishSuccess: 'تم نشر خدمتك بنجاح باللغات المختارة.',
+        jimiDraftLoaded: 'ملأ جيمي المسودة في النموذج. راجع البيانات وانشر الخدمة بنفسك.',
+        jimiDraftLoadFailed: 'تعذر تحميل مسودة جيمي في النموذج. يمكنك إدخال البيانات يدوياً.',
+        updateSuccess: 'تم حفظ التعديلات على الخدمة متعددة اللغات.',
+        imageTooLarge: 'يجب ألا يتجاوز حجم الصورة 1.2 ميغابايت.',
+        serviceNotFound: 'لم يتم العثور على الخدمة المطلوب تعديلها في حسابك.',
+        errSelectOneLang: 'يرجى تفعيل لغة واحدة على الأقل لنشر العرض.',
+        errMissingLangFields: 'يرجى إدخال العنوان والوصف لجميع اللغات التي قمت بتفعيلها:',
+        all3EnabledToast: 'تم تفعيل اللغات الثلاث (العربية + التركية + الإنجليزية). تنقل بين التبويبات لإدخال بيانات كل لغة.',
+        footerText: '© 2026 RotaSmart — بوابة التاجر ومزودي الخدمات'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Multi-Language Service Management',
+        pageSubtitle: 'Publish one listing in Arabic, Turkish & English so every user sees it in their language',
+        backToSeller: 'Back to Merchant Portal',
+        multiLangBadge: '3-Language Support (AR / TR / EN)',
+        tabMyServices: 'My Services',
+        tabAddService: 'Add New Service',
+        tabEditService: 'Edit Service',
+        statActive: 'Active:',
+        statPending: 'Pending:',
+        statPaused: 'Paused:',
+        emptyTitle: 'No Services Added Yet',
+        emptyDesc: 'Start publishing housing, hotels, education, transport, or tour listings to your store now.',
+        editingBannerPrefix: 'Currently editing:',
+        btnCancelEdit: 'Cancel Editing',
+        step1Title: 'Select Service Category (All 8 Platform Sections)',
+        catHousing: 'Apartments & Dorms',
+        catHotel: 'Hotels & Stays',
+        catEducation: 'Education & Universities',
+        catTransport: 'Transport & Vehicles',
+        catTourism: 'Tourism & Tours',
+        catFood: 'Food & Dining',
+        catJobs: 'Jobs & Career',
+        catConsulting: 'Legal & Consulting',
+        step2LangTitle: 'Target Languages & Localized Content',
+        step2LangDesc: 'Each user sees the listing in their own language. Enable your target languages and fill each one separately.',
+        btnSelectAll3: 'Enable All 3 Languages (Show to Everyone)',
+        subAr: 'Displayed to Arabic-speaking users',
+        subTr: 'Displayed to Turkish-speaking customers',
+        subEn: 'Displayed to international students & travelers',
+        step3PricingTitle: 'Pricing & Direct Student Discount',
+        labelPrice: 'Base Price',
+        labelCurrency: 'Currency',
+        labelPriceUnit: 'Pricing Unit',
+        labelStudentDiscount: 'Student Discount (%)',
+        unitNight: 'Per Night',
+        unitMonth: 'Per Month',
+        unitDay: 'Per Day',
+        unitPerson: 'Per Person',
+        unitTerm: 'Per Academic Term',
+        unitFixed: 'Fixed / Per Service',
+        step4TechTitle: 'Category-Specific Technical Details',
+        syncedWithDetailNote: 'Displayed as structured specification cards on the listing detail page',
+        step5LocTitle: 'Location, Contact & Map Coordinates',
+        labelCountry: 'Country',
+        labelCity: 'City / State',
+        labelDistrict: 'District / Area',
+        labelPhone: 'Contact Phone',
+        labelLat: 'Latitude (Optional for Map)',
+        labelLng: 'Longitude (Optional for Map)',
+        step6MediaTitle: 'Media & Gallery Management',
+        labelDirectUpload: 'Upload Photos from Device (Max 1.2 MB per photo):',
+        orUrl: 'OR DIRECT IMAGE URL',
+        btnAddImageLink: '+ Add Another Image URL',
+        housingType: 'Accommodation Type',
+        hFlat: 'Furnished Private Apartment',
+        hDorm: 'Student Dormitory',
+        hShared: 'Shared Apartment',
+        hHotel: 'Residence / Aparthotel',
+        housingRooms: 'Rooms / Beds',
+        phHousingRooms: 'e.g., 2+1 (4 Beds)',
+        housingAvailability: 'Availability Date',
+        housingMinLease: 'Minimum Lease',
+        phMinLease: 'e.g., 6 Months / 1 Year',
+        housingFurnished: 'Furnishing Status',
+        phFurnished: 'e.g., Fully Furnished + Appliances',
+        housingDeposit: 'Deposit & Bills',
+        phDeposit: 'e.g., 1 Month Deposit + Bills Included',
+        hotelCheckInOut: 'Check-in / Check-out Hours',
+        hotelCancellation: 'Cancellation Policy',
+        phCancellation: 'e.g., Free cancellation up to 48h prior',
+        hotelRoomClass: 'Room Class / Capacity',
+        phRoomClass: 'e.g., Deluxe Double Room',
+        eduUniversity: 'University / Institution',
+        phUniv: 'e.g., Istanbul Arel University',
+        eduMajor: 'Faculty / Department',
+        phMajor: 'e.g., Computer Engineering',
+        eduLanguage: 'Language of Instruction',
+        transVehicle: 'Vehicle Model / Type',
+        transSeats: 'Seat Capacity',
+        transDriver: 'Driver Option',
+        withDriver: 'With Private Driver',
+        selfDrive: 'Self-Drive Rental',
+        tourDuration: 'Tour Duration',
+        phTourDur: 'Full Day (10 Hours)',
+        tourGuide: 'Tour Guide',
+        yesGuide: 'Included (AR / EN / TR)',
+        noGuide: 'Not Included',
+        tourCapacity: 'Max Participants',
+        tourItinerary: 'Tour Itinerary & Stops',
+        foodHours: 'Opening Hours',
+        foodDelivery: 'Delivery Service',
+        yesDelivery: 'Home / Dorm Delivery Available',
+        noDelivery: 'Dine-in Only',
+        jobType: 'Employment Type',
+        jPart: 'Part-Time',
+        jFull: 'Full-Time',
+        jRemote: 'Remote Work',
+        jobSalary: 'Salary / Rate',
+        jobDeadline: 'Application Deadline',
+        consultField: 'Consulting Field',
+        phConsultField: 'e.g., Student Residence Permit / Company Setup',
+        consultDuration: 'Session / Duration',
+        phConsultDur: 'e.g., 45-Min Consultation + File Follow-up',
+        consultMode: 'Consultation Mode',
+        modeBoth: 'In-Office & Online (Zoom/WhatsApp)',
+        modeOnline: 'Online Only',
+        modeOffice: 'In-Office Only',
+        btnCancel: 'Cancel',
+        btnSubmit: 'Publish Listing',
+        btnUpdate: 'Save Changes',
+        statusPending: 'Under review',
+        statusRejected: 'Rejected',
+        statusActive: 'Published',
+        statusPaused: 'Paused',
+        btnEdit: 'Edit',
+        btnView: 'Preview',
+        btnDelete: 'Delete',
+        confirmDelete: 'Are you sure you want to delete this service?',
+        publishSuccess: 'Your service has been published in the selected languages.',
+        jimiDraftLoaded: 'Jimi filled the draft into the form. Review the details and publish it yourself.',
+        jimiDraftLoadFailed: 'Jimi could not load the draft into the form. You can enter the details manually.',
+        updateSuccess: 'Multi-language service changes saved successfully.',
+        imageTooLarge: 'Image size must be 1.2 MB or less.',
+        serviceNotFound: 'The service to edit was not found in your account.',
+        errSelectOneLang: 'Please enable at least one target language.',
+        errMissingLangFields: 'Please fill in the Title and Description for all enabled languages:',
+        all3EnabledToast: 'All 3 languages (AR + TR + EN) enabled. Switch between tabs to enter each translation.',
+        footerText: '© 2026 RotaSmart — Merchant & Service Provider Portal'
+      }
+    };
+
+    /* =========================================================================
+       3. LIVE TYPING ANIMATION ENGINE (MATCHING WALLET TOPUP)
+       ========================================================================= */
+    function triggerTypingFX(inputEl) {
+      if (!inputEl) return;
+      inputEl.classList.remove('is-typing-active');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('is-typing-active');
+
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+    }
+
+    /* =========================================================================
+       4. STATE & MULTI-LANGUAGE CONTENT ENGINE
+       ========================================================================= */
+    const SUPPORTED_CONTENT_LANGS = ['ar', 'tr', 'en'];
+    const LANG_LABELS = { ar: 'العربية (AR)', tr: 'Türkçe (TR)', en: 'English (EN)' };
+
+    let activeCategory = 'housing';
+    let editingServiceId = null;
+    let enabledTargetLangs = ['ar'];
+    let activeEditorLang = 'ar';
+    let amenitiesByLang = { ar: [], tr: [], en: [] };
+
+    let merchantServices = [];
+    let merchantAccount = null;
+    let worldCountriesCatalog = [];
+    let worldCitiesCatalog = [];
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+    const normalizeText = val => String(val || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    const safeImageUrl = value => /^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(String(value || '')) ? value : '';
+
+    function syncTargetLanguagesUI() {
+      SUPPORTED_CONTENT_LANGS.forEach(code => {
+        const enabled = enabledTargetLangs.includes(code);
+        const checkbox = document.getElementById(`enable-lang-${code}`);
+        const pill = document.getElementById(`pill-${code}`);
+        const dot = document.getElementById(`status-dot-${code}`);
+
+        if (checkbox) checkbox.checked = enabled;
+        if (pill) pill.classList.toggle('active', enabled);
+        if (dot) {
+          dot.className = enabled
+            ? 'text-[10px] font-black px-2 py-0.5 rounded-md bg-emeraldAccent text-ink transition-colors'
+            : 'text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-gray-400 transition-colors';
+        }
+      });
+
+      if (!enabledTargetLangs.includes(activeEditorLang)) {
+        activeEditorLang = enabledTargetLangs[0] || 'ar';
+      }
+
+      const tabsContainer = document.getElementById('langEditorTabs');
+      if (tabsContainer) {
+        tabsContainer.replaceChildren();
+        enabledTargetLangs.forEach(code => {
+          const isCurrent = code === activeEditorLang;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => switchEditorLang(code);
+          btn.className = `lang-editor-tab px-4 py-2.5 rounded-xl border border-white/15 text-xs font-black flex items-center gap-2 transition active:scale-95 ${isCurrent ? 'active' : 'bg-white/5 text-gray-300 hover:text-white'}`;
+          btn.innerHTML = `<i data-lucide="globe-2" class="w-3.5 h-3.5"></i><span>${LANG_LABELS[code]}</span>`;
+          tabsContainer.appendChild(btn);
+        });
+      }
+
+      SUPPORTED_CONTENT_LANGS.forEach(code => {
+        const panel = document.getElementById(`lang-panel-${code}`);
+        if (panel) {
+          const isTarget = code === activeEditorLang;
+          panel.classList.toggle('hidden', !isTarget);
+          if (isTarget) {
+            panel.classList.remove('animate-field-swap');
+            void panel.offsetWidth;
+            panel.classList.add('animate-field-swap');
+          }
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTargetLanguage(code) {
+      const checkbox = document.getElementById(`enable-lang-${code}`);
+      if (!checkbox) return;
+
+      if (checkbox.checked) {
+        if (!enabledTargetLangs.includes(code)) {
+          enabledTargetLangs.push(code);
+        }
+        activeEditorLang = code;
+      } else {
+        if (enabledTargetLangs.length <= 1) {
+          checkbox.checked = true;
+          showToast(t('errSelectOneLang'), true);
+          return;
+        }
+        enabledTargetLangs = enabledTargetLangs.filter(l => l !== code);
+      }
+
+      syncTargetLanguagesUI();
+    }
+
+    function enableAllThreeLanguages() {
+      enabledTargetLangs = ['ar', 'tr', 'en'];
+      syncTargetLanguagesUI();
+      showToast(t('all3EnabledToast'));
+    }
+
+    function switchEditorLang(code) {
+      if (!enabledTargetLangs.includes(code)) return;
+      activeEditorLang = code;
+      syncTargetLanguagesUI();
+    }
+
+    function addLangAmenity(langCode) {
+      const input = document.getElementById(`amenityInput_${langCode}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      if (!amenitiesByLang[langCode].includes(val)) {
+        amenitiesByLang[langCode].push(val);
+      }
+      input.value = '';
+      renderLangAmenities(langCode);
+    }
+
+    function renderLangAmenities(langCode) {
+      const list = document.getElementById(`amenitiesList_${langCode}`);
+      if (!list) return;
+      list.replaceChildren();
+
+      (amenitiesByLang[langCode] || []).forEach((item, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'animate-pop-in inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purpleAccent/25 text-lavender text-xs font-extrabold border border-purpleBright/35';
+
+        const text = document.createElement('span');
+        text.textContent = item;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hover:text-rose-400 font-black transition active:scale-90';
+        btn.textContent = '×';
+        btn.onclick = () => {
+          amenitiesByLang[langCode].splice(idx, 1);
+          renderLangAmenities(langCode);
+        };
+
+        chip.append(text, btn);
+        list.appendChild(chip);
+      });
+    }
+
+    function renderAllLangAmenities() {
+      SUPPORTED_CONTENT_LANGS.forEach(code => renderLangAmenities(code));
+    }
+
+    /* =========================================================================
+       5. CATEGORY CARDS & UI LANGUAGE SWITCHER
+       ========================================================================= */
+    function renderCategoryCards() {
+      const container = document.getElementById('categorySelector');
+      if (!container) return;
+      container.replaceChildren();
+
+      platformCategories.forEach((cat, idx) => {
+        const isSelected = cat.id === activeCategory;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.id = `cat-${cat.id}`;
+        card.style.animationDelay = `${idx * 0.04}s`;
+        card.onclick = () => selectCategory(cat.id);
+        card.className = `category-card ios-input-field p-3.5 rounded-2xl flex flex-col items-center justify-center text-center gap-2 ${isSelected ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="cat-icon-wrap w-10 h-10 rounded-xl ${cat.color} flex items-center justify-center shrink-0 transition-all duration-300">
+            <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[11px] font-extrabold text-white leading-tight">${t(cat.key)}</span>
+        `;
+        container.appendChild(card);
+      });
+
+      const hint = document.getElementById('selectedCategoryHint');
+      const activeObj = platformCategories.find(c => c.id === activeCategory);
+      if (hint && activeObj) hint.textContent = t(activeObj.key);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectCategory(catId) {
+      activeCategory = normalizeCategoryId(catId);
+      renderCategoryCards();
+
+      document.querySelectorAll('.dynamic-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`section-${activeCategory}`);
+      if (activeSec) {
+        activeSec.classList.remove('hidden');
+        activeSec.classList.remove('animate-field-swap');
+        void activeSec.offsetWidth;
+        activeSec.classList.add('animate-field-swap');
+      }
+
+      if (!editingServiceId) {
+        const unitSel = document.getElementById('common_price_unit');
+        const defaultUnits = {
+          konaklama: 'per_night',
+          housing: 'per_month',
+          ulasim: 'per_day',
+          tourism: 'per_person',
+          egitim: 'per_term',
+          food: 'fixed',
+          is: 'per_month',
+          consulting: 'fixed'
+        };
+        if (unitSel && defaultUnits[activeCategory]) {
+          unitSel.value = defaultUnits[activeCategory];
+        }
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.dataset.i18nTitle;
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      if (editingServiceId) {
+        document.getElementById('formTabTitle').textContent = t('tabEditService');
+        document.getElementById('btnSubmitText').textContent = t('btnUpdate');
+      } else {
+        document.getElementById('formTabTitle').textContent = t('tabAddService');
+        document.getElementById('btnSubmitText').textContent = t('btnSubmit');
+      }
+
+      renderCategoryCards();
+      renderLocationOptions();
+      renderServicesList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       6. COUNTRIES & CITIES AUTOCOMPLETE
+       ========================================================================= */
+    async function loadCountriesCatalog() {
+      try {
+        const response = await RotaSmartApi.fetch('/api/countries');
+        if (!response.ok) return;
+        const data = await response.json();
+        worldCountriesCatalog = Array.isArray(data?.countries) ? data.countries : [];
+        worldCitiesCatalog = worldCountriesCatalog.flatMap(country => (country.cities || []).map(city => ({
+          city_ar: city.name_ar || city.name || '',
+          city_tr: city.name_tr || city.name || '',
+          city_en: city.name_en || city.name || '',
+          country_ar: country.name_ar || country.name || '',
+          country_tr: country.name_tr || country.name || '',
+          country_en: country.name_en || country.name || ''
+        })));
+        renderLocationOptions();
+      } catch (_) {}
+    }
+
+    function renderLocationOptions() {
+      const countryList = document.getElementById('service-country-options');
+      const cityList = document.getElementById('service-city-options');
+      if (!countryList || !cityList) return;
+
+      const getCountryLabel = c => currentLang === 'ar' ? (c.name_ar || c.name_en) : currentLang === 'tr' ? (c.name_tr || c.name_en) : (c.name_en || c.name_tr);
+      const getCityLabel = c => currentLang === 'ar' ? (c.city_ar || c.city_en) : currentLang === 'tr' ? (c.city_tr || c.city_en) : (c.city_en || c.city_tr);
+
+      countryList.replaceChildren();
+      worldCountriesCatalog.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = getCountryLabel(c);
+        countryList.appendChild(opt);
+      });
+
+      const selectedCountry = normalizeText(document.getElementById('common_country')?.value || '');
+      const filteredCities = worldCitiesCatalog.filter(city =>
+        !selectedCountry || [city.country_ar, city.country_tr, city.country_en].some(n => normalizeText(n) === selectedCountry)
+      );
+
+      cityList.replaceChildren();
+      filteredCities.forEach(city => {
+        const opt = document.createElement('option');
+        opt.value = getCityLabel(city);
+        cityList.appendChild(opt);
+      });
+    }
+
+    function localizedLocationNames(countryValue, cityValue) {
+      const matchesName = (record, value) => [record.name_ar, record.name_tr, record.name_en, record.name]
+        .some(name => name && normalizeText(name) === normalizeText(value));
+      const country = worldCountriesCatalog.find(item => matchesName(item, countryValue));
+      const city = country?.cities?.find(item => matchesName(item, cityValue));
+      const namesFor = (record, fallback) => Object.fromEntries(SUPPORTED_CONTENT_LANGS.map(lang => [
+        lang,
+        record?.[`name_${lang}`] || record?.name || fallback
+      ]));
+      return {
+        countryNames: namesFor(country, countryValue),
+        cityNames: namesFor(city, cityValue)
+      };
+    }
+
+    /* =========================================================================
+       7. IMAGE GALLERY HANDLERS
+       ========================================================================= */
+    function resetImageInputs(urls = []) {
+      const container = document.getElementById('imageUrlsContainer');
+      if (!container) return;
+      container.replaceChildren();
+      const list = urls.length ? urls : [''];
+      list.forEach(url => addImageUrlInput(url));
+    }
+
+    function addImageUrlInput(initialValue = '') {
+      const container = document.getElementById('imageUrlsContainer');
+      if (!container) return;
+
+      const row = document.createElement('div');
+      row.className = 'animate-field-swap flex items-center gap-2.5';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'input-anim-wrapper flex-1';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.name = 'image_url[]';
+      input.dir = 'ltr';
+      input.placeholder = 'https://images.unsplash.com/photo-example.jpg';
+      input.value = initialValue;
+      input.className = 'w-full ios-input-field p-3 rounded-xl text-white font-mono text-xs';
+      input.addEventListener('input', () => {
+        previewImage(input);
+        triggerTypingFX(input);
+      });
+
+      const beam = document.createElement('span');
+      beam.className = 'typing-beam';
+      wrapper.append(input, beam);
+
+      const previewBox = document.createElement('div');
+      previewBox.className = 'w-12 h-12 rounded-xl ios-input-field flex items-center justify-center overflow-hidden shrink-0 border border-white/15 bg-black/30';
+      previewBox.innerHTML = `
+        <i data-lucide="image" class="w-5 h-5 text-gray-500 placeholder-icon"></i>
+        <img class="img-preview hidden w-full h-full object-cover" src="" alt="Preview">
+      `;
+
+      row.append(wrapper, previewBox);
+
+      if (container.children.length > 0) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'p-3 text-rose-400 hover:bg-white/10 active:scale-90 rounded-xl transition shrink-0';
+        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
+        delBtn.onclick = () => row.remove();
+        row.appendChild(delBtn);
+      }
+
+      container.appendChild(row);
+      previewImage(input);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function previewImage(input) {
+      const row = input.closest('.flex');
+      const img = row.querySelector('.img-preview');
+      const icon = row.querySelector('.placeholder-icon');
+      const val = input.value.trim();
+      if (val && /^(https?:\/\/|data:image\/)/i.test(val)) {
+        img.src = val;
+        img.classList.remove('hidden');
+        if (icon) icon.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        if (icon) icon.classList.remove('hidden');
+      }
+    }
+
+    function handleFileUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        if (file.size > 1200 * 1024) {
+          showToast(t('imageTooLarge'), true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+          const emptyInput = Array.from(document.querySelectorAll('input[name="image_url[]"]')).find(inp => !inp.value.trim());
+          if (emptyInput) {
+            emptyInput.value = e.target.result;
+            previewImage(emptyInput);
+          } else {
+            addImageUrlInput(e.target.result);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    /* =========================================================================
+       8. TAB SWITCHING & MULTI-LANGUAGE EDIT PRE-FILL ENGINE
+       ========================================================================= */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-purpleAccent', 'text-white', 'shadow-lg');
+        btn.classList.add('text-gray-300');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('active', 'bg-purpleAccent', 'text-white', 'shadow-lg');
+        activeBtn.classList.remove('text-gray-300');
+      }
+
+      const myServicesView = document.getElementById('view-my-services');
+      const addServiceView = document.getElementById('view-add-service');
+
+      myServicesView.classList.toggle('hidden', tab !== 'my-services');
+      addServiceView.classList.toggle('hidden', tab !== 'add-service');
+
+      const activeView = tab === 'my-services' ? myServicesView : addServiceView;
+      activeView.classList.remove('animate-section-main');
+      void activeView.offsetWidth;
+      activeView.classList.add('animate-section-main');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openCreateMode() {
+      editingServiceId = null;
+      document.getElementById('createServiceForm').reset();
+      document.getElementById('editModeBanner').classList.add('hidden');
+
+      enabledTargetLangs = [currentLang];
+      activeEditorLang = currentLang;
+      amenitiesByLang = { ar: [], tr: [], en: [] };
+      renderAllLangAmenities();
+      syncTargetLanguagesUI();
+
+      document.getElementById('common_currency').value = merchantAccount?.personalInfo?.preferredCurrency || 'TRY';
+      document.getElementById('common_country').value = merchantAccount?.personalInfo?.country || '';
+      document.getElementById('common_city').value = merchantAccount?.personalInfo?.city || '';
+      document.getElementById('common_phone').value = merchantAccount?.personalInfo?.phone || '';
+
+      resetImageInputs(['']);
+      selectCategory('housing');
+      document.getElementById('formTabTitle').textContent = t('tabAddService');
+      document.getElementById('btnSubmitText').textContent = t('btnSubmit');
+      switchTab('add-service');
+    }
+
+    function getLocalizedListingText(service) {
+      const trs = service.translations || {};
+      const preferredOrder = [currentLang, ...(service.targetLanguages || []), 'ar', 'tr', 'en'];
+      for (const code of preferredOrder) {
+        if (trs[code]?.title) {
+          return {
+            title: trs[code].title,
+            description: trs[code].description || service.description || '',
+            fullAddress: trs[code].fullAddress || service.fullAddress || ''
+          };
+        }
+      }
+      return {
+        title: service.title || '',
+        description: service.description || '',
+        fullAddress: service.fullAddress || ''
+      };
+    }
+
+    function editService(id) {
+      const service = merchantServices.find(item => String(item.id) === String(id));
+      if (!service) {
+        showToast(t('serviceNotFound'), true);
+        return;
+      }
+
+      editingServiceId = service.id;
+      document.getElementById('createServiceForm').reset();
+
+      const normCat = normalizeCategoryId(service.category);
+      selectCategory(normCat);
+
+      const existingTranslations = service.translations || {};
+      const detectedLangs = Array.isArray(service.targetLanguages) && service.targetLanguages.length
+        ? service.targetLanguages.filter(c => SUPPORTED_CONTENT_LANGS.includes(c))
+        : SUPPORTED_CONTENT_LANGS.filter(c => existingTranslations[c]?.title);
+
+      if (detectedLangs.length) {
+        enabledTargetLangs = [...detectedLangs];
+      } else {
+        const fallbackLang = SUPPORTED_CONTENT_LANGS.includes(service.language) ? service.language : 'tr';
+        enabledTargetLangs = [fallbackLang];
+      }
+
+      amenitiesByLang = { ar: [], tr: [], en: [] };
+      SUPPORTED_CONTENT_LANGS.forEach(code => {
+        const entry = existingTranslations[code] || (
+          (service.language === code || (!Object.keys(existingTranslations).length && enabledTargetLangs[0] === code))
+            ? {
+                title: service.title || '',
+                description: service.description || '',
+                fullAddress: service.fullAddress || '',
+                amenities: service.amenities || []
+              }
+            : {}
+        );
+
+        document.getElementById(`title_${code}`).value = entry.title || '';
+        document.getElementById(`desc_${code}`).value = entry.description || '';
+        document.getElementById(`address_${code}`).value = entry.fullAddress || '';
+        amenitiesByLang[code] = Array.isArray(entry.amenities) ? [...entry.amenities] : [];
+      });
+
+      activeEditorLang = enabledTargetLangs.includes(currentLang) ? currentLang : enabledTargetLangs[0];
+      renderAllLangAmenities();
+      syncTargetLanguagesUI();
+
+      document.getElementById('common_price').value = service.price ?? '';
+      document.getElementById('common_currency').value = service.currency || 'TRY';
+      document.getElementById('common_price_unit').value = service.priceUnit || 'fixed';
+      document.getElementById('common_student_discount').value = service.studentDiscount ?? '';
+
+      document.getElementById('common_country').value = service.country || '';
+      document.getElementById('common_city').value = service.city || '';
+      document.getElementById('common_district').value = service.district || '';
+      document.getElementById('common_phone').value = service.phone || merchantAccount?.personalInfo?.phone || '';
+      const coords = service.locationCoordinates || {};
+      document.getElementById('common_lat').value = coords.lat ?? coords.latitude ?? '';
+      document.getElementById('common_lng').value = coords.lng ?? coords.longitude ?? '';
+      renderLocationOptions();
+
+      const allImages = [
+        service.photoUrl,
+        ...(Array.isArray(service.galleryImages) ? service.galleryImages : [])
+      ].filter((v, i, arr) => typeof v === 'string' && v.trim() && arr.indexOf(v) === i);
+      resetImageInputs(allImages.length ? allImages : ['']);
+
+      const attrs = { ...(service.details || {}), ...(service.metadata || {}), ...(service.attributes || {}) };
+      const aliasMap = {
+        type: normCat === 'housing' ? 'housing_type' : normCat === 'is' ? 'job_type' : '',
+        rooms: 'housing_rooms',
+        availableDate: 'housing_available_date',
+        minLease: 'housing_min_lease',
+        furnished: 'housing_furnished',
+        deposit: 'housing_deposit',
+        cancellationPolicy: 'cancellation',
+        university: 'edu_university',
+        department: 'edu_major',
+        studyLanguage: 'edu_language',
+        vehicle: 'trans_vehicle',
+        seats: 'trans_seats',
+        driver: 'trans_driver',
+        duration: normCat === 'tourism' ? 'tour_duration' : 'consult_duration',
+        guide: 'tour_guide',
+        capacity: 'tour_capacity',
+        itinerary: 'tour_itinerary',
+        hours: 'food_hours',
+        delivery: 'food_delivery',
+        salary: 'job_salary',
+        deadline: 'job_deadline'
+      };
+
+      const activeSection = document.getElementById(`section-${normCat}`);
+      if (activeSection) {
+        for (const [rawKey, rawVal] of Object.entries(attrs)) {
+          if (rawVal === undefined || rawVal === null) continue;
+          const targetId = aliasMap[rawKey] || rawKey;
+          const field = activeSection.querySelector(`#${CSS.escape(targetId)}, [name="${CSS.escape(targetId)}"]`);
+          if (field) {
+            if (field.type === 'checkbox') field.checked = Boolean(rawVal);
+            else field.value = String(rawVal);
+          }
+        }
+      }
+
+      const locText = getLocalizedListingText(service);
+      const banner = document.getElementById('editModeBanner');
+      const bannerTxt = document.getElementById('editModeBannerText');
+      if (banner && bannerTxt) {
+        bannerTxt.textContent = `${t('editingBannerPrefix')} ${locText.title}`;
+        banner.classList.remove('hidden');
+      }
+      document.getElementById('formTabTitle').textContent = t('tabEditService');
+      document.getElementById('btnSubmitText').textContent = t('btnUpdate');
+
+      switchTab('add-service');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormAndSwitch() {
+      editingServiceId = null;
+      activeCategory = 'housing';
+      document.getElementById('createServiceForm').reset();
+      document.getElementById('editModeBanner').classList.add('hidden');
+      enabledTargetLangs = [currentLang];
+      activeEditorLang = currentLang;
+      amenitiesByLang = { ar: [], tr: [], en: [] };
+      renderAllLangAmenities();
+      syncTargetLanguagesUI();
+      resetImageInputs(['']);
+      selectCategory('housing');
+      document.getElementById('formTabTitle').textContent = t('tabAddService');
+      document.getElementById('btnSubmitText').textContent = t('btnSubmit');
+      switchTab('my-services');
+    }
+
+    /* =========================================================================
+       9. API COMMUNICATION & SERVICES LIST RENDERING
+       ========================================================================= */
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('service-toast');
+      if (!toast) return;
+      toast.textContent = String(message || '');
+      toast.className = isError
+        ? 'animate-shake fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-2xl border border-rose-400/50 bg-[#2a1420]/95 backdrop-blur-xl px-5 py-3 text-center text-xs sm:text-sm font-bold text-rose-200 shadow-2xl max-w-md'
+        : 'animate-pop-in fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-2xl border border-purpleBright/50 bg-[#1a192b]/95 backdrop-blur-xl px-5 py-3 text-center text-xs sm:text-sm font-bold text-lavender shadow-2xl max-w-md';
+      toast.classList.remove('hidden');
+      clearTimeout(window.serviceToastTimer);
+      window.serviceToastTimer = setTimeout(() => toast.classList.add('hidden'), 3800);
+    }
+
+    async function merchantApi(url, options = {}) {
+      const response = await RotaSmartApi.fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        const error = new Error(data.message || 'Request failed.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    async function loadMerchantServices() {
+      try {
+        const me = await merchantApi('/api/auth/me');
+        merchantAccount = me.user;
+        if (!['merchant', 'seller'].includes(merchantAccount.governance?.role)) {
+          window.location.replace('dashboard.html');
+          return;
+        }
+        for (const storage of [localStorage, sessionStorage]) {
+          try {
+            if (storage.getItem('rotasmart_active_user')) storage.setItem('rotasmart_active_user', JSON.stringify(merchantAccount));
+          } catch (_) {}
+        }
+
+        const result = await merchantApi('/api/listings?author=' + encodeURIComponent(merchantAccount.id));
+        merchantServices = result.listings || [];
+        renderServicesList();
+
+        const editId = new URLSearchParams(window.location.search).get('edit');
+        if (editId) editService(editId);
+      } catch (error) {
+        if (error.status === 401) {
+          localStorage.removeItem('rotasmart_active_user');
+          sessionStorage.removeItem('rotasmart_active_user');
+          window.location.replace('login.html');
+          return;
+        }
+        showToast(error.message, true);
+      }
+    }
+
+    function applyJimiListingDraft() {
+      let rawDraft = '';
+      try {
+        rawDraft = window.sessionStorage.getItem('rotasmart_jimi_listing_draft') || '';
+        if (!rawDraft) return false;
+        window.sessionStorage.removeItem('rotasmart_jimi_listing_draft');
+      } catch (error) {
+        console.error('Unable to access Jimi listing draft storage.', error);
+        showToast(t('jimiDraftLoadFailed'), true);
+        return false;
+      }
+
+      try {
+        const draft = JSON.parse(rawDraft);
+        const language = ['ar', 'tr', 'en'].includes(draft.language) ? draft.language : '';
+        const category = normalizeCategoryId(draft.category);
+        const title = String(draft.title || '').trim();
+        const description = String(draft.description || '').trim();
+        const city = String(draft.city || '').trim();
+        const price = Number(draft.price);
+        if (!language || !title || !description || !city || !Number.isFinite(price) || price <= 0) {
+          throw new Error('The saved listing draft is incomplete.');
+        }
+
+        selectCategory(category);
+        enabledTargetLangs = [language];
+        activeEditorLang = language;
+        ['ar', 'tr', 'en'].forEach(code => {
+          const checkbox = document.getElementById(`enable-lang-${code}`);
+          if (checkbox) checkbox.checked = code === language;
+        });
+        syncTargetLanguagesUI();
+
+        const setField = (id, value) => {
+          const field = document.getElementById(id);
+          if (!field) return;
+          field.value = value;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        setField(`title_${language}`, title);
+        setField(`desc_${language}`, description);
+        setField('common_price', String(price));
+        setField('common_currency', ['TRY', 'USD', 'EUR'].includes(draft.currency) ? draft.currency : 'TRY');
+        setField('common_price_unit', draft.priceUnit || 'fixed');
+        setField('common_city', city);
+        setField('common_country', String(draft.country || ''));
+        switchTab('add-service');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(t('jimiDraftLoaded'));
+        return true;
+      } catch (error) {
+        console.error('Unable to apply Jimi listing draft.', error);
+        showToast(t('jimiDraftLoadFailed'), true);
+        return false;
+      }
+    }
+
+    function renderServicesList() {
+      const container = document.getElementById('servicesListContainer');
+      const emptyState = document.getElementById('emptyServicesState');
+      if (!container || !emptyState) return;
+
+      document.getElementById('serviceCountBadge').textContent = String(merchantServices.length);
+      document.getElementById('statActiveCount').textContent = String(merchantServices.filter(item => item.status === 'approved').length);
+      document.getElementById('statPendingCount').textContent = String(merchantServices.filter(item => item.status === 'pending').length);
+      document.getElementById('statPausedCount').textContent = String(merchantServices.filter(item => item.status === 'paused').length);
+
+      container.replaceChildren();
+      emptyState.classList.toggle('hidden', merchantServices.length > 0);
+
+      merchantServices.forEach((service, idx) => {
+        const active = service.status === 'approved';
+        const normCat = normalizeCategoryId(service.category);
+        const catObj = platformCategories.find(c => c.id === normCat);
+        const locText = getLocalizedListingText(service);
+
+        const langs = Array.isArray(service.targetLanguages) && service.targetLanguages.length
+          ? service.targetLanguages
+          : Object.keys(service.translations || {}).length
+            ? Object.keys(service.translations)
+            : [service.language || 'tr'];
+
+        const card = document.createElement('article');
+        card.style.animationDelay = `${idx * 0.06}s`;
+        card.className = 'service-card-item ios-glass rounded-3xl overflow-hidden flex flex-col justify-between border transition hover:-translate-y-1.5 ' + (active ? 'border-purpleBright/35 hover:border-purpleBright/70' : 'border-white/10 hover:border-white/30');
+
+        const media = document.createElement('div');
+        media.className = 'relative h-44 bg-black/40 overflow-hidden group';
+
+        const imageUrl = safeImageUrl(service.photoUrl || service.galleryImages?.[0]);
+        if (imageUrl) {
+          const photo = document.createElement('img');
+          photo.src = imageUrl;
+          photo.alt = locText.title || '';
+          photo.className = 'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105';
+          media.appendChild(photo);
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'grid h-full w-full place-items-center text-lavender/40';
+          placeholder.innerHTML = '<i data-lucide="image" class="h-10 w-10"></i>';
+          media.appendChild(placeholder);
+        }
+
+        const langBadgesWrap = document.createElement('div');
+        langBadgesWrap.className = 'absolute top-3 start-3 flex items-center gap-1';
+        langs.forEach(code => {
+          const lb = document.createElement('span');
+          lb.className = 'px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-ink/85 text-lavender border border-purpleBright/40 backdrop-blur-md';
+          lb.textContent = code;
+          langBadgesWrap.appendChild(lb);
+        });
+        media.appendChild(langBadgesWrap);
+
+        const badge = document.createElement('span');
+        badge.className = 'absolute top-3 end-3 px-2.5 py-1 rounded-lg text-[10px] font-extrabold backdrop-blur-md ' +
+          (active
+            ? 'bg-emeraldAccent/90 text-ink'
+            : service.status === 'pending'
+              ? 'bg-amber-400/90 text-ink'
+              : service.status === 'rejected'
+                ? 'bg-rose-500/90 text-white'
+                : 'bg-white/20 text-white');
+        badge.textContent = active
+          ? t('statusActive')
+          : service.status === 'pending'
+            ? t('statusPending')
+            : service.status === 'rejected'
+              ? t('statusRejected')
+              : t('statusPaused');
+        media.appendChild(badge);
+
+        const body = document.createElement('div');
+        body.className = 'p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4';
+
+        const details = document.createElement('div');
+        details.className = 'space-y-1.5';
+
+        const category = document.createElement('div');
+        category.className = 'text-[10px] uppercase font-extrabold text-lavender tracking-wider';
+        category.textContent = catObj ? t(catObj.key) : service.category;
+
+        const title = document.createElement('h3');
+        title.className = 'font-extrabold text-white text-sm sm:text-base line-clamp-1';
+        title.textContent = locText.title || '';
+
+        const address = document.createElement('p');
+        address.className = 'text-xs text-gray-400';
+        address.textContent = [service.city, service.district, service.country].filter(Boolean).join(', ');
+
+        const price = document.createElement('div');
+        price.className = 'text-emeraldAccent font-black text-base pt-1';
+        price.textContent = new Intl.NumberFormat(currentLang, { style: 'currency', currency: service.currency || 'TRY' }).format(Number(service.price) || 0);
+
+        details.append(category, title, address, price);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center justify-between gap-2 pt-3 border-t border-white/10';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'flex-1 px-3 py-2 rounded-xl ios-input-field text-xs text-white font-extrabold hover:bg-white/10 active:scale-95 transition flex items-center justify-center gap-1.5';
+        editBtn.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5 text-lavender"></i><span>${t('btnEdit')}</span>`;
+        editBtn.onclick = () => editService(service.id);
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ' + (active ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30' : 'bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent/30');
+        toggleBtn.textContent = active ? t('statusPaused') : t('statusActive');
+        toggleBtn.onclick = () => toggleServiceStatus(service.id);
+
+        const previewLink = document.createElement('a');
+        previewLink.href = `listing-detail.html?id=${encodeURIComponent(service.id)}`;
+        previewLink.title = t('btnView');
+        previewLink.className = 'p-2 rounded-xl ios-input-field text-lavender hover:text-white active:scale-95 transition';
+        previewLink.innerHTML = '<i data-lucide="external-link" class="w-4 h-4"></i>';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'p-2 text-rose-400 hover:bg-rose-500/15 active:scale-95 rounded-xl transition';
+        removeBtn.setAttribute('aria-label', t('btnDelete'));
+        removeBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
+        removeBtn.onclick = () => deleteService(service.id);
+
+        actions.append(editBtn, toggleBtn, previewLink, removeBtn);
+        body.append(details, actions);
+        card.append(media, body);
+        container.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function toggleServiceStatus(id) {
+      const service = merchantServices.find(item => String(item.id) === String(id));
+      if (!service) return;
+      try {
+        const result = await merchantApi('/api/listings/' + encodeURIComponent(id) + '/status', {
+          method: 'PATCH',
+          body: JSON.stringify({ status: service.status === 'approved' ? 'paused' : 'approved' })
+        });
+        merchantServices = merchantServices.map(item => String(item.id) === String(id) ? result.listing : item);
+        renderServicesList();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function deleteService(id) {
+      if (!confirm(t('confirmDelete'))) return;
+      try {
+        await merchantApi('/api/listings/' + encodeURIComponent(id), { method: 'DELETE' });
+        merchantServices = merchantServices.filter(item => String(item.id) !== String(id));
+        renderServicesList();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      if (!merchantAccount) return;
+
+      if (!enabledTargetLangs.length) {
+        showToast(t('errSelectOneLang'), true);
+        return;
+      }
+
+      const translations = {};
+      const missingLangs = [];
+
+      for (const code of enabledTargetLangs) {
+        const titleVal = document.getElementById(`title_${code}`)?.value.trim() || '';
+        const descVal = document.getElementById(`desc_${code}`)?.value.trim() || '';
+        const addrVal = document.getElementById(`address_${code}`)?.value.trim() || '';
+
+        if (!titleVal || !descVal) {
+          missingLangs.push(code);
+        }
+
+        translations[code] = {
+          title: titleVal,
+          description: descVal,
+          fullAddress: addrVal,
+          amenities: [...(amenitiesByLang[code] || [])]
+        };
+      }
+
+      if (missingLangs.length) {
+        activeEditorLang = missingLangs[0];
+        syncTargetLanguagesUI();
+        showToast(`${t('errMissingLangFields')} ${missingLangs.map(c => LANG_LABELS[c]).join(', ')}`, true);
+        const focusEl = document.getElementById(`title_${missingLangs[0]}`);
+        if (focusEl) focusEl.focus();
+        return;
+      }
+
+      const primaryLang = enabledTargetLangs.includes(currentLang) ? currentLang : enabledTargetLangs[0];
+      const primaryContent = translations[primaryLang];
+
+      const galleryImages = Array.from(document.querySelectorAll('input[name="image_url[]"]'))
+        .map(input => input.value.trim())
+        .filter(Boolean);
+      if (galleryImages.some(url => !safeImageUrl(url))) {
+        showToast(currentLang === 'ar'
+          ? 'استخدم روابط HTTPS أو صور PNG وJPG وWebP.'
+          : currentLang === 'tr'
+            ? 'HTTPS bağlantıları veya PNG, JPG ve WebP görselleri kullanın.'
+            : 'Use HTTPS links or PNG, JPG, and WebP images.', true);
+        return;
+      }
+      if (galleryImages.length > 12 || galleryImages.reduce((total, image) => total + image.length, 0) > 5 * 1024 * 1024) {
+        showToast(currentLang === 'ar'
+          ? 'المعرض يدعم حتى 12 صورة وبحجم إجمالي أقصى 5 ميغابايت.'
+          : currentLang === 'tr'
+            ? 'Galeri en fazla 12 görsel ve toplam 5 MB yükleme boyutunu destekler.'
+            : 'The gallery supports up to 12 images and a 5 MB total upload size.', true);
+        return;
+      }
+
+      const attributes = {};
+      document.querySelectorAll(`#section-${activeCategory} input, #section-${activeCategory} select, #section-${activeCategory} textarea`).forEach(field => {
+        const key = field.id || field.name;
+        if (!key) return;
+        const val = field.type === 'checkbox' ? field.checked : field.value.trim();
+        if (val !== '' && val !== null && val !== undefined) {
+          attributes[key] = val;
+        }
+      });
+
+      const latRaw = document.getElementById('common_lat')?.value.trim();
+      const lngRaw = document.getElementById('common_lng')?.value.trim();
+      const lat = latRaw !== '' ? Number(latRaw) : NaN;
+      const lng = lngRaw !== '' ? Number(lngRaw) : NaN;
+      if ((latRaw === '') !== (lngRaw === '')) {
+        showToast(currentLang === 'ar'
+          ? 'أدخل خط العرض والطول معًا أو اتركهما فارغين.'
+          : currentLang === 'tr'
+            ? 'Enlem ve boylamı birlikte girin veya ikisini de boş bırakın.'
+            : 'Enter both map coordinates or leave both empty.', true);
+        return;
+      }
+      const locationCoordinates = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : undefined;
+      const country = document.getElementById('common_country').value.trim();
+      const city = document.getElementById('common_city').value.trim();
+      const { countryNames, cityNames } = localizedLocationNames(country, city);
+
+      const studentDiscountRaw = document.getElementById('common_student_discount')?.value.trim();
+      const studentDiscount = studentDiscountRaw !== '' ? Math.min(100, Math.max(0, Number(studentDiscountRaw))) : 0;
+
+      const payload = {
+        title: primaryContent.title,
+        description: primaryContent.description,
+        fullAddress: primaryContent.fullAddress,
+        amenities: primaryContent.amenities,
+        language: primaryLang,
+        targetLanguages: [...enabledTargetLangs],
+        translations,
+        category: activeCategory,
+        price: Number(document.getElementById('common_price').value),
+        currency: document.getElementById('common_currency').value || 'TRY',
+        priceUnit: document.getElementById('common_price_unit').value,
+        studentDiscount,
+        country,
+        countryNames,
+        city,
+        cityNames,
+        district: document.getElementById('common_district').value.trim(),
+        phone: document.getElementById('common_phone').value.trim(),
+        locationCoordinates: locationCoordinates || null,
+        photoUrl: galleryImages[0] || '',
+        galleryImages,
+        attributes
+      };
+
+      const form = document.getElementById('createServiceForm');
+      if (!payload.city || !Number.isFinite(payload.price) || payload.price <= 0) {
+        form.reportValidity();
+        return;
+      }
+
+      const submitBtn = document.getElementById('btnSubmitForm');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const isEditing = Boolean(editingServiceId);
+        const result = await merchantApi('/api/listings' + (isEditing ? '/' + encodeURIComponent(editingServiceId) : ''), {
+          method: isEditing ? 'PUT' : 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        if (isEditing) {
+          merchantServices = merchantServices.map(item => String(item.id) === String(editingServiceId) ? result.listing : item);
+          window.history.replaceState({}, '', 'add-service.html');
+        } else {
+          merchantServices.unshift(result.listing);
+        }
+
+        renderServicesList();
+        resetFormAndSwitch();
+        showToast(isEditing ? t('updateSuccess') : t('publishSuccess'));
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      enabledTargetLangs = [currentLang];
+      activeEditorLang = currentLang;
+      syncTargetLanguagesUI();
+      resetImageInputs(['']);
+      selectCategory('housing');
+      setLanguage(currentLang);
+      await loadCountriesCatalog();
+      await loadMerchantServices();
+      if (['merchant', 'seller'].includes(merchantAccount?.governance?.role || merchantAccount?.role)) {
+        applyJimiListingDraft();
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

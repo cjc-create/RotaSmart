@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jimi — Smart Concierge</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0B0C14',
+            inkSurface: '#131524',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9B75F7',
+            lavender: '#DDD1FF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0B0C14;
+      color: #F4F2FA;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* Ultra-Subtle Living Ambient Background */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.22;
+      will-change: transform;
+    }
+
+    .orb-a {
+      width: 260px;
+      height: 260px;
+      top: -60px;
+      right: -50px;
+      background: radial-gradient(circle, #9B75F7 0%, transparent 70%);
+      animation: slowDriftA 16s ease-in-out infinite alternate;
+    }
+
+    .orb-b {
+      width: 240px;
+      height: 240px;
+      bottom: -50px;
+      left: -60px;
+      background: radial-gradient(circle, #10B981 0%, transparent 70%);
+      animation: slowDriftB 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-35px, 45px, 0) scale(1.12); }
+    }
+
+    @keyframes slowDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(40px, -35px, 0) scale(1.1); }
+    }
+
+    #subtleParticles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* Glassmorphism Bars */
+    .glass-header {
+      background: rgba(15, 17, 29, 0.84);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid rgba(221, 209, 255, 0.13);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-footer {
+      background: rgba(15, 17, 29, 0.9);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-top: 1px solid rgba(221, 209, 255, 0.13);
+    }
+
+    /* Jimi Mascot Emblem Glow */
+    .jimi-emblem {
+      position: relative;
+      background: linear-gradient(145deg, #252042 0%, #4C3596 60%, #10B981 140%);
+      border: 1px solid rgba(221, 209, 255, 0.32);
+      box-shadow: 0 8px 24px rgba(121, 86, 216, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes pulseHalo {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      75% { transform: scale(1.34); opacity: 0; }
+      100% { transform: scale(1.34); opacity: 0; }
+    }
+    .jimi-halo {
+      position: absolute;
+      inset: -3px;
+      border-radius: 1rem;
+      border: 1.5px solid rgba(155, 117, 247, 0.55);
+      animation: pulseHalo 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    @keyframes mascotGentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-0.5px); }
+    }
+    .mascot-mini-float {
+      animation: mascotGentleFloat 14s ease-in-out infinite;
+    }
+
+    /* Message Entrance */
+    @keyframes messageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .msg-enter {
+      animation: messageReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* AI Bubble Glass */
+    .ai-bubble {
+      background: linear-gradient(155deg, rgba(27, 30, 48, 0.92), rgba(20, 22, 36, 0.96));
+      border: 1px solid rgba(221, 209, 255, 0.13);
+      box-shadow: 0 8px 24px rgba(4, 5, 12, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* User Bubble Gradient */
+    .user-bubble {
+      background: linear-gradient(135deg, #6E48D3 0%, #8F68F3 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 22px rgba(121, 86, 216, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Square Media Cube inside Chat */
+    .wa-media-cube {
+      position: relative;
+      width: 215px;
+      height: 215px;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #0f111e;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .wa-media-cube:hover {
+      transform: scale(1.015);
+    }
+    .wa-media-cube img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .wa-media-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 9, 16, 0.72) 0%, transparent 38%);
+      pointer-events: none;
+    }
+    .wa-media-badge {
+      position: absolute;
+      bottom: 7px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(11, 12, 20, 0.65);
+      backdrop-filter: blur(8px);
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    html[dir="rtl"] .wa-media-badge {
+      right: auto;
+      left: 8px;
+    }
+
+    /* Readable Document Attachment Card inside Chat */
+    .wa-doc-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 205px;
+      max-width: 255px;
+      padding: 10px 12px;
+      border-radius: 0.95rem;
+      background: rgba(11, 12, 20, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Drag & Drop Overlay */
+    #dropOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #dropOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Fullscreen Lightbox Preview */
+    #imageLightbox {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    #imageLightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #imageLightbox img {
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #imageLightbox.open img {
+      transform: scale(1);
+    }
+
+    /* Typing Dots */
+    .typing-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: #DDD1FF;
+      animation: dotWave 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes dotWave {
+      0%, 80%, 100% { transform: scale(0.45); opacity: 0.35; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Custom Scrollbar */
+    #chatMessages::-webkit-scrollbar { width: 4px; }
+    #chatMessages::-webkit-scrollbar-track { background: transparent; }
+    #chatMessages::-webkit-scrollbar-thumb {
+      background: rgba(221, 209, 255, 0.18);
+      border-radius: 9999px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb:hover {
+      background: rgba(155, 117, 247, 0.45);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Suggestion Chips */
+    .smart-chip {
+      background: rgba(24, 26, 43, 0.85);
+      border: 1px solid rgba(221, 209, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .smart-chip:hover {
+      background: rgba(121, 86, 216, 0.28);
+      border-color: rgba(221, 209, 255, 0.48);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(121, 86, 216, 0.28);
+    }
+    .smart-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* Input Box & Buttons */
+    .composer-shell {
+      background: rgba(13, 15, 26, 0.92);
+      border: 1px solid rgba(221, 209, 255, 0.18);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .composer-shell:focus-within {
+      border-color: rgba(155, 117, 247, 0.75);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.2), 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #6E48D3 0%, #9B75F7 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 16px rgba(121, 86, 216, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .btn-send:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 22px rgba(155, 117, 247, 0.65);
+    }
+    .btn-send:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+
+<body class="flex flex-col h-screen relative select-none">
+
+  <!-- ULTRA-SUBTLE LIVING BACKGROUND -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <canvas id="subtleParticles"></canvas>
+  </div>
+
+  <!-- TOAST NOTIFICATION (FOR UNSUPPORTED FILES / ZIP / MEDIA) -->
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[92%] rounded-2xl bg-red-950/95 border border-red-400/40 px-3.5 py-2.5 text-xs font-bold text-red-100 shadow-2xl backdrop-blur-xl flex items-center gap-2">
+    <i data-lucide="shield-alert" class="w-4 h-4 text-red-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- DRAG & DROP FILE OVERLAY -->
+  <div id="dropOverlay" class="fixed inset-4 z-40 rounded-3xl border-2 border-dashed border-purpleBright bg-[#0B0C14]/90 backdrop-blur-xl flex flex-col items-center justify-center gap-3 text-center p-6">
+    <div class="w-14 h-14 rounded-2xl jimi-emblem flex items-center justify-center text-white shadow-xl">
+      <i data-lucide="file-up" class="w-7 h-7"></i>
+    </div>
+    <p class="text-sm font-black text-white" data-i18n="dropTitle">Dosyayı Buraya Bırakın</p>
+    <p class="text-xs text-lavender/75" data-i18n="dropSub">Yalnızca görseller ve okunabilir belgeler desteklenir (ZIP, Ses ve Video hariç)</p>
+  </div>
+
+  <!-- FULLSCREEN IMAGE LIGHTBOX -->
+  <div id="imageLightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-lg flex items-center justify-center p-4">
+    <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+    <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-[85vh] rounded-2xl border border-white/15 shadow-2xl object-contain" onclick="event.stopPropagation()">
+  </div>
+
+  <!-- TOP HEADER WITH JIMI CLOUD-STAR AVATAR -->
+  <header class="glass-header relative z-10 px-4 py-3.5 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="jimi-emblem w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0">
+        <div class="jimi-halo"></div>
+        <div class="jimi-avatar-slot mascot-mini-float w-8 h-8 flex items-center justify-center"></div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white tracking-tight">
+            Ji<span class="text-transparent bg-clip-text bg-gradient-to-r from-lavender to-emeraldAccent">mi</span>
+          </h1>
+          <span class="inline-flex items-center gap-1 rounded-full bg-emeraldAccent/15 border border-emeraldAccent/30 px-2 py-0.5 text-[10px] font-bold text-emeraldAccent">
+            <span class="w-1.5 h-1.5 rounded-full bg-emeraldAccent animate-pulse"></span>
+            <span data-i18n="onlineStatus">Aktif</span>
+          </span>
+        </div>
+        <p class="text-[11px] text-lavender/75 font-medium" data-i18n="assistantSub">Akıllı Seyahat ve Yaşam Rehberi</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="clearConversation()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 flex items-center justify-center text-lavender/85 hover:text-white transition active:scale-90" data-i18n-title="clearChatTitle" title="Sohbeti Sıfırla">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <button type="button" onclick="requestCloseDrawer()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 hover:border-red-400/40 hover:text-red-200 border border-white/10 flex items-center justify-center text-white/80 transition active:scale-90 group" data-i18n-title="closeTitle" title="Kapat">
+        <i data-lucide="x" class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- CHAT MESSAGES AREA -->
+  <main id="chatMessages" class="relative z-10 flex-1 overflow-y-auto p-4 space-y-4 select-text">
+  </main>
+
+  <!-- SCROLL TO BOTTOM FLOATING PILL -->
+  <button type="button" id="scrollBottomBtn" onclick="scrollToBottomSmooth()" class="hidden fixed bottom-28 right-5 z-20 w-8 h-8 rounded-full bg-[#1a1d32] border border-lavender/30 text-lavender shadow-lg flex items-center justify-center hover:bg-purpleAccent hover:text-white transition">
+    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+  </button>
+
+  <!-- QUICK SUGGESTION CHIPS -->
+  <div id="quickChipsContainer" class="relative z-10 px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+  </div>
+
+  <!-- BOTTOM COMPOSER WITH AI-READABLE FILE ATTACHMENT -->
+  <footer class="glass-footer relative z-10 p-3 shrink-0 space-y-2">
+    
+    <!-- Pending Attachment Preview Bar (Before Sending) -->
+    <div id="pendingAttachBar" class="hidden msg-enter flex items-center justify-between gap-2.5 bg-[#151829] border border-purpleBright/35 rounded-2xl p-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="pendingPreviewBox" class="w-11 h-11 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-[#1e2138] flex items-center justify-center text-lavender">
+        </div>
+        <div class="min-w-0">
+          <p id="pendingTitle" class="text-xs font-bold text-white truncate">document.pdf</p>
+          <p id="pendingMeta" class="text-[10px] text-emeraldAccent font-semibold truncate">PDF • 1.2 MB</p>
+        </div>
+      </div>
+      <button type="button" onclick="clearPendingAttachment()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-300 text-white/70 flex items-center justify-center transition shrink-0">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <form id="chatForm" onsubmit="handleSendMessage(event)" class="composer-shell flex items-end gap-1.5 rounded-2xl p-1.5">
+      <!-- Single AI-Readable File Input (No Folders, No ZIP, No Audio/Video) -->
+      <input
+        type="file"
+        id="filePickerInput"
+        accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.sql,.rtf,.odt,.ods"
+        class="hidden"
+        onchange="handleFileChosen(event)"
+      >
+
+      <!-- Direct Attach Button -->
+      <button type="button" onclick="document.getElementById('filePickerInput').click()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-purpleAccent/25 text-lavender hover:text-white flex items-center justify-center shrink-0 mb-0.5 transition active:scale-90" data-i18n-title="attachTitle" title="Görsel veya Belge Ekle">
+        <i data-lucide="paperclip" class="w-4 h-4"></i>
+      </button>
+
+      <textarea
+        id="userInput"
+        rows="1"
+        data-i18n-placeholder="inputPlaceholder"
+        placeholder="Jimi'ye yazın veya dosya ekleyin..."
+        class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none resize-none max-h-28 py-2 px-1.5 leading-relaxed"
+        onkeydown="handleTextareaKey(event)"
+        oninput="autoResizeTextarea(this)"
+      ></textarea>
+
+      <button type="submit" id="sendBtn" class="btn-send w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 mb-0.5" aria-label="Send">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </footer>
+
+  <script>
+    /* Unified Jimi Cloud-Star Mascot SVG Generator */
+    function getJimiMascotSvg(size = 28) {
+      const uid = Math.random().toString(36).slice(2, 7);
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="cloud_${uid}" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="58%" stop-color="#F3EEFF"/>
+              <stop offset="100%" stop-color="#C4B5FD"/>
+            </radialGradient>
+            <linearGradient id="gold_${uid}" x1="35" y1="6" x2="65" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="50%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+            <linearGradient id="ribbon_${uid}" x1="30" y1="68" x2="70" y2="76" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B5CF6"/>
+              <stop offset="100%" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 5L53 12L60 13L55 18L56 25L50 21.5L44 25L45 18L40 13L47 12L50 5Z" fill="url(#gold_${uid})" stroke="#FEF9C3" stroke-width="1"/>
+          <path d="M23 44C12 37 10 51 21 55C15 58 17 65 24 62" fill="#FFFFFF" stroke="#DDD1FF" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M77 44C88 37 90 51 79 55C85 58 83 65 76 62" fill="#FFFFFF" stroke="#DDD1FF" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M23 53C23 36 35 25 50 25C65 25 77 36 77 53C77 69 65 81 50 81C35 81 23 69 23 53Z" fill="url(#cloud_${uid})" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M43 76L50 79L57 76L55 82L50 80L45 82L43 76Z" fill="url(#ribbon_${uid})"/>
+          <circle cx="50" cy="79" r="2.3" fill="#FBBF24"/>
+          <ellipse cx="33" cy="57" rx="4.2" ry="2.3" fill="#F472B6" opacity="0.6"/>
+          <ellipse cx="67" cy="57" rx="4.2" ry="2.3" fill="#F472B6" opacity="0.6"/>
+          <circle cx="39" cy="49" r="5.4" fill="#1E1B4B"/>
+          <circle cx="37.2" cy="47" r="2.1" fill="#FFFFFF"/>
+          <circle cx="61" cy="49" r="5.4" fill="#1E1B4B"/>
+          <circle cx="59.2" cy="47" r="2.1" fill="#FFFFFF"/>
+          <path d="M46 57.5Q48 60 50 58Q52 60 54 57.5" stroke="#4C1D95" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+    }
+
+    const jimiTranslations = {
+      tr: {
+        onlineStatus: "Aktif",
+        assistantSub: "Akıllı Seyahat ve Yaşam Rehberi",
+        clearChatTitle: "Sohbeti Sıfırla",
+        closeTitle: "Kapat",
+        attachTitle: "Görsel veya Okunabilir Belge Ekle",
+        dropTitle: "Dosyayı Buraya Bırakın",
+        dropSub: "Yalnızca yapay zekanın okuyabildiği görsel ve belgeler kabul edilir",
+        unsupportedErr: "Bu dosya türü desteklenmiyor. ZIP arşivleri, klasörler, ses ve video dosyaları yüklenemez.",
+        inputPlaceholder: "Jimi'ye yazın veya dosya ekleyin...",
+        heroTitle: "Merhaba, ben Jimi ✨",
+        heroDesc: "Gemini ile desteklenir. Mesajın ve ilan bilgileri Google'a gönderilebilir; ücretsiz katman verileri ürün geliştirmede kullanabilir. Profil bilgilerin yalnızca istediğinde bu ekranda gösterilir, Gemini'ye gönderilmez. Şifre veya PIN paylaşma.",
+        profileInfoIntro: "İstediğin hesap bilgileri:",
+        profileFields: { name: "Ad soyad", fullName: "Ad soyad", email: "E-posta", phone: "Telefon", city: "Şehir", country: "Ülke", storeName: "Mağaza adı", address: "İşletme adresi", businessAddress: "İşletme adresi", description: "Açıklama", preferredLanguage: "Tercih edilen dil", preferredCurrency: "Tercih edilen para birimi" },
+        notificationReminderTitle: "Okunmamış bildirimlerin var:",
+        pendingInvoiceReminderTitle: "Tamamlanması bekleyen onaylı faturaların:",
+        pendingInvoiceReminderText: "Hizmeti gerçekten aldıktan sonra bu PIN'i satıcıyla paylaşarak tamamlanmasını onayla. Hizmet teslim edilmeden PIN'i paylaşma.",
+        invoicePinLabel: "Fatura PIN'i",
+        openInvoice: "Faturayı aç",
+        invoiceOpenFailed: "Fatura açılamadı. Hesabını ve fatura erişimini kontrol et.",
+        actionNeedsDetails: "Bunu güvenli şekilde hazırlamak için biraz daha bilgiye ihtiyacım var.",
+        proposalReady: "İstediğin işlem için bir önizleme hazırladım. Henüz uygulanmadı.",
+        profileUpdateProposal: "Şu profil değişikliklerini kaydetmeden önce kontrol et:",
+        bookingProposal: "Rezervasyon ve ödeme sayfasını açacağım. Bilgileri kontrol edebilir, ödemeyi kendin onaylayabilirsin:",
+        quantityLabel: "Kişi / adet",
+        bookingDetailsMissing: "Bu ilan için geçerli giriş ve çıkış tarihlerini belirtip yeniden dene.",
+        bookingUnavailable: "Bu ilan şu anda hesabından rezerve edilemiyor.",
+        listingProposal: "Yayınlamadan önce ilan taslağını kontrol et:",
+        confirmAndContinue: "Onayla ve devam et",
+        actionCompleted: "İşlem tamamlandı.",
+        actionFailed: "İşlem tamamlanamadı. Bilgileri kontrol edip tekrar dene.",
+        pageOpening: "İstediğin sayfayı açıyorum.",
+        listingFormOpening: "İlan formunu verdiğin bilgilerle dolduruyorum. Kontrol edip yayınlamayı sen yapacaksın.",
+        pageOpenFailed: "İstediğin sayfa açılamadı. Hesabını ve sayfa erişimini kontrol et.",
+        apiSetupRequired: "Jimi'nin yapay zekâ bağlantısı henüz sunucuda ayarlanmamış. Yönetici GEMINI_API_KEY değerini sunucudaki .env dosyasına eklemeli.",
+        apiRateLimited: "Ücretsiz Gemini kullanım limiti dolmuş olabilir. Biraz bekleyip yeniden dene.",
+        apiTimeout: "Yanıt gecikti. Lütfen tekrar dene.",
+        apiUnavailable: "Jimi şu anda yapay zekâ hizmetine bağlanamıyor. Biraz sonra tekrar dene.",
+        apiAuthRequired: "Jimi'yi kullanmak için normal kullanıcı veya satıcı hesabınla tekrar giriş yap.",
+        attachmentNotSent: "Eklediğin dosya Gemini'ye gönderilmedi; yanıtım yalnızca yazdığın metne dayanacak.",
+        offersIntro: "Bulunduğun sayfada görebildiğim ilanlar:",
+        noOffers: "Şu an sayfada gösterilen bir ilan yok. Keşfet bölümüne geçip oradaki ilanları gösterebilirim.",
+        offerOpen: "İlanı görüntüle",
+        offerLogin: "Giriş yap ve görüntüle",
+        openLogin: "Giriş sayfasını aç",
+        openDiscovery: "İlanları keşfet",
+        openBookings: "Rezervasyonlarımı aç",
+        openOrders: "Siparişlerimi aç",
+        showOffersAction: "İlanları listele",
+        loginAskEmail: "Giriş formundaki e-posta alanını doldurmana yardımcı olabilirim. Yalnızca e-posta adresini gönder; şifreni yazma. Formu sen kontrol edip göndereceksin.",
+        loginConfirm: "Bu e-posta adresiyle giriş sayfasını açıp e-posta alanını doldurayım mı?",
+        loginFilled: "E-posta alanı dolduruldu. Şifreni kendin girip bilgileri kontrol ettikten sonra formu gönderebilirsin.",
+        loginRequired: "İlanı açmadan önce giriş yapmalısın. Giriş sayfasına yönlendirebilirim.",
+        loginFailed: "E-posta alanı doldurulamadı. Giriş sayfasını açıp e-posta adresini kendin girebilirsin.",
+        sensitiveInfoWarning: "Güvenliğin için parola veya PIN'i sohbet kutusuna gönderme. E-posta dışında giriş bilgisi istemem ya da doldurmam.",
+        contextMessages: {
+          userBookings: "Hoş geldin! Rezervasyonlarım bölümündesin. Bekleyen rezervasyon için satıcının yanıtını bekle; hizmeti aldıktan sonra faturadaki PIN'i yalnızca tamamlanmayı doğrulaması için satıcıyla paylaş. PIN'i hizmetten önce paylaşma.",
+          userPending: "Hoş geldin! {count} rezervasyon yanıt bekliyor. Satıcı kabul veya ret verdiğinde bu bölümde durumunu görebilirsin.",
+          userAccepted: "Hoş geldin! {count} rezervasyonun onaylandı. Hizmeti aldıktan sonra faturadaki PIN'i satıcının tamamlanmayı doğrulaması için paylaş; hizmetten önce paylaşma.",
+          userRejected: "{count} rezervasyon reddedilmiş görünüyor. Ödeme platform akışına göre cüzdanına iade edilmelidir; cüzdan hareketlerini kontrol et. İade görünmüyorsa yönetime yaz.",
+          userCompleted: "{count} rezervasyon tamamlanmış görünüyor. Faturanı kontrol edebilir ve deneyimini değerlendirebilirsin.",
+          sellerOrders: "Hoş geldin! Siparişler bölümündesin. Yeni talep varsa ayrıntıları kontrol edip kabul veya ret verebilirsin. Hizmet tamamlandıktan sonra müşterinin faturadaki 6 haneli PIN'ini sipariş formunda doğrula; teslimden önce isteme ve sohbet içinde paylaşma.",
+          sellerPending: "Hoş geldin! {count} müşteri talebi yanıtını bekliyor. Siparişler bölümünden ayrıntıları kontrol edip kabul veya ret verebilirsin.",
+          sellerPin: "Hoş geldin! {count} onaylı sipariş PIN bekliyor. Hizmeti gerçekten tamamladıktan sonra müşterinin faturadaki PIN'ini sipariş formunda doğrula; teslimden önce isteme.",
+          sellerCompleted: "{count} sipariş PIN doğrulamasıyla tamamlanmış görünüyor. Ödeme ve kazanç durumunu cüzdan bölümünden kontrol edebilirsin.",
+          sellerDashboard: "Hoş geldin! Satıcı panelindesin. İlanlarını, siparişlerini ve bakiyeni gözden geçirmene yardımcı olabilirim; hangi bölüme geçmek istersin?",
+          userDashboard: "Hoş geldin! İlanları keşfedebilir, rezervasyonlarını ve faturalarını takip edebilirsin. İstersen bu sayfada görünen ilanları sana listeleyeyim."
+        },
+        chips: [
+          { icon: "search", text: "İlanları göster" },
+          { icon: "shield-check", text: "Escrow ödeme nasıl çalışır?" },
+          { icon: "home", text: "Konaklama seçenekleri neler?" },
+          { icon: "car", text: "VIP havalimanı transferi" },
+          { icon: "log-in", text: "Giriş yapmama yardım et" },
+          { icon: "store", text: "Satıcı hesabı nasıl açılır?" }
+        ],
+        replies: {
+          attachWithText: "**{name}** dosyasını ve notunuzu (**\"{note}\"**) aldım ✨ Bu yerel sürüm dosya içeriğini doğrudan okumaz; ancak notunuza göre size adım adım rehberlik edebilirim.",
+          attachOnly: "**{name}** dosyası sohbete eklendi ✨ Dosya içeriği Gemini'ye gönderilmedi. İsterseniz sorununuzu metin olarak yazabilirsiniz.",
+          escrow: "**Escrow Güvenli Ödeme** sisteminde tutar koruma havuzunda tutulur. Hizmeti eksiksiz teslim alıp onayladığınızda ödeme satıcıya aktarılır; böylece iki taraf da %100 güvence altındadır.",
+          housing: "**Konaklama & Barınma** bölümümüzde oteller, eşyalı daireler, öğrenci yurtları ve aile evlerini gerçek kullanıcı yorumlarıyla inceleyip güvenle rezerve edebilirsiniz.",
+          transfer: "**Ulaşım & Transfer** hizmetimizle havalimanı VIP karşılamaları, şehirler arası özel transferler ve araç kiralama seçeneklerine anında ulaşabilirsiniz.",
+          seller: "Kayıt ekranından **İşletme / Satıcı** seçeneğini işaretleyerek dakikalar içinde mağaza profilinizi oluşturabilir ve hizmet paketlerinizi yayınlamaya başlayabilirsiniz.",
+          default: "Harika bir soru! **Jimi** olarak sayfadaki ilanları listeleyebilir, konaklama, ulaşım ve Escrow adımlarında size rehberlik edebilirim. Nasıl yardımcı olayım?"
+        }
+      },
+      ar: {
+        onlineStatus: "متصل",
+        assistantSub: "مرشدك الذكي للسفر والحياة",
+        clearChatTitle: "إعادة ضبط المحادثة",
+        closeTitle: "إغلاق",
+        attachTitle: "إرفاق صورة أو ملف مقروء",
+        dropTitle: "أفلت الملف هنا",
+        dropSub: "يُسمح فقط بالصور والملفات المقروءة للذكاء الاصطناعي (يُمنع ZIP والفيديو والصوت)",
+        unsupportedErr: "صيغة الملف غير مدعومة. يُمنع إرفاق المجلدات أو الملفات المضغوطة ZIP أو الفيديو والصوت.",
+        inputPlaceholder: "اكتب لجيمي أو أرفق صورة أو مستنداً...",
+        heroTitle: "أهلاً بك، أنا جيمي ✨",
+        heroDesc: "يعمل جيمي عبر Gemini. قد تُرسل رسالتك ومعلومات الإعلانات إلى Google، وقد تُستخدم بيانات الطبقة المجانية لتحسين المنتجات. لا تُرسل بيانات ملفك إلى Gemini؛ تظهر المعلومات التي تطلبها هنا فقط. لا ترسل كلمة المرور أو PIN.",
+        profileInfoIntro: "معلومات الحساب التي طلبتها:",
+        profileFields: { name: "الاسم الكامل", fullName: "الاسم الكامل", email: "البريد الإلكتروني", phone: "الهاتف", city: "المدينة", country: "البلد", storeName: "اسم المتجر", address: "عنوان النشاط", businessAddress: "عنوان النشاط", description: "الوصف", preferredLanguage: "اللغة المفضلة", preferredCurrency: "العملة المفضلة" },
+        notificationReminderTitle: "لديك إشعارات غير مقروءة:",
+        pendingInvoiceReminderTitle: "لديك فواتير مقبولة بانتظار الإكمال:",
+        pendingInvoiceReminderText: "بعد استلام الخدمة فعلياً، شارك هذا الرمز مع التاجر ليؤكد اكتمالها. لا تشارك PIN قبل استلام الخدمة.",
+        invoicePinLabel: "PIN الفاتورة",
+        openInvoice: "فتح الفاتورة",
+        invoiceOpenFailed: "تعذر فتح الفاتورة. تحقق من حسابك وصلاحية الوصول إليها.",
+        actionNeedsDetails: "أحتاج إلى بعض التفاصيل الإضافية لإعداد هذا بأمان.",
+        proposalReady: "جهزت معاينة للعملية التي طلبتها. لم يتم تنفيذها بعد.",
+        profileUpdateProposal: "راجع تغييرات الملف الشخصي قبل حفظها:",
+        bookingProposal: "سأفتح صفحة الحجز والدفع. يمكنك مراجعة التفاصيل وتأكيد الدفع بنفسك:",
+        quantityLabel: "الأشخاص / الكمية",
+        bookingDetailsMissing: "أدخل تاريخي دخول ومغادرة صالحين لهذا العرض ثم حاول مجدداً.",
+        bookingUnavailable: "لا يمكن حجز هذا العرض من حسابك حالياً.",
+        listingProposal: "راجع مسودة العرض قبل نشرها:",
+        confirmAndContinue: "تأكيد ومتابعة",
+        actionCompleted: "اكتملت العملية.",
+        actionFailed: "تعذر إكمال العملية. راجع البيانات وحاول مرة أخرى.",
+        pageOpening: "أفتح الصفحة التي طلبتها.",
+        listingFormOpening: "أملأ نموذج العرض بالبيانات التي ذكرتها. راجعها ثم انشره بنفسك.",
+        pageOpenFailed: "تعذر فتح الصفحة. تحقق من حسابك وصلاحية الوصول إليها.",
+        apiSetupRequired: "لم يُضبط ربط Gemini على الخادم بعد. على المسؤول إضافة GEMINI_API_KEY إلى ملف .env على الخادم.",
+        apiRateLimited: "قد يكون حد الاستخدام المجاني لـGemini قد انتهى. انتظر قليلاً ثم حاول مجدداً.",
+        apiTimeout: "تأخر الرد. حاول مرة أخرى.",
+        apiUnavailable: "تعذر على جيمي الاتصال بخدمة الذكاء الاصطناعي الآن. حاول بعد قليل.",
+        apiAuthRequired: "لاستخدام جيمي، سجّل الدخول مجدداً بحساب مستخدم أو تاجر.",
+        attachmentNotSent: "لم يُرسل الملف المرفق إلى Gemini؛ ستكون إجابتي اعتماداً على النص الذي كتبته فقط.",
+        offersIntro: "هذه الإعلانات التي أستطيع رؤيتها في الصفحة:",
+        noOffers: "لا توجد إعلانات معروضة في هذه الصفحة الآن. أستطيع نقلك إلى قسم استكشاف الإعلانات.",
+        offerOpen: "عرض الإعلان",
+        offerLogin: "سجّل الدخول للعرض",
+        openLogin: "فتح صفحة تسجيل الدخول",
+        openDiscovery: "استكشاف الإعلانات",
+        openBookings: "فتح حجوزاتي",
+        openOrders: "فتح طلباتي",
+        showOffersAction: "عرض الإعلانات",
+        loginAskEmail: "أستطيع مساعدتك في تعبئة البريد في نموذج الدخول. أرسل عنوان البريد فقط ولا ترسل كلمة المرور؛ ستراجع النموذج وترسله بنفسك.",
+        loginConfirm: "هل أفتح صفحة الدخول وأملأ حقل البريد بهذا العنوان؟",
+        loginFilled: "تمت تعبئة البريد في حقل الدخول. أدخل كلمة المرور بنفسك، ثم راجع البيانات وأرسل النموذج.",
+        loginRequired: "يجب تسجيل الدخول قبل فتح الإعلان. أستطيع نقلك إلى صفحة الدخول.",
+        loginFailed: "تعذرت تعبئة البريد. يمكنك فتح صفحة الدخول وكتابته بنفسك.",
+        sensitiveInfoWarning: "لحمايتك، لا ترسل كلمة المرور أو PIN في المحادثة. لا أطلب أو أملأ معلومات الدخول غير البريد.",
+        contextMessages: {
+          userBookings: "أهلاً بك! أنت في قسم حجوزاتي. انتظر رد التاجر على الحجز؛ وبعد استلام الخدمة، شارك PIN الفاتورة مع التاجر ليؤكد اكتمالها فقط. لا تشارك الرمز قبل استلام الخدمة.",
+          userPending: "أهلاً بك! {count} حجز بانتظار الرد. ستجد قرار التاجر في حالة الحجز هنا.",
+          userAccepted: "أهلاً بك! تمت الموافقة على {count} حجز. بعد استلام الخدمة، شارك PIN الفاتورة مع التاجر ليؤكد اكتمالها؛ لا تشاركه قبل ذلك.",
+          userRejected: "يظهر رفض {count} حجز. يفترض أن يُعاد المبلغ إلى محفظتك وفق مسار المنصة؛ راجع حركات المحفظة، وتواصل مع الإدارة إن لم يظهر.",
+          userCompleted: "يظهر اكتمال {count} حجز. يمكنك مراجعة الفاتورة وتقييم تجربتك.",
+          sellerOrders: "أهلاً بك! أنت في قسم الطلبات. راجع تفاصيل الطلب ثم اقبله أو ارفضه. بعد إتمام الخدمة فعلياً، تحقّق من PIN الفاتورة ذي الستة أرقام في نموذج الطلب؛ لا تطلبه قبل التسليم ولا تشاركه في المحادثة.",
+          sellerPending: "أهلاً بك! {count} طلب عميل بانتظار ردك. راجع التفاصيل ثم اقبل الطلب أو ارفضه من قسم الطلبات.",
+          sellerPin: "أهلاً بك! {count} طلب مقبول بانتظار PIN. بعد إتمام الخدمة فعلياً، تحقّق من رمز الفاتورة الذي يقدمه العميل في نموذج الطلب، ولا تطلبه قبل التسليم.",
+          sellerCompleted: "يظهر اكتمال {count} طلب بعد التحقق من PIN. راجع حالة الدفع والأرباح في قسم المحفظة.",
+          sellerDashboard: "أهلاً بك في لوحة التاجر. أستطيع إرشادك إلى إعلاناتك وطلباتك ورصيدك؛ أي قسم تريد فتحه؟",
+          userDashboard: "أهلاً بك! يمكنك استكشاف الإعلانات ومتابعة حجوزاتك وفواتيرك. أستطيع عرض الإعلانات الظاهرة هنا."
+        },
+        chips: [
+          { icon: "search", text: "اعرض لي الإعلانات" },
+          { icon: "shield-check", text: "كيف يعمل الدفع الآمن Escrow؟" },
+          { icon: "home", text: "ما هي خيارات السكن المتاحة؟" },
+          { icon: "car", text: "خدمة توصيل المطار VIP" },
+          { icon: "log-in", text: "ساعدني في تسجيل الدخول" },
+          { icon: "store", text: "كيف أفتح حساب تاجر؟" }
+        ],
+        replies: {
+          attachWithText: "تم إرفاق ملفك (**{name}**) وملاحظتك (**\"{note}\"**) ✨ هذه النسخة المحلية لا تقرأ محتوى الملفات مباشرة، لكنها تستطيع إرشادك بناءً على ملاحظتك.",
+          attachOnly: "تم إرفاق ملف (**{name}**) ✨ لم يُرسل محتوى الملف إلى Gemini. اكتب سؤالك كنص لأساعدك.",
+          escrow: "في نظام **Escrow للدفع الآمن**، يُحفظ مبلغ الحجز في محفظة ضمان ولا يُحوّل للتاجر إلا بعد استلامك للخدمة وتأكيدها، مما يضمن حقوق الطرفين بنسبة 100%.",
+          housing: "في قسم **السكن والإقامة** نوفر فنادق، شقق مفروشة، وسكنات طلابية موثقة بتقييمات حقيقية من مستخدمين سابقين.",
+          transfer: "عبر قسم **المواصلات والنقل** يمكنك حجز استقبال VIP من المطار أو التنقل بين المدن مع سائقين معتمدين وبأسعار واضحة.",
+          seller: "يمكنك اختيار **تاجر / مقدم خدمة** عند إنشاء الحساب، وإضافة خدماتك وعروضك الخاصة خلال دقائق لاستقبال الطلبات مباشرة.",
+          default: "سؤال رائع! بصفتي **جيمي**، أستطيع عرض الإعلانات المتاحة أمامك، وإرشادك في خطوات الحجز والسكن والمواصلات بضمان Escrow. كيف أساعدك؟"
+        }
+      },
+      en: {
+        onlineStatus: "Active",
+        assistantSub: "Smart Travel & Living Concierge",
+        clearChatTitle: "Reset Chat",
+        closeTitle: "Close",
+        attachTitle: "Attach Image or Readable File",
+        dropTitle: "Drop File Here",
+        dropSub: "Only AI-readable images & documents are allowed (No ZIP, audio, or video)",
+        unsupportedErr: "Unsupported file format. Folders, ZIP archives, audio, and video files are blocked.",
+        inputPlaceholder: "Message Jimi or attach a file...",
+        heroTitle: "Hi, I'm Jimi ✨",
+        heroDesc: "Powered by Gemini. Your messages and listing details may be sent to Google; free-tier data may be used to improve products. Profile details you ask for are shown here only and are not sent to Gemini. Never send passwords or PINs.",
+        profileInfoIntro: "The account details you requested:",
+        profileFields: { name: "Full name", fullName: "Full name", email: "Email", phone: "Phone", city: "City", country: "Country", storeName: "Store name", address: "Business address", businessAddress: "Business address", description: "Description", preferredLanguage: "Preferred language", preferredCurrency: "Preferred currency" },
+        notificationReminderTitle: "You have unread notifications:",
+        pendingInvoiceReminderTitle: "You have accepted invoices awaiting completion:",
+        pendingInvoiceReminderText: "After you have actually received the service, share this PIN with the seller to confirm completion. Do not share it before delivery.",
+        invoicePinLabel: "Invoice PIN",
+        openInvoice: "Open invoice",
+        invoiceOpenFailed: "I could not open that invoice. Check your account and invoice access.",
+        actionNeedsDetails: "I need a little more information to prepare this safely.",
+        proposalReady: "I prepared a preview of the requested action. It has not been applied yet.",
+        profileUpdateProposal: "Review these profile changes before saving:",
+        bookingProposal: "I’ll open the booking and payment page. Review the details and confirm payment yourself:",
+        quantityLabel: "People / quantity",
+        bookingDetailsMissing: "Add valid check-in and check-out dates for this listing, then try again.",
+        bookingUnavailable: "This listing cannot currently be booked from your account.",
+        listingProposal: "Review this listing draft before publishing:",
+        confirmAndContinue: "Confirm and continue",
+        actionCompleted: "The action is complete.",
+        actionFailed: "The action could not be completed. Check the details and try again.",
+        pageOpening: "Opening the page you requested.",
+        listingFormOpening: "I’m filling the listing form with your details. Review and publish it yourself.",
+        pageOpenFailed: "I could not open that page. Check your account and access permissions.",
+        apiSetupRequired: "Gemini is not configured on the server yet. An administrator must add GEMINI_API_KEY to the server's .env file.",
+        apiRateLimited: "The free Gemini usage limit may have been reached. Wait a little and try again.",
+        apiTimeout: "That took too long. Please try again.",
+        apiUnavailable: "Jimi cannot reach the AI service right now. Please try again shortly.",
+        apiAuthRequired: "Sign in again with a user or seller account to use Jimi.",
+        attachmentNotSent: "Your attachment was not sent to Gemini; my answer will use only the text you typed.",
+        offersIntro: "Here are the listings I can see on this page:",
+        noOffers: "There are no listings displayed on this page right now. I can take you to the discovery section.",
+        offerOpen: "View listing",
+        offerLogin: "Sign in to view",
+        openLogin: "Open sign-in page",
+        openDiscovery: "Explore listings",
+        openBookings: "Open my bookings",
+        openOrders: "Open my orders",
+        showOffersAction: "Show listings",
+        loginAskEmail: "I can help fill the email field on the sign-in form. Send only your email address—never your password. You will review and submit the form yourself.",
+        loginConfirm: "Should I open the sign-in page and fill this email address?",
+        loginFilled: "The email field is filled. Enter your password yourself, review the details, and submit the form when ready.",
+        loginRequired: "You need to sign in before opening this listing. I can take you to the sign-in page.",
+        loginFailed: "I could not fill the email field. You can open the sign-in page and enter it yourself.",
+        sensitiveInfoWarning: "For your security, do not send passwords or PINs in chat. I will only request or fill your email address.",
+        contextMessages: {
+          userBookings: "Welcome! You are in My Bookings. Wait for the seller's response; after receiving the service, share the invoice PIN with the seller only so they can verify completion. Never share it beforehand.",
+          userPending: "Welcome! {count} bookings are awaiting a response. You can check the seller's decision in this section.",
+          userAccepted: "Welcome! {count} bookings are approved. After receiving each service, share its invoice PIN with the seller only so they can verify completion. Do not share it beforehand.",
+          userRejected: "{count} bookings appear rejected. The platform flow should return their payments to your wallet; check wallet activity and contact support if any refund is missing.",
+          userCompleted: "{count} bookings appear complete. You can review their invoices and leave ratings.",
+          sellerOrders: "Welcome! You are in Orders. Review each new request before accepting or rejecting it. After the service is actually completed, verify the customer's six-digit invoice PIN in the order form; do not request it before delivery or share it in chat.",
+          sellerPending: "Welcome! {count} customer requests are awaiting your response. Review each request and accept or reject it in Orders.",
+          sellerPin: "Welcome! {count} accepted orders are awaiting a PIN. After each service is actually completed, verify the customer's invoice PIN in the order form; never request it before delivery.",
+          sellerCompleted: "{count} orders appear complete after PIN verification. Check payment and earnings in your wallet.",
+          sellerDashboard: "Welcome to your seller dashboard. I can guide you to your listings, orders, or wallet—where would you like to go?",
+          userDashboard: "Welcome! You can explore listings and track bookings and invoices. I can show the listings visible here."
+        },
+        chips: [
+          { icon: "search", text: "Show me listings" },
+          { icon: "shield-check", text: "How does Escrow work?" },
+          { icon: "home", text: "Explore housing options" },
+          { icon: "car", text: "VIP airport transfers" },
+          { icon: "log-in", text: "Help me sign in" },
+          { icon: "store", text: "Open a merchant account" }
+        ],
+        replies: {
+          attachWithText: "Received **{name}** and your note (**\"{note}\"**) ✨ This local build cannot inspect file contents directly, but I can guide you based on your note.",
+          attachOnly: "**{name}** was attached ✨ Its contents were not sent to Gemini. Type your question as text and I’ll help.",
+          escrow: "With **Escrow Payment Protection**, your funds are held safely until you confirm the service is delivered—protecting both sides 100%.",
+          housing: "Our **Housing & Stay** section features verified hotels, furnished apartments, and student dorms backed by genuine customer reviews.",
+          transfer: "In **Transport & Transfers**, you can book VIP airport pickups, intercity rides, and private drivers with instant digital receipts.",
+          seller: "Simply select **Merchant / Seller** when creating an account to publish your service listings and start receiving orders in minutes.",
+          default: "Great question! As **Jimi**, I can list available offers on your screen and guide you across housing, transport, and Escrow steps. How can I help?"
+        }
+      }
+    };
+
+    /* Strict Whitelist: Only AI-Readable Images, Documents, Spreadsheets & Code */
+    const ALLOWED_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg']);
+    const ALLOWED_DOC_EXTS = new Set([
+      'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'md', 'rtf', 'odt', 'ods',
+      'json', 'xml', 'html', 'css', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'sql', 'yaml', 'yml'
+    ]);
+
+    let currentLang = 'tr';
+    let pendingAttachment = null;
+    let conversationHistory = [];
+    let transcriptMessages = [];
+    let recommendedListings = [];
+    let pendingActionProposal = null;
+    let conversationStorageKey = '';
+    let isSending = false;
+    let languageReady = false;
+    let pendingPageContext = null;
+    let parentContext = {
+      page: '',
+      accountId: '',
+      role: 'guest',
+      loggedIn: false,
+      isLogin: false,
+      isDashboard: false,
+      tab: '',
+      language: 'tr',
+      statuses: { seller: {}, user: {} },
+      listings: []
+    };
+    let waitingForLoginEmail = false;
+    let lastContextRouteKey = '';
+    let activeConversationRequest = null;
+    let conversationGeneration = 0;
+
+    function classifyReadableFile(file) {
+      if (!file || !file.name) return null;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!ext || ext === 'zip' || ext === 'rar' || ext === '7z' || ext === 'tar' || ext === 'gz') return null;
+      if (ALLOWED_IMAGE_EXTS.has(ext)) return { kind: 'image', ext };
+      if (ALLOWED_DOC_EXTS.has(ext)) return { kind: 'file', ext };
+      return null;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), sizes.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => banner.classList.add('hidden'), 3600);
+    }
+
+    function initSubtleParticles() {
+      const canvas = document.getElementById('subtleParticles');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      const dots = Array.from({ length: 16 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.18,
+        r: Math.random() * 1.4 + 0.6,
+        alpha: Math.random() * 0.4 + 0.15
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const d of dots) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = w;
+          if (d.x > w) d.x = 0;
+          if (d.y < 0) d.y = h;
+          if (d.y > h) d.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(221, 209, 255, ${d.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function getNowTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function saveConversationState() {
+      if (!conversationStorageKey) return;
+      try {
+        localStorage.setItem(conversationStorageKey, JSON.stringify({
+          messages: transcriptMessages.slice(-100),
+          history: conversationHistory.slice(-12),
+          recommendations: recommendedListings.slice(0, 5),
+          pendingAction: pendingActionProposal
+        }));
+      } catch (error) {
+        console.error('Jimi could not save this conversation locally.', error);
+      }
+    }
+
+    function updateOfferButtons() {
+      const label = parentContext.loggedIn
+        ? jimiTranslations[currentLang].offerOpen
+        : jimiTranslations[currentLang].offerLogin;
+      document.querySelectorAll('[data-jimi-offer-id]').forEach(button => {
+        button.textContent = label;
+      });
+    }
+
+    function restoreConversationState(accountId) {
+      conversationStorageKey = accountId ? `rotasmart_jimi_chat_${encodeURIComponent(accountId)}` : '';
+      conversationHistory = [];
+      transcriptMessages = [];
+      recommendedListings = [];
+      pendingActionProposal = null;
+
+      let saved = null;
+      if (conversationStorageKey) {
+        try {
+          saved = JSON.parse(localStorage.getItem(conversationStorageKey) || 'null');
+        } catch (error) {
+          console.error('Jimi could not restore this conversation.', error);
+        }
+      }
+
+      const savedMessages = Array.isArray(saved?.messages) ? saved.messages.slice(-100) : [];
+      transcriptMessages = savedMessages.flatMap(item => {
+        if (item && item.kind === 'message' && ['user', 'ai'].includes(item.role)
+          && typeof item.text === 'string' && item.text.length <= 5000) {
+          return [{ kind: 'message', role: item.role, text: item.text }];
+        }
+        if (item && item.kind === 'offers' && Array.isArray(item.offers)) {
+          const offers = item.offers.slice(0, 5).filter(offer =>
+            offer && /^[A-Za-z0-9_-]{1,120}$/.test(String(offer.id || ''))
+            && typeof offer.title === 'string' && offer.title.length <= 160
+          );
+          return offers.length ? [{ kind: 'offers', offers }] : [];
+        }
+        return [];
+      });
+      conversationHistory = Array.isArray(saved?.history) ? saved.history.slice(-12).filter(item =>
+        item && ['user', 'model'].includes(item.role) && typeof item.text === 'string' && item.text.length <= 3000
+      ) : [];
+      recommendedListings = Array.isArray(saved?.recommendations) ? saved.recommendations.slice(0, 5).filter(item =>
+        item && /^[A-Za-z0-9_-]{1,120}$/.test(String(item.id || '')) && typeof item.title === 'string'
+      ) : [];
+      if (saved?.pendingAction && ['profile_update', 'booking'].includes(saved.pendingAction.type)
+        && saved.pendingAction.payload && typeof saved.pendingAction.payload === 'object') {
+        pendingActionProposal = saved.pendingAction;
+      }
+
+      const container = document.getElementById('chatMessages');
+      if (container) container.replaceChildren();
+      for (const item of transcriptMessages) {
+        if (item.kind === 'offers') appendOfferCards(item.offers, false, false);
+        else appendMessage(item.role, item.text, null, false);
+      }
+      if (!transcriptMessages.some(item => item.kind === 'message')) renderWelcomeCard();
+      if (pendingActionProposal && container?.lastElementChild) {
+        attachActionButtonsToMessage(container.lastElementChild, [createProposalAction(pendingActionProposal)]);
+        container.lastElementChild.querySelector('.jimi-action-row')?.classList.add('jimi-proposal-action-row');
+      }
+      if (transcriptMessages.length) scrollToBottomSmooth();
+      return transcriptMessages.length > 0;
+    }
+
+    function rememberLocalTurn(userText, assistantText) {
+      if (!userText) return;
+      conversationHistory = [...conversationHistory,
+        { role: 'user', text: String(userText).slice(0, 3000) },
+        { role: 'model', text: String(assistantText || '').slice(0, 3000) }
+      ].slice(-12);
+      if (conversationHistory[0]?.role === 'model') conversationHistory.shift();
+      saveConversationState();
+    }
+
+    function detectLanguage() {
+      const saved = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+      currentLang = jimiTranslations[saved] ? saved : 'tr';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      const t = jimiTranslations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) el.placeholder = t[key];
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (t[key]) el.title = t[key];
+      });
+
+      renderQuickChips();
+      languageReady = true;
+      if (pendingPageContext) {
+        const context = pendingPageContext;
+        pendingPageContext = null;
+        applyPageContext(context);
+      }
+    }
+
+    function renderWelcomeCard() {
+      const container = document.getElementById('chatMessages');
+      const t = jimiTranslations[currentLang];
+      container.innerHTML = `
+        <div id="welcomeHeroCard" class="msg-enter rounded-3xl p-5 bg-gradient-to-b from-[#1a1d32]/85 to-[#121423]/90 border border-lavender/15 text-center space-y-2.5 shadow-xl backdrop-blur-md">
+          <div class="w-14 h-14 mx-auto rounded-2xl jimi-emblem flex items-center justify-center text-white">
+            <div class="mascot-mini-float">${getJimiMascotSvg(42)}</div>
+          </div>
+          <h2 class="text-sm sm:text-base font-black text-white">${t.heroTitle}</h2>
+          <p class="text-xs text-gray-300/85 leading-relaxed max-w-xs mx-auto">${t.heroDesc}</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function processSingleFile(file) {
+      if (!file) return;
+      const classified = classifyReadableFile(file);
+      if (!classified) {
+        showToast(jimiTranslations[currentLang].unsupportedErr);
+        return;
+      }
+
+      const extUpper = classified.ext.toUpperCase();
+
+      if (classified.kind === 'image') {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          pendingAttachment = {
+            kind: 'image',
+            title: file.name,
+            meta: `${extUpper} • ${formatBytes(file.size)}`,
+            ext: extUpper,
+            imageUrl: ev.target.result,
+            file
+          };
+          showPendingBar();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        pendingAttachment = {
+          kind: 'file',
+          title: file.name,
+          meta: `${extUpper} • ${formatBytes(file.size)}`,
+          ext: extUpper,
+          imageUrl: null,
+          file
+        };
+        showPendingBar();
+      }
+    }
+
+    function handleFileChosen(e) {
+      const file = e.target.files?.[0];
+      if (file) processSingleFile(file);
+      e.target.value = '';
+    }
+
+    function showPendingBar() {
+      if (!pendingAttachment) return;
+      const bar = document.getElementById('pendingAttachBar');
+      const box = document.getElementById('pendingPreviewBox');
+      document.getElementById('pendingTitle').textContent = pendingAttachment.title;
+      document.getElementById('pendingMeta').textContent = pendingAttachment.meta;
+
+      if (pendingAttachment.kind === 'image' && pendingAttachment.imageUrl) {
+        box.innerHTML = `<img src="${pendingAttachment.imageUrl}" alt="Thumb" class="w-full h-full object-cover">`;
+      } else {
+        box.innerHTML = `<i data-lucide="file-text" class="w-5 h-5 text-lavender"></i>`;
+      }
+
+      bar.classList.remove('hidden');
+      document.getElementById('userInput').focus();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearPendingAttachment() {
+      pendingAttachment = null;
+      document.getElementById('pendingAttachBar').classList.add('hidden');
+    }
+
+    function openLightbox(src) {
+      const lb = document.getElementById('imageLightbox');
+      document.getElementById('lightboxImg').src = src;
+      lb.classList.add('open');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      document.getElementById('imageLightbox').classList.remove('open');
+    }
+
+    function initDragAndPaste() {
+      const dropOverlay = document.getElementById('dropOverlay');
+      let dragCounter = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        dropOverlay.classList.add('active');
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropOverlay.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => e.preventDefault());
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropOverlay.classList.remove('active');
+
+        const items = e.dataTransfer?.items;
+        if (items && items.length) {
+          if (items.length > 1) {
+            showToast(jimiTranslations[currentLang].unsupportedErr);
+            return;
+          }
+          const entry = items[0].webkitGetAsEntry?.();
+          if (entry && entry.isDirectory) {
+            showToast(jimiTranslations[currentLang].unsupportedErr);
+            return;
+          }
+        }
+
+        const file = e.dataTransfer?.files?.[0];
+        if (file) processSingleFile(file);
+      });
+
+      document.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.kind === 'file') {
+            const f = item.getAsFile();
+            if (f) {
+              processSingleFile(f);
+              break;
+            }
+          }
+        }
+      });
+    }
+
+    function formatMarkdownBold(text) {
+      return text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-extrabold">$1</strong>');
+    }
+
+    function copyBubbleText(btn, rawText) {
+      navigator.clipboard?.writeText(rawText.replace(/\*\*/g, ''));
+      const original = btn.innerHTML;
+      btn.innerHTML = `<i data-lucide="check" class="w-3 h-3 text-emeraldAccent"></i>`;
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = original;
+        if (window.lucide) lucide.createIcons();
+      }, 1400);
+    }
+
+    function appendMessage(role, text, attachment = null, persist = true) {
+      document.getElementById('welcomeHeroCard')?.remove();
+      const container = document.getElementById('chatMessages');
+      const wrapper = document.createElement('div');
+      const isUser = role === 'user';
+      const timeStr = getNowTime();
+
+      wrapper.className = `msg-enter flex items-end gap-2.5 ${isUser ? 'justify-end' : 'justify-start'}`;
+
+      if (isUser) {
+        let mediaHtml = '';
+        if (attachment) {
+          if (attachment.kind === 'image' && attachment.imageUrl) {
+            mediaHtml = `
+              <div class="wa-media-cube shadow-md" onclick="openLightbox('${attachment.imageUrl}')">
+                <img src="${attachment.imageUrl}" alt="Attachment" />
+                <div class="wa-media-overlay"></div>
+                <span class="wa-media-badge">
+                  <span>${timeStr}</span>
+                  <i data-lucide="check-check" class="w-3 h-3 text-emeraldAccent"></i>
+                </span>
+              </div>
+            `;
+          } else {
+            mediaHtml = `
+              <div class="wa-doc-card">
+                <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold text-white truncate">${escapeHtml(attachment.title)}</p>
+                  <p class="text-[10px] text-white/75 font-medium truncate">${escapeHtml(attachment.meta)}</p>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        const textHtml = text ? `
+          <div class="px-3 py-2 text-xs sm:text-sm text-white leading-relaxed">
+            ${escapeHtml(text)}
+          </div>
+        ` : '';
+
+        const showOuterTime = !(attachment && attachment.kind === 'image');
+
+        wrapper.innerHTML = `
+          <div class="max-w-[84%] flex flex-col items-end gap-1">
+            <div class="user-bubble rounded-2xl rounded-br-sm rtl:rounded-br-2xl rtl:rounded-bl-sm ${attachment ? 'p-1.5' : 'px-0.5 py-0.5'}">
+              ${mediaHtml}
+              ${textHtml}
+            </div>
+            ${showOuterTime ? `
+              <div class="flex items-center gap-1 px-1 text-[10px] text-white/45">
+                <span>${timeStr}</span>
+                <i data-lucide="check-check" class="w-3 h-3 text-emeraldAccent"></i>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        const safeAttr = text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-xl jimi-emblem flex items-center justify-center text-white shrink-0 mb-4">
+            ${getJimiMascotSvg(21)}
+          </div>
+          <div class="max-w-[82%] flex flex-col items-start gap-1">
+            <div class="ai-bubble rounded-2xl rounded-bl-sm rtl:rounded-bl-2xl rtl:rounded-br-sm px-4 py-3 text-xs sm:text-sm text-gray-200 leading-relaxed">
+              ${formatMarkdownBold(escapeHtml(text))}
+            </div>
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[10px] text-white/40">${timeStr}</span>
+              <button type="button" onclick="copyBubbleText(this, '${safeAttr}')" class="text-white/40 hover:text-lavender transition" aria-label="Copy">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      if (window.lucide) lucide.createIcons();
+      scrollToBottomSmooth();
+      if (persist && typeof text === 'string' && text.trim()) {
+        transcriptMessages.push({ kind: 'message', role, text: text.slice(0, 5000) });
+        transcriptMessages = transcriptMessages.slice(-100);
+        saveConversationState();
+      }
+    }
+
+    function safeImageUrl(value) {
+      try {
+        const source = String(value || '').trim();
+        if (!source) return '';
+        const url = new URL(source, window.location.href);
+        return url.origin === window.location.origin || url.protocol === 'https:' ? url.href : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function cleanStatusCounts(value) {
+      const counts = {};
+      for (const key of ['pending', 'accepted', 'completed', 'rejected', 'awaitingPin']) {
+        const count = Number(value && value[key]);
+        counts[key] = Number.isFinite(count) ? Math.max(0, Math.min(999, count)) : 0;
+      }
+      return counts;
+    }
+
+    function getContextMessage(key, count) {
+      const message = jimiTranslations[currentLang].contextMessages[key] || '';
+      return count === undefined ? message : message.replace('{count}', String(count));
+    }
+
+    function applyPageContext(rawContext) {
+      if (!rawContext || typeof rawContext !== 'object') return;
+      if (!languageReady) {
+        pendingPageContext = rawContext;
+        return;
+      }
+      const listings = Array.isArray(rawContext.listings)
+        ? rawContext.listings.slice(0, 8).map(item => ({
+          id: String(item.id || '').slice(0, 120),
+          title: String(item.title || '').slice(0, 160),
+          description: String(item.description || '').slice(0, 220),
+          location: String(item.location || '').slice(0, 100),
+          price: String(item.price || '').slice(0, 80),
+          image: safeImageUrl(String(item.image || ''))
+        })).filter(item => item.id && item.title)
+        : [];
+      const nextContext = {
+        page: String(rawContext.page || '').slice(0, 100),
+        accountId: String(rawContext.accountId || '').slice(0, 120),
+        role: ['seller', 'user', 'guest'].includes(rawContext.role) ? rawContext.role : 'guest',
+        loggedIn: rawContext.loggedIn === true,
+        isLogin: rawContext.isLogin === true,
+        isDashboard: rawContext.isDashboard === true,
+        tab: String(rawContext.tab || '').slice(0, 60),
+        language: ['ar', 'tr', 'en'].includes(rawContext.language) ? rawContext.language : currentLang,
+        sectionTitle: String(rawContext.sectionTitle || '').slice(0, 100),
+        statuses: {
+          seller: cleanStatusCounts(rawContext.statuses && rawContext.statuses.seller),
+          user: cleanStatusCounts(rawContext.statuses && rawContext.statuses.user)
+        },
+        listings
+      };
+      const previous = parentContext;
+      if (nextContext.accountId !== previous.accountId) {
+        restoreConversationState(nextContext.accountId);
+        lastContextRouteKey = '';
+      }
+      parentContext = nextContext;
+      updateOfferButtons();
+
+      const routeKey = `${nextContext.page}:${nextContext.role}:${nextContext.tab}`;
+      if (routeKey !== lastContextRouteKey) {
+        lastContextRouteKey = routeKey;
+        const greeting = getContextGreeting(nextContext);
+        if (greeting && !transcriptMessages.length) appendActionMessage(greeting, getContextActions(nextContext));
+        return;
+      }
+
+      if (previous.page === nextContext.page && previous.role === nextContext.role) {
+        const oldStatuses = previous.statuses[nextContext.role] || {};
+        const newStatuses = nextContext.statuses[nextContext.role] || {};
+        if (nextContext.role === 'seller' && (newStatuses.pending || 0) > (oldStatuses.pending || 0)) {
+          appendMessage('ai', getContextMessage('sellerPending', newStatuses.pending));
+        } else if (nextContext.role === 'seller' && (newStatuses.awaitingPin || 0) > (oldStatuses.awaitingPin || 0)) {
+          appendMessage('ai', getContextMessage('sellerPin', newStatuses.awaitingPin));
+        } else if (nextContext.role === 'seller' && (newStatuses.completed || 0) > (oldStatuses.completed || 0)) {
+          appendMessage('ai', getContextMessage('sellerCompleted', newStatuses.completed));
+        } else if (nextContext.role === 'user' && (newStatuses.accepted || 0) > (oldStatuses.accepted || 0)) {
+          appendMessage('ai', getContextMessage('userAccepted', newStatuses.accepted));
+        } else if (nextContext.role === 'user' && (newStatuses.pending || 0) > (oldStatuses.pending || 0)) {
+          appendMessage('ai', getContextMessage('userPending', newStatuses.pending));
+        } else if (nextContext.role === 'user' && (newStatuses.rejected || 0) > (oldStatuses.rejected || 0)) {
+          appendMessage('ai', getContextMessage('userRejected', newStatuses.rejected));
+        } else if (nextContext.role === 'user' && (newStatuses.completed || 0) > (oldStatuses.completed || 0)) {
+          appendMessage('ai', getContextMessage('userCompleted', newStatuses.completed));
+        }
+      }
+    }
+
+    function getContextGreeting(context) {
+      if (!context.isDashboard && !context.isLogin) return '';
+      if (context.isLogin) return jimiTranslations[currentLang].loginAskEmail;
+      if (context.role === 'seller') {
+        if (context.statuses.seller.awaitingPin > 0) return getContextMessage('sellerPin', context.statuses.seller.awaitingPin);
+        if (context.statuses.seller.pending > 0) return getContextMessage('sellerPending', context.statuses.seller.pending);
+        if (context.tab === 'orders' && context.statuses.seller.completed > 0) return getContextMessage('sellerCompleted', context.statuses.seller.completed);
+        if (context.tab === 'orders') return getContextMessage('sellerOrders');
+        return getContextMessage('sellerDashboard');
+      }
+      if (context.role === 'user') {
+        if (context.statuses.user.pending > 0) return getContextMessage('userPending', context.statuses.user.pending);
+        if (context.statuses.user.accepted > 0) return getContextMessage('userAccepted', context.statuses.user.accepted);
+        if (context.tab === 'bookings' && context.statuses.user.rejected > 0) return getContextMessage('userRejected', context.statuses.user.rejected);
+        if (context.tab === 'bookings' && context.statuses.user.completed > 0) return getContextMessage('userCompleted', context.statuses.user.completed);
+        if (context.tab === 'bookings') return getContextMessage('userBookings');
+        return getContextMessage('userDashboard');
+      }
+      return '';
+    }
+
+    function getContextActions(context) {
+      const actions = [];
+      const t = jimiTranslations[currentLang];
+      if (context.role === 'seller' && context.tab !== 'orders') {
+        actions.push({
+          label: t.openOrders,
+          onClick: () => requestParentAction('JIMI_NAVIGATE_TAB', { tab: 'orders' })
+        });
+      } else if (context.role === 'user' && context.tab !== 'bookings') {
+        actions.push({
+          label: t.openBookings,
+          onClick: () => requestParentAction('JIMI_NAVIGATE_TAB', { tab: 'bookings' })
+        });
+      }
+      if (context.listings.length) {
+        actions.push({ label: t.showOffersAction, onClick: () => showAvailableOffers() });
+      }
+      return actions;
+    }
+
+    function appendActionMessage(text, actions) {
+      appendMessage('ai', text);
+      if (!Array.isArray(actions) || !actions.length) return;
+      const wrapper = document.getElementById('chatMessages').lastElementChild;
+      attachActionButtonsToMessage(wrapper, actions);
+    }
+
+    function attachActionButtonsToMessage(wrapper, actions) {
+      const bubble = wrapper && wrapper.querySelector('.ai-bubble');
+      if (!bubble) return;
+      const actionRow = document.createElement('div');
+      actionRow.className = 'jimi-action-row mt-3 flex flex-wrap gap-2';
+      for (const action of actions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'rounded-xl border border-purpleBright/35 bg-purpleAccent/20 px-3 py-2 text-[11px] font-extrabold text-lavender transition hover:bg-purpleAccent/35 active:scale-95';
+        button.textContent = action.label;
+        button.addEventListener('click', action.onClick);
+        actionRow.appendChild(button);
+      }
+      bubble.appendChild(actionRow);
+      scrollToBottomSmooth();
+    }
+
+    function actionProposalText(proposal) {
+      const t = jimiTranslations[currentLang];
+      const payload = proposal.payload || {};
+      if (proposal.type === 'profile_update') {
+        const changes = Object.entries(payload).map(([field, value]) => {
+          const label = t.profileFields[field] || field;
+          return `${label}: ${value}`;
+        }).join('\n');
+        return `${t.profileUpdateProposal}\n${changes}`;
+      }
+      if (proposal.type === 'booking') {
+        const details = [
+          payload.title,
+          `${payload.price} ${payload.currency}${payload.priceUnit !== 'fixed' ? ` / ${payload.priceUnit}` : ''}`,
+          `${t.quantityLabel}: ${payload.quantity}`,
+          payload.checkIn,
+          payload.checkOut
+        ].filter(Boolean).join('\n');
+        return `${t.bookingProposal}\n${details}`;
+      }
+      if (proposal.type === 'listing') {
+        return `${t.listingProposal}\n${payload.title}\n${payload.category} · ${payload.price} ${payload.currency}\n${payload.city || ''}\n${payload.description}`;
+      }
+      return t.actionNeedsDetails;
+    }
+
+    function createProposalAction(proposal) {
+      return {
+        label: jimiTranslations[currentLang].confirmAndContinue,
+        onClick: event => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          executeActionProposal(proposal).catch(error => {
+            console.error('Jimi could not complete the confirmed action.', error);
+            const detail = error instanceof Error ? error.message.trim().slice(0, 240) : '';
+            appendMessage('ai', [jimiTranslations[currentLang].actionFailed, detail].filter(Boolean).join('\n'));
+          }).finally(() => {
+            button.disabled = false;
+          });
+        }
+      };
+    }
+
+    function appendActionProposal(proposal) {
+      pendingActionProposal = proposal;
+      appendActionMessage(actionProposalText(proposal), [createProposalAction(proposal)]);
+      document.getElementById('chatMessages').lastElementChild
+        ?.querySelector('.jimi-action-row')?.classList.add('jimi-proposal-action-row');
+      saveConversationState();
+    }
+
+    function clearPendingActionProposal() {
+      if (!pendingActionProposal) return;
+      pendingActionProposal = null;
+      document.querySelectorAll('.jimi-proposal-action-row').forEach(row => row.remove());
+      saveConversationState();
+    }
+
+    function syncUpdatedAccount(user) {
+      if (!user || !user.id) return;
+      for (const storage of [window.localStorage, window.sessionStorage]) {
+        try {
+          const current = JSON.parse(storage.getItem('rotasmart_active_user') || 'null');
+          if (current?.id === user.id) storage.setItem('rotasmart_active_user', JSON.stringify(user));
+        } catch (error) {
+          console.error('Jimi could not update the cached account profile.', error);
+        }
+      }
+    }
+
+    async function executeActionProposal(proposal) {
+      const payload = proposal.payload || {};
+      if (proposal.type === 'booking') {
+        if (!requestParentAction('JIMI_OPEN_CHECKOUT', payload)) throw new Error('Checkout could not be opened.');
+        clearPendingActionProposal();
+        return;
+      }
+      let response;
+      if (proposal.type === 'profile_update') {
+        const sessionResponse = await fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const session = await sessionResponse.json();
+        if (!sessionResponse.ok || !session.user?.id) throw new Error(session.message || 'Account session is unavailable.');
+        response = await fetch(`/api/auth/users/${encodeURIComponent(session.user.id)}`, {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        throw new Error('Unsupported Jimi action.');
+      }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true) throw new Error(result.message || 'The action was rejected.');
+      if (proposal.type === 'profile_update') syncUpdatedAccount(result.user);
+      clearPendingActionProposal();
+      appendMessage('ai', jimiTranslations[currentLang].actionCompleted);
+    }
+
+    function requestParentAction(type, detail = {}) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type, ...detail }, window.location.origin);
+        return true;
+      }
+      if (type === 'JIMI_OPEN_LOGIN' || type === 'JIMI_FILL_LOGIN_EMAIL') {
+        const email = String(detail.email || '').trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+        if (type === 'JIMI_FILL_LOGIN_EMAIL' && document.getElementById('email')) {
+          const input = document.getElementById('email');
+          input.value = email;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+        try {
+          if (email) sessionStorage.setItem('rotasmart_jimi_login_email', email);
+        } catch (error) {
+          console.error('Jimi could not save the requested login email.', error);
+          return false;
+        }
+        window.location.assign('login.html');
+        return true;
+      }
+      if (type === 'JIMI_OPEN_LISTING' && (parentContext.loggedIn || window.parent === window) && /^[A-Za-z0-9_-]{1,120}$/.test(String(detail.listingId || ''))) {
+        const url = new URL('listing-detail.html', window.location.href);
+        url.searchParams.set('id', detail.listingId);
+        window.location.assign(url.href);
+        return true;
+      }
+      if (type === 'JIMI_OPEN_CHECKOUT' && /^[A-Za-z0-9_-]{1,120}$/.test(String(detail.listingId || ''))) {
+        const url = new URL('listing-detail.html', window.location.href);
+        url.searchParams.set('id', detail.listingId);
+        window.location.assign(url.href);
+        return true;
+      }
+      if (type === 'JIMI_NAVIGATE_TAB') {
+        const page = parentContext.role === 'seller' ? 'seller-dashboard.html' : 'dashboard.html';
+        const url = new URL(page, window.location.href);
+        url.searchParams.set('tab', String(detail.tab || ''));
+        window.location.assign(url.href);
+        return true;
+      }
+      return false;
+    }
+
+    function appendOfferCards(offers = parentContext.listings, persist = true, includeIntro = true) {
+      const displayedOffers = Array.isArray(offers) ? offers.slice(0, 5) : [];
+      if (includeIntro) appendMessage('ai', jimiTranslations[currentLang].offersIntro, null, persist);
+      const wrapper = document.getElementById('chatMessages').lastElementChild;
+      const bubble = wrapper && wrapper.querySelector('.ai-bubble');
+      if (!bubble) return;
+
+      if (persist) {
+        recommendedListings = displayedOffers;
+        transcriptMessages.push({ kind: 'offers', offers: displayedOffers });
+        transcriptMessages = transcriptMessages.slice(-100);
+        saveConversationState();
+      }
+
+      const list = document.createElement('div');
+      list.className = 'mt-3 grid gap-2.5';
+      for (const offer of displayedOffers) {
+        const card = document.createElement('article');
+        card.className = 'overflow-hidden rounded-2xl border border-white/10 bg-[#151827] shadow-lg';
+        const imageUrl = safeImageUrl(offer.image);
+        if (imageUrl) {
+          const image = document.createElement('img');
+          image.src = imageUrl;
+          image.alt = offer.title;
+          image.loading = 'lazy';
+          image.className = 'h-28 w-full object-cover';
+          card.appendChild(image);
+        }
+        const body = document.createElement('div');
+        body.className = 'space-y-1.5 p-3';
+        const title = document.createElement('h3');
+        title.className = 'text-xs font-extrabold text-white';
+        title.textContent = offer.title;
+        body.appendChild(title);
+        if (offer.location || offer.price) {
+          const details = document.createElement('p');
+          details.className = 'text-[10px] leading-relaxed text-gray-300';
+          const price = offer.price
+            ? `${offer.price}${offer.currency ? ` ${offer.currency}` : ''}${offer.priceUnit && offer.priceUnit !== 'fixed' ? ` / ${offer.priceUnit}` : ''}`
+            : '';
+          details.textContent = [offer.location, price].filter(Boolean).join(' · ');
+          body.appendChild(details);
+        }
+        if (offer.description) {
+          const description = document.createElement('p');
+          description.className = 'line-clamp-2 text-[10px] leading-relaxed text-gray-400';
+          description.textContent = offer.description;
+          body.appendChild(description);
+        }
+        const openButton = document.createElement('button');
+        openButton.type = 'button';
+        openButton.className = 'mt-1 w-full rounded-xl border border-purpleBright/35 bg-purpleAccent/20 px-3 py-2 text-[11px] font-extrabold text-lavender transition hover:bg-purpleAccent/35 active:scale-[.98]';
+        openButton.dataset.jimiOfferId = offer.id;
+        openButton.textContent = parentContext.loggedIn || window.parent === window
+          ? jimiTranslations[currentLang].offerOpen
+          : jimiTranslations[currentLang].offerLogin;
+        openButton.addEventListener('click', () => {
+          const canOpenListing = parentContext.loggedIn || window.parent === window;
+          if (!canOpenListing) {
+            appendActionMessage(jimiTranslations[currentLang].loginRequired, [{
+              label: jimiTranslations[currentLang].openLogin,
+              onClick: () => requestParentAction('JIMI_OPEN_LOGIN')
+            }]);
+            return;
+          }
+          requestParentAction('JIMI_OPEN_LISTING', { listingId: offer.id });
+        });
+        body.appendChild(openButton);
+        card.appendChild(body);
+        list.appendChild(card);
+      }
+      bubble.appendChild(list);
+      scrollToBottomSmooth();
+    }
+
+    function appendProfileDetails(profile) {
+      appendMessage('ai', jimiTranslations[currentLang].profileInfoIntro);
+      const wrapper = document.getElementById('chatMessages').lastElementChild;
+      const bubble = wrapper && wrapper.querySelector('.ai-bubble');
+      if (!bubble) return;
+      const list = document.createElement('dl');
+      list.className = 'mt-2 grid gap-2';
+      for (const [key, label] of Object.entries(jimiTranslations[currentLang].profileFields)) {
+        if (!profile[key]) continue;
+        const row = document.createElement('div');
+        row.className = 'rounded-xl border border-white/10 bg-white/5 px-3 py-2';
+        const term = document.createElement('dt');
+        term.className = 'text-[10px] font-bold text-lavender';
+        term.textContent = label;
+        const value = document.createElement('dd');
+        value.className = 'mt-0.5 break-all text-xs text-white';
+        value.textContent = String(profile[key]);
+        row.append(term, value);
+        list.appendChild(row);
+      }
+      bubble.appendChild(list);
+      scrollToBottomSmooth();
+    }
+
+    function showAvailableOffers() {
+      const offers = recommendedListings.length ? recommendedListings : parentContext.listings;
+      if (offers.length) {
+        appendOfferCards(offers.slice(0, 3));
+      } else {
+        appendActionMessage(jimiTranslations[currentLang].noOffers, [{
+          label: jimiTranslations[currentLang].openDiscovery,
+          onClick: () => requestParentAction('JIMI_NAVIGATE_TAB', { tab: 'discovery' })
+        }]);
+      }
+    }
+
+    const seenInvoiceReminderIds = new Set();
+    function renderPendingInvoiceReminders(rawInvoices) {
+      if (!parentContext.loggedIn || parentContext.role !== 'user' || !Array.isArray(rawInvoices)) return;
+      const invoices = rawInvoices.slice(0, 5).filter(invoice =>
+        invoice && /^[A-Za-z0-9_-]{1,120}$/.test(String(invoice.invoiceId || ''))
+        && /^[A-Za-z0-9_-]{1,120}$/.test(String(invoice.bookingId || ''))
+        && ['accepted', 'completion_pending'].includes(invoice.status)
+        && /^\d{6}$/.test(String(invoice.pin || ''))
+        && typeof invoice.title === 'string' && invoice.title.length <= 160
+      ).filter(invoice => !seenInvoiceReminderIds.has(invoice.invoiceId));
+      if (!invoices.length) return;
+      invoices.forEach(invoice => seenInvoiceReminderIds.add(invoice.invoiceId));
+
+      appendMessage('ai', jimiTranslations[currentLang].pendingInvoiceReminderTitle, null, false);
+      const wrapper = document.getElementById('chatMessages').lastElementChild;
+      const bubble = wrapper && wrapper.querySelector('.ai-bubble');
+      if (!bubble) return;
+      wrapper.classList.add('jimi-invoice-pin-reminder');
+      const instruction = document.createElement('p');
+      instruction.className = 'mb-3 text-xs leading-relaxed text-amber-100';
+      instruction.textContent = jimiTranslations[currentLang].pendingInvoiceReminderText;
+      bubble.appendChild(instruction);
+
+      for (const invoice of invoices) {
+        const card = document.createElement('div');
+        card.className = 'mb-2 rounded-xl border border-white/10 bg-white/5 p-3';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-bold text-white';
+        title.textContent = invoice.title;
+        const pin = document.createElement('div');
+        pin.className = 'mt-2 font-mono text-sm font-black text-emerald-300';
+        pin.dir = 'ltr';
+        pin.textContent = `${jimiTranslations[currentLang].invoicePinLabel}: ${invoice.pin}`;
+        const openButton = document.createElement('button');
+        openButton.type = 'button';
+        openButton.className = 'mt-2 rounded-lg border border-purpleBright/35 bg-purpleAccent/20 px-3 py-2 text-[11px] font-bold text-lavender';
+        openButton.textContent = jimiTranslations[currentLang].openInvoice;
+        openButton.addEventListener('click', () =>
+          requestParentAction('JIMI_OPEN_INVOICE', { invoiceId: invoice.invoiceId })
+        );
+        card.append(title, pin, openButton);
+        bubble.appendChild(card);
+      }
+      scrollToBottomSmooth();
+    }
+
+    function handleWidgetMessage(event) {
+      if (event.origin !== window.location.origin || event.source !== window.parent || !event.data) return;
+      if (event.data.type === 'JIMI_PAGE_CONTEXT') {
+        applyPageContext(event.data.context);
+        return;
+      }
+      if (event.data.type === 'JIMI_USER_PENDING_INVOICES') {
+        renderPendingInvoiceReminders(event.data.invoices);
+        return;
+      }
+      if (event.data.type === 'JIMI_CLEAR_INVOICE_REMINDERS') {
+        document.querySelectorAll('.jimi-invoice-pin-reminder').forEach(message => message.remove());
+        seenInvoiceReminderIds.clear();
+        return;
+      }
+      if (event.data.type === 'JIMI_NOTIFICATION_REMINDERS') {
+        const notifications = Array.isArray(event.data.notifications) ? event.data.notifications.slice(0, 5) : [];
+        if (!notifications.length) return;
+        appendMessage('ai', jimiTranslations[currentLang].notificationReminderTitle);
+        for (const notification of notifications) {
+          const title = String(notification.title || '').trim();
+          const message = String(notification.message || '').trim();
+          appendMessage('ai', [title, message].filter(Boolean).join('\n'));
+        }
+        return;
+      }
+      if (event.data.type !== 'JIMI_ACTION_RESULT') return;
+      const t = jimiTranslations[currentLang];
+      if (event.data.action === 'login') {
+        appendMessage('ai', event.data.success ? t.loginFilled : t.loginFailed);
+      } else if (event.data.action === 'listing' && !event.data.success) {
+        if (event.data.reason === 'login_required') {
+          appendActionMessage(t.loginRequired, [{
+            label: t.openLogin,
+            onClick: () => requestParentAction('JIMI_OPEN_LOGIN')
+          }]);
+        } else {
+          appendMessage('ai', t.noOffers);
+        }
+      } else if (event.data.action === 'booking' && !event.data.success) {
+        if (event.data.reason === 'login_required') {
+          appendActionMessage(t.loginRequired, [{
+            label: t.openLogin,
+            onClick: () => requestParentAction('JIMI_OPEN_LOGIN')
+          }]);
+        } else if (event.data.reason === 'details_required') {
+          appendMessage('ai', t.bookingDetailsMissing);
+        } else {
+          appendMessage('ai', t.bookingUnavailable);
+        }
+      } else if (event.data.action === 'navigation' && !event.data.success) {
+        if (event.data.reason === 'login_required') {
+          appendActionMessage(t.loginRequired, [{
+            label: t.openLogin,
+            onClick: () => requestParentAction('JIMI_OPEN_LOGIN')
+          }]);
+        } else {
+          appendMessage('ai', t.noOffers);
+        }
+      } else if (event.data.action === 'page' && !event.data.success) {
+        if (event.data.reason === 'login_required') {
+          appendActionMessage(t.loginRequired, [{
+            label: t.openLogin,
+            onClick: () => requestParentAction('JIMI_OPEN_LOGIN')
+          }]);
+        } else {
+          appendMessage('ai', t.pageOpenFailed);
+        }
+      } else if (event.data.action === 'invoice' && !event.data.success) {
+        appendMessage('ai', t.invoiceOpenFailed);
+      }
+    }
+
+    window.addEventListener('message', handleWidgetMessage);
+
+    function showTypingIndicator() {
+      const container = document.getElementById('chatMessages');
+      const typingEl = document.createElement('div');
+      typingEl.id = 'aiTypingBubble';
+      typingEl.className = 'msg-enter flex items-end gap-2.5 justify-start';
+      typingEl.innerHTML = `
+        <div class="w-7 h-7 rounded-xl jimi-emblem flex items-center justify-center text-white shrink-0">
+          <div class="animate-pulse">${getJimiMascotSvg(21)}</div>
+        </div>
+        <div class="ai-bubble rounded-2xl rounded-bl-sm rtl:rounded-bl-2xl rtl:rounded-br-sm px-4 py-3 flex items-center gap-1.5">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      `;
+      container.appendChild(typingEl);
+      if (window.lucide) lucide.createIcons();
+      scrollToBottomSmooth();
+    }
+
+    function removeTypingIndicator() {
+      document.getElementById('aiTypingBubble')?.remove();
+    }
+
+    function generateSmartReply(prompt, attachment) {
+      const t = jimiTranslations[currentLang];
+      if (attachment) {
+        if (!prompt) return t.replies.attachOnly.replace('{name}', attachment.title);
+        return null;
+      }
+      const message = String(prompt || '').trim();
+      const q = message.toLowerCase();
+      const email = message.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] || '';
+      const isEmailOnly = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(message);
+      const loginIntent = /login|sign.?in|giriş|الدخول|تسجيل الدخول|دخول/i.test(q);
+      if (waitingForLoginEmail && email) {
+        waitingForLoginEmail = false;
+        if (parentContext.isLogin) return { type: 'fill_login', email };
+        return {
+          type: 'action',
+          text: t.loginConfirm,
+          actions: [{ label: t.openLogin, onClick: () => requestParentAction('JIMI_OPEN_LOGIN', { email }) }]
+        };
+      }
+      if (loginIntent) {
+        if (!email) {
+          waitingForLoginEmail = true;
+          return t.loginAskEmail;
+        }
+        if (parentContext.isLogin) return { type: 'fill_login', email };
+        return {
+          type: 'action',
+          text: t.loginConfirm,
+          actions: [{ label: t.openLogin, onClick: () => requestParentAction('JIMI_OPEN_LOGIN', { email }) }]
+        };
+      }
+      if (parentContext.isLogin && waitingForLoginEmail && isEmailOnly) {
+        waitingForLoginEmail = false;
+        return { type: 'fill_login', email: message };
+      }
+
+      return null;
+    }
+
+    async function requestGeminiReply(text) {
+      const nextHistory = [...conversationHistory, { role: 'user', text }];
+      const messages = nextHistory.slice(-12);
+      while (messages[0]?.role === 'model') messages.shift();
+      conversationHistory = messages;
+      saveConversationState();
+
+      const listingsById = new Map();
+      for (const listing of [...recommendedListings, ...parentContext.listings]) {
+        if (listing.id && !listingsById.has(listing.id)) listingsById.set(listing.id, listing);
+      }
+      const context = {
+        page: parentContext.page,
+        tab: parentContext.tab,
+        language: parentContext.language || currentLang,
+        sectionTitle: parentContext.sectionTitle,
+        statuses: parentContext.statuses,
+        listings: [...listingsById.values()].slice(0, 5).map(({ id, title, description, location, price, currency, category, priceUnit }) => ({
+          id, title, description, location, price, currency, category, priceUnit
+        }))
+      };
+      activeConversationRequest = new AbortController();
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ messages, context }),
+        signal: activeConversationRequest.signal
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true
+        || (typeof result.reply !== 'string' && !result.profile)) {
+        const error = new Error(result.message || 'Jimi could not complete the request.');
+        error.code = result.code || (response.status === 504 ? 'AI_TIMEOUT' : 'AI_UNAVAILABLE');
+        throw error;
+      }
+
+      if (result.profile) {
+        conversationHistory = [...messages, { role: 'model', text: jimiTranslations[currentLang].profileInfoIntro }].slice(-12);
+        saveConversationState();
+        return { reply: '', profile: result.profile, recommendations: [] };
+      }
+      if (result.actionProposal || result.needsDetails) {
+        const actionSummary = result.actionProposal?.type === 'navigation'
+          ? jimiTranslations[currentLang].pageOpening
+          : result.actionProposal?.type === 'listing'
+            ? jimiTranslations[currentLang].listingFormOpening
+            : result.actionProposal
+              ? jimiTranslations[currentLang].proposalReady
+              : jimiTranslations[currentLang].actionNeedsDetails;
+        conversationHistory = [...messages, { role: 'model', text: actionSummary }].slice(-12);
+        if (conversationHistory[0]?.role === 'model') conversationHistory.shift();
+        saveConversationState();
+        return {
+          reply: '',
+          actionProposal: result.actionProposal || null,
+          needsDetails: result.needsDetails === true,
+          recommendations: Array.isArray(result.recommendations) ? result.recommendations : []
+        };
+      }
+      conversationHistory = [...messages, { role: 'model', text: result.reply }].slice(-12);
+      if (conversationHistory[0]?.role === 'model') conversationHistory.shift();
+      saveConversationState();
+      return {
+        reply: result.reply,
+        recommendations: Array.isArray(result.recommendations) ? result.recommendations : []
+      };
+    }
+
+    function getGeminiErrorMessage(error) {
+      const t = jimiTranslations[currentLang];
+      if (error.code === 'AUTH_REQUIRED' || error.code === 'ROLE_NOT_ALLOWED') return t.apiAuthRequired;
+      if (error.code === 'SENSITIVE_DATA_BLOCKED') return t.sensitiveInfoWarning;
+      return t.apiUnavailable;
+    }
+
+    function handleSendMessage(e) {
+      if (e) e.preventDefault();
+      if (isSending) return;
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      const attachmentToSend = pendingAttachment;
+
+      if (!text && !attachmentToSend) return;
+      const t = jimiTranslations[currentLang];
+      const containsCredential = /(?:password|passcode|şifre(?:m|n)?|كلمة\s+المرور)\s*(?:(?:is|هو|هي)\s*)?(?::|=)\s*\S+/i.test(text)
+        || /(?:password|passcode|şifre(?:m|n)?|كلمة\s+المرور)\s+(?:is|هو|هي)\s+\S+/i.test(text)
+        || /(?:pin|رمز\s*pin|pin kodu)\s*(?:is|هو|هي|:|=)?\s*\d{4,8}/i.test(text)
+        || /^\d{4,8}$/.test(text);
+      if (containsCredential) {
+        input.value = '';
+        input.style.height = 'auto';
+        clearPendingAttachment();
+        appendMessage('ai', t.sensitiveInfoWarning);
+        return;
+      }
+
+      input.value = '';
+      input.style.height = 'auto';
+      clearPendingAttachment();
+
+      clearPendingActionProposal();
+      appendMessage('user', text, attachmentToSend);
+      showTypingIndicator();
+      const localReply = generateSmartReply(text, attachmentToSend);
+      if (localReply && typeof localReply === 'string') rememberLocalTurn(text, localReply);
+      else if (localReply && typeof localReply === 'object' && localReply.type === 'action') rememberLocalTurn(text, localReply.text);
+      else if (localReply && typeof localReply === 'object' && localReply.type === 'fill_login') rememberLocalTurn(text, t.loginFilled);
+      if (attachmentToSend && text) {
+        appendMessage('ai', t.attachmentNotSent);
+      }
+      if (localReply && typeof localReply === 'object' && localReply.type === 'offers') {
+        removeTypingIndicator();
+        showAvailableOffers();
+        return;
+      }
+      if (localReply && typeof localReply === 'object' && localReply.type === 'action') {
+        removeTypingIndicator();
+        appendActionMessage(localReply.text, localReply.actions);
+        return;
+      }
+      if (localReply && typeof localReply === 'object' && localReply.type === 'fill_login') {
+        removeTypingIndicator();
+        requestParentAction('JIMI_FILL_LOGIN_EMAIL', { email: localReply.email });
+        return;
+      }
+      if (typeof localReply === 'string') {
+        removeTypingIndicator();
+        appendMessage('ai', localReply);
+        return;
+      }
+
+      isSending = true;
+      const requestGeneration = conversationGeneration;
+      const sendButton = document.getElementById('sendBtn');
+      sendButton.disabled = true;
+      input.disabled = true;
+      requestGeminiReply(text)
+        .then(result => {
+          if (requestGeneration !== conversationGeneration) return;
+          if (result.actionProposal) {
+            if (result.actionProposal.type === 'navigation') {
+              appendMessage('ai', t.pageOpening);
+              if (!requestParentAction('JIMI_OPEN_PAGE', result.actionProposal.payload)) {
+                appendMessage('ai', t.pageOpenFailed);
+              }
+            } else if (result.actionProposal.type === 'listing') {
+              appendMessage('ai', t.listingFormOpening);
+              if (!requestParentAction('JIMI_OPEN_PAGE', {
+                page: 'add-service.html',
+                draft: result.actionProposal.payload
+              })) {
+                appendMessage('ai', t.pageOpenFailed);
+              }
+            } else {
+              appendActionProposal(result.actionProposal);
+            }
+            return;
+          }
+          if (result.reply) appendMessage('ai', result.reply);
+          if (result.profile) appendProfileDetails(result.profile);
+          if (result.needsDetails) appendMessage('ai', t.actionNeedsDetails);
+          if (result.recommendations.length) appendOfferCards(result.recommendations);
+        })
+        .catch(error => {
+          if (error.name === 'AbortError' || requestGeneration !== conversationGeneration) return;
+          console.error('Jimi could not complete the Gemini request.', error);
+          const errorMessage = getGeminiErrorMessage(error);
+          if (conversationHistory[conversationHistory.length - 1]?.role === 'user') {
+            conversationHistory = [...conversationHistory, { role: 'model', text: errorMessage }].slice(-12);
+            saveConversationState();
+          }
+          appendMessage('ai', errorMessage);
+        })
+        .finally(() => {
+          if (requestGeneration !== conversationGeneration) return;
+          removeTypingIndicator();
+          isSending = false;
+          sendButton.disabled = false;
+          input.disabled = false;
+          input.focus();
+        });
+    }
+
+    function sendQuickChip(text) {
+      const input = document.getElementById('userInput');
+      input.value = text;
+      handleSendMessage();
+    }
+
+    function renderQuickChips() {
+      const box = document.getElementById('quickChipsContainer');
+      const chips = jimiTranslations[currentLang].chips;
+      box.innerHTML = chips.map(c => `
+        <button type="button" onclick="sendQuickChip('${c.text.replace(/'/g, "\\'")}')" class="smart-chip shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-lavender">
+          <i data-lucide="${c.icon}" class="w-3 h-3 text-purpleBright"></i>
+          <span>${c.text}</span>
+        </button>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearConversation() {
+      conversationGeneration++;
+      if (activeConversationRequest) {
+        activeConversationRequest.abort();
+        activeConversationRequest = null;
+      }
+      isSending = false;
+      clearPendingAttachment();
+      waitingForLoginEmail = false;
+      conversationHistory = [];
+      transcriptMessages = [];
+      recommendedListings = [];
+      pendingActionProposal = null;
+      removeTypingIndicator();
+      document.querySelectorAll('.jimi-invoice-pin-reminder').forEach(message => message.remove());
+      seenInvoiceReminderIds.clear();
+      if (conversationStorageKey) {
+        try {
+          localStorage.removeItem(conversationStorageKey);
+        } catch (error) {
+          console.error('Jimi could not clear the saved conversation.', error);
+        }
+      }
+      const input = document.getElementById('userInput');
+      if (input) {
+        input.value = '';
+        input.style.height = 'auto';
+        input.disabled = false;
+      }
+      const sendButton = document.getElementById('sendBtn');
+      if (sendButton) sendButton.disabled = false;
+      const filePicker = document.getElementById('filePickerInput');
+      if (filePicker) filePicker.value = '';
+      document.querySelectorAll('.jimi-proposal-action-row').forEach(row => row.remove());
+      document.querySelectorAll('[data-jimi-offer-id]').forEach(button => {
+        button.closest('[data-jimi-offer-card]')?.remove();
+      });
+      document.getElementById('toastBanner')?.classList.add('hidden');
+      document.getElementById('imageLightbox')?.classList.remove('open');
+      document.getElementById('scrollBottomBtn')?.classList.add('hidden');
+      lastContextRouteKey = '';
+      renderWelcomeCard();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'JIMI_CONVERSATION_CLEARED' }, window.location.origin);
+      }
+      input?.focus();
+    }
+
+    function scrollToBottomSmooth() {
+      const container = document.getElementById('chatMessages');
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
+
+    function requestCloseDrawer() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ROTASMART_CLOSE_AI_CHAT' }, window.location.origin);
+      } else {
+        window.history.back();
+      }
+    }
+
+    function handleTextareaKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'rotasmart_lang' || e.key === 'rotasmart_language') {
+        detectLanguage();
+        if (document.getElementById('welcomeHeroCard')) renderWelcomeCard();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const msgBox = document.getElementById('chatMessages');
+      const scrollBtn = document.getElementById('scrollBottomBtn');
+
+      document.querySelectorAll('.jimi-avatar-slot').forEach(slot => {
+        slot.innerHTML = getJimiMascotSvg(28);
+      });
+
+      msgBox.addEventListener('scroll', () => {
+        const distanceFromBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight;
+        scrollBtn.classList.toggle('hidden', distanceFromBottom < 120);
+      }, { passive: true });
+
+      detectLanguage();
+      renderWelcomeCard();
+      initSubtleParticles();
+      initDragAndPaste();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'JIMI_REQUEST_CONTEXT' }, window.location.origin);
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

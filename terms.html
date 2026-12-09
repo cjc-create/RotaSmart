@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms & Policies - RotaSmart</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Cairo for Arabic, Plus Jakarta Sans for EN/TR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.48), rgba(67, 49, 98, 0.42) 47%, rgba(32, 33, 43, 0.55));
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(216, 203, 255, 0.28);
+      box-shadow: 
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="bg-[#12131C] text-white font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-purple-500 selection:text-white">
+
+  <!-- Background Image & Overlay Shader -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img 
+      id="bgImage"
+      src="background.jpg" 
+      onerror="this.onerror=null; this.src='./background.png';" 
+      alt="RotaSmart Background" 
+      class="w-full h-full object-cover object-center scale-105 filter brightness-[0.55] saturate-[1.2] transition-all duration-700"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-[#12131C]/65 via-[#181528]/35 to-[#12131C]/90 backdrop-blur-[2px]"></div>
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/25 rounded-full blur-[130px] animate-pulse"></div>
+    <div class="absolute bottom-1/3 right-1/4 w-[28rem] h-[28rem] bg-indigo-600/20 rounded-full blur-[140px]"></div>
+  </div>
+
+  <!-- Page Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between p-3 sm:p-6 lg:p-8 max-w-[1440px] mx-auto">
+
+    <!-- Topbar Navigation -->
+    <header class="topbar ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 sm:gap-3 group">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition-transform">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+        </div>
+        <span class="text-lg sm:text-2xl font-extrabold tracking-tight">
+          Rota<span class="text-purple-300">Smart</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <a href="index.html" class="text-xs sm:text-sm font-semibold text-white/80 hover:text-purple-200 transition-colors" data-i18n="navHome">Home</a>
+        <a href="faq.html" class="text-xs sm:text-sm font-semibold text-white/80 hover:text-purple-200 transition-colors" data-i18n="navFaq">FAQ</a>
+
+        <!-- Language Selector -->
+        <div class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 text-purple-200">
+          <i data-lucide="languages" class="w-4 h-4 text-purple-300 flex-shrink-0"></i>
+          <select id="languageSelect" onchange="changeLanguage(this.value)" class="bg-transparent text-xs sm:text-sm text-white focus:outline-none cursor-pointer [&>option]:bg-[#20212B] [&>option]:text-white">
+            <option value="en" selected>English</option>
+            <option value="tr">Türkçe</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Terms Body -->
+    <main class="my-auto py-8 sm:py-12 max-w-4xl mx-auto w-full space-y-6">
+
+      <div class="ios-glass p-6 sm:p-8 rounded-3xl space-y-6 border border-purple-300/40">
+        
+        <div class="border-b border-white/10 pb-4 space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-400/30 inline-block" data-i18n="badgeLegal">Legal & Escrow Guarantee</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white" data-i18n="termsTitle">Terms of Service & Escrow Protection Policy</h1>
+          <p class="text-xs text-white/70">Last Updated: October 2026 | RotaSmart Platform Regulations</p>
+        </div>
+
+        <div class="space-y-6 text-xs sm:text-sm text-white/80 leading-relaxed">
+          
+          <!-- Section 1 -->
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-purple-300"></i>
+              <span data-i18n="sec1Title">1. Escrow Payment Security</span>
+            </h2>
+            <p data-i18n="sec1Desc">
+              All transactions executed through RotaSmart are strictly processed under our Escrow Protection Mechanism. Customer funds remain safely held in RotaSmart Escrow wallet until service fulfillment is confirmed by the traveler or student.
+            </p>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-pink-300"></i>
+              <span data-i18n="sec2Title">2. Student Verification & Discount Rules</span>
+            </h2>
+            <p data-i18n="sec2Desc">
+              Student discount rates (15% OFF) are exclusively applicable to users who provide valid university ID credentials. Misrepresentation or misuse of student status results in immediate account suspension and fee forfeitures.
+            </p>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="store" class="w-4 h-4 text-amber-300"></i>
+              <span data-i18n="sec3Title">3. Merchant & Seller Responsibilities</span>
+            </h2>
+            <p data-i18n="sec3Desc">
+              Merchants (Hotel Owners, Tour Guides, Cafe Operators, Housing Landlords) must provide truthful service listings. Any discrepancy in room quality, guide hours, or menu items allows the customer to trigger an Escrow Dispute.
+            </p>
+          </div>
+
+          <!-- Section 4 -->
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="scale" class="w-4 h-4 text-red-400"></i>
+              <span data-i18n="sec4Title">4. Disputes & Refund Guarantee</span>
+            </h2>
+            <p data-i18n="sec4Desc">
+              In cases of dispute, RotaSmart Master Admins review chat logs, booking timestamps, and proof photos. Admin verdicts are final and guarantee full 100% refund execution if merchant defaults on service quality.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 text-xs text-white/70 font-medium">
+      <span>© 2026 RotaSmart — Legal & Terms Portal</span>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript Translations -->
+  <script>
+    const translations = {
+      en: {
+        navHome: "Home",
+        navFaq: "FAQ",
+        badgeLegal: "Legal & Escrow Guarantee",
+        termsTitle: "Terms of Service & Escrow Protection Policy",
+        sec1Title: "1. Escrow Payment Security",
+        sec1Desc: "All transactions executed through RotaSmart are strictly processed under our Escrow Protection Mechanism. Customer funds remain safely held in RotaSmart Escrow wallet until service fulfillment is confirmed by the traveler or student.",
+        sec2Title: "2. Student Verification & Discount Rules",
+        sec2Desc: "Student discount rates (15% OFF) are exclusively applicable to users who provide valid university ID credentials. Misrepresentation or misuse of student status results in immediate account suspension and fee forfeitures.",
+        sec3Title: "3. Merchant & Seller Responsibilities",
+        sec3Desc: "Merchants (Hotel Owners, Tour Guides, Cafe Operators, Housing Landlords) must provide truthful service listings. Any discrepancy in room quality, guide hours, or menu items allows the customer to trigger an Escrow Dispute.",
+        sec4Title: "4. Disputes & Refund Guarantee",
+        sec4Desc: "In cases of dispute, RotaSmart Master Admins review chat logs, booking timestamps, and proof photos. Admin verdicts are final and guarantee full 100% refund execution if merchant defaults on service quality."
+      },
+      tr: {
+        navHome: "Anasayfa",
+        navFaq: "SSS",
+        badgeLegal: "Yasal Güvence ve Escrow",
+        termsTitle: "Hizmet Şartları ve Escrow Koruma Politikası",
+        sec1Title: "1. Escrow Ödeme Güvenliği",
+        sec1Desc: "RotaSmart üzerinden gerçekleştirilen tüm işlemler tamamen Escrow Koruma Mekanizmamız altında işlenir. Müşteri fonları, hizmet tamamlanana kadar RotaSmart Escrow cüzdanında güvende tutulur.",
+        sec2Title: "2. Öğrenci Doğrulama ve İndirim Kuralları",
+        sec2Desc: "Öğrenci indirim oranları (%15 İndirim) yalnızca geçerli üniversite kimlik belgesi sağlayan kullanıcılar için geçerlidir.",
+        sec3Title: "3. Satıcı ve İşletme Sorumlulukları",
+        sec3Desc: "Satıcılar (Otel Sahipleri, Tur Rehberleri, Kafe İşletmecileri, Ev Sahipleri) doğru ve dürüst ilan sağlamakla yükümlüdür.",
+        sec4Title: "4. Anlaşmazlıklar ve İade Garantisi",
+        sec4Desc: "Anlaşmazlık durumlarında RotaSmart Yöneticileri sohbet kayıtlarını ve belgeleri inceler. Hizmet kusuru durumunda %100 iade garantisi verilir."
+      },
+      ar: {
+        navHome: "الرئيسية",
+        navFaq: "الأسئلة الشائعة",
+        badgeLegal: "الضمان القانوني و Escrow",
+        termsTitle: "شروط الخدمة وسياسة حماية Escrow",
+        sec1Title: "1. أمان الدفع بنظام Escrow",
+        sec1Desc: "جميع المعاملات المالية عبر RotaSmart تخضع حصرياً لنظام الحماية الضامنة Escrow. تبقى أموالك آمنة في المحفظة حتى تأكيد استلام الخدمة.",
+        sec2Title: "2. توثيق الطلاب وقواعد الخصم",
+        sec2Desc: "تطبق تخفيضات الطلاب (خصم 15%) فقط للمستخدمين الذين يرفقون بطاقة طالب جامعية سارية المفعول.",
+        sec3Title: "3. مسؤوليات البائعين والتجار",
+        sec3Desc: "يلتزم التجار (أصحاب الفنادق، المرشدين، المقاهي، والسكن) بتقديم تفاصيل دقيقة ومطابقة للواقع لجميع الخدمات.",
+        sec4Title: "4. النزاعات وضمان استرداد الأموال",
+        sec4Desc: "في حال حدوث خلاف يفحص مشرفو المنصة المحادثات والإثباتات مع ضمان استرداد الأموال بنسبة 100% في حال تقصير التاجر."
+      }
+    };
+
+    let activeLang = 'en';
+
+    function changeLanguage(lang) {
+      activeLang = translations[lang] ? lang : 'en';
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[activeLang][key]) el.innerHTML = translations[activeLang][key];
+      });
+
+      lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

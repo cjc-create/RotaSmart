@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | تقديم شكوى للإدارة</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND & AMBIENT ANIMATIONS (MATCHING ROTASMART PAGES)
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.78));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.46),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 0.85rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.006) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, CATEGORY TILES & UPLOAD ZONE ANIMATIONS
+       ========================================================================= */
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(-8deg); }
+      75% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards; }
+
+    /* Complaint Type Tiles */
+    .complaint-tile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+    }
+
+    .complaint-tile::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .complaint-tile:hover {
+      transform: translateY(-3px) scale(1.015);
+      border-color: rgba(216, 203, 255, 0.58);
+      box-shadow: 0 12px 26px rgba(121, 86, 216, 0.25);
+    }
+
+    .complaint-tile:hover::after {
+      animation: shimmerSweep 0.85s ease forwards;
+    }
+
+    .complaint-tile.selected {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.42), rgba(244, 63, 94, 0.16));
+      border-color: #9771F0;
+      box-shadow: 0 12px 30px rgba(121, 86, 216, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .complaint-tile.selected .tile-icon-wrap {
+      animation: iconSpring 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Dropzone */
+    .upload-dropzone {
+      border: 2px dashed rgba(216, 203, 255, 0.32);
+      background: rgba(18, 19, 30, 0.65);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.dragover {
+      border-color: #9771F0;
+      background: rgba(121, 86, 216, 0.16);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(121, 86, 216, 0.25);
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.45);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND SHADER LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg'; this.onerror=function(){this.src='./background.png';};" alt="RotaSmart Background" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.52] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/50 to-ink/95"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <div class="bg-particle w-2 h-2 top-[15%] left-[12%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[28%] right-[16%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[24%] left-[22%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[16%] right-[18%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-rose-500/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 max-w-5xl mx-auto w-full px-4 py-5 sm:py-8 flex-1 flex flex-col gap-6">
+
+    <!-- TOP HEADER -->
+    <header class="animate-header-enter relative z-50 ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 bg-[#151423]/90">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="javascript:history.back()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center text-lavender hover:text-white transition-all shrink-0 group">
+          <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-xl font-black tracking-tight text-white">Rota<span class="text-lavender">Smart</span></span>
+            <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[10px] font-extrabold" data-i18n="adminSupportBadge">مركز الشكاوى والإدارة</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">أرسل شكواك أو بلاغك مباشرة إلى فريق الإدارة مع إرفاق الصور والأدلة</p>
+        </div>
+      </div>
+
+      <!-- Unified Language Selector -->
+      <div id="languageControl" class="relative z-[99] shrink-0">
+        <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+          <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">AR</span>
+          <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+        </button>
+        <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+          <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+          <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+          <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: COMPLAINT SUBMISSION FORM                                     -->
+    <!-- ===================================================================== -->
+    <main id="complaint-form-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT / MAIN COLUMN (8 COLS) -->
+      <form id="complaintForm" onsubmit="submitComplaint(event)" class="lg:col-span-8 space-y-6">
+
+        <!-- STEP 1: COMPLAINT TYPE SELECTION -->
+        <section id="complaintTypeSection" class="ios-glass stagger-1 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleAccent/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-purpleAccent text-white font-black text-xs flex items-center justify-center shadow-md shadow-purpleAccent/35">1</span>
+              <h2 class="text-base font-black text-white" data-i18n="step1Title">نوع الشكوى أو البلاغ</h2>
+            </div>
+            <span class="text-[11px] font-bold text-lavender" data-i18n="directAdminTag">يصل مباشرة للإدارة</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <!-- Type 1: Against Merchant -->
+            <div onclick="selectComplaintType('against_merchant')" id="type-against_merchant" class="complaint-tile ios-input-field p-4 rounded-2xl flex items-start gap-3 selected">
+              <span class="tile-icon-wrap w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                <i data-lucide="store" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-white text-sm" data-i18n="typeMerchantTitle">شكوى على تاجر / مزوّد خدمة</div>
+                <div class="text-[11px] text-gray-300 mt-0.5 leading-relaxed" data-i18n="typeMerchantSub">مشكلة في حجز، خدمة غير مطابقة، أو خلاف مع البائع</div>
+              </div>
+            </div>
+
+            <!-- Type 2: Against User -->
+            <div onclick="selectComplaintType('against_user')" id="type-against_user" class="complaint-tile ios-input-field p-4 rounded-2xl flex items-start gap-3">
+              <span class="tile-icon-wrap w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+                <i data-lucide="user-x" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-white text-sm" data-i18n="typeUserTitle">شكوى على مستخدم / عميل</div>
+                <div class="text-[11px] text-gray-300 mt-0.5 leading-relaxed" data-i18n="typeUserSub">بلاغ من التاجر ضد عميل، إلغاء متعمد، أو إساءة استخدام</div>
+              </div>
+            </div>
+
+            <div onclick="selectComplaintType('invoice_issue')" id="type-invoice_issue" class="complaint-tile ios-input-field p-4 rounded-2xl flex items-start gap-3">
+              <span class="tile-icon-wrap w-10 h-10 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center shrink-0">
+                <i data-lucide="receipt-text" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-white text-sm" data-i18n="typeInvoiceTitle">شكوى بخصوص فاتورة أو حجز</div>
+                <div class="text-[11px] text-gray-300 mt-0.5 leading-relaxed" data-i18n="typeInvoiceSub">أدخل رقم الفاتورة واشرح المشكلة</div>
+              </div>
+            </div>
+
+            <!-- Type 3: Platform Bug / Technical Error -->
+            <div onclick="selectComplaintType('platform_bug')" id="type-platform_bug" class="complaint-tile ios-input-field p-4 rounded-2xl flex items-start gap-3">
+              <span class="tile-icon-wrap w-10 h-10 rounded-xl bg-purpleAccent/30 text-lavender flex items-center justify-center shrink-0">
+                <i data-lucide="bug" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-white text-sm" data-i18n="typeBugTitle">خطأ تقني في المنصة</div>
+                <div class="text-[11px] text-gray-300 mt-0.5 leading-relaxed" data-i18n="typeBugSub">مشكلة في الدفع، المحفظة، عرض الصفحات، أو حسابك</div>
+              </div>
+            </div>
+
+            <!-- Type 4: Other / General Inquiry -->
+            <div onclick="selectComplaintType('general_other')" id="type-general_other" class="complaint-tile ios-input-field p-4 rounded-2xl flex items-start gap-3">
+              <span class="tile-icon-wrap w-10 h-10 rounded-xl bg-emeraldAccent/20 text-emeraldAccent flex items-center justify-center shrink-0">
+                <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <div class="font-extrabold text-white text-sm" data-i18n="typeOtherTitle">شكوى أخرى أو بلاغ عام</div>
+                <div class="text-[11px] text-gray-300 mt-0.5 leading-relaxed" data-i18n="typeOtherSub">أي موضوع إداري أو مالي أو اقتراح عاجل للإدارة</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bookingContextCard" class="hidden ios-glass p-5 sm:p-6 rounded-3xl space-y-3 border border-amber-400/35">
+          <h2 class="text-sm font-black text-amber-200" data-i18n="bookingContextTitle">بيانات الحجز المرفقة بالشكوى</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><dt class="text-gray-400" data-i18n="contextListingLabel">العرض</dt><dd id="bookingListingTitle" class="mt-1 font-bold text-white">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextMerchantLabel">التاجر</dt><dd id="bookingMerchantName" class="mt-1 font-bold text-white">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextInvoiceLabel">رقم الفاتورة / الحجز</dt><dd id="bookingInvoiceId" class="mt-1 font-mono font-bold text-lavender" dir="ltr">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextAmountLabel">المبلغ</dt><dd id="bookingAmount" class="mt-1 font-black text-emeraldAccent">—</dd></div>
+          </dl>
+        </section>
+
+        <section id="listingContextCard" class="hidden ios-glass p-5 sm:p-6 rounded-3xl space-y-3 border border-purpleBright/35">
+          <h2 class="text-sm font-black text-lavender" data-i18n="listingContextTitle">تفاصيل الإعلان المرفق بالشكوى</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><dt class="text-gray-400" data-i18n="contextListingLabel">العرض</dt><dd id="complaintListingTitle" class="mt-1 font-bold text-white">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextMerchantLabel">التاجر</dt><dd id="complaintListingMerchant" class="mt-1 font-bold text-white">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextListingIdLabel">رقم الإعلان</dt><dd id="complaintListingId" class="mt-1 font-mono font-bold text-lavender" dir="ltr">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextListingPriceLabel">السعر</dt><dd id="complaintListingPrice" class="mt-1 font-bold text-emeraldAccent">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextListingCategoryLabel">القسم</dt><dd id="complaintListingCategory" class="mt-1 font-bold text-white">—</dd></div>
+            <div><dt class="text-gray-400" data-i18n="contextListingLocationLabel">الموقع</dt><dd id="complaintListingLocation" class="mt-1 font-bold text-white">—</dd></div>
+          </dl>
+        </section>
+
+        <!-- STEP 2: COMPLAINT DETAILS & MESSAGE -->
+        <section class="ios-glass stagger-2 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleAccent/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emeraldAccent text-ink font-black text-xs flex items-center justify-center shadow-md shadow-emeraldAccent/35">2</span>
+              <h2 class="text-base font-black text-white" data-i18n="step2Title">تفاصيل الشكوى والرسالة</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <!-- Subject -->
+            <div id="complaintSubjectField" class="sm:col-span-2 space-y-1.5 field-group">
+              <label for="cmp_subject" class="field-label-anim font-bold text-gray-200" data-i18n="lblSubject">عنوان الشكوى (تلقائي)</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="cmp_subject" required maxlength="160" readonly class="w-full ios-input-field p-3.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <!-- Target Party (Optional) -->
+            <div id="complaintTargetField" class="space-y-1.5 field-group">
+              <label for="cmp_target" class="field-label-anim font-bold text-gray-200"><span data-i18n="lblTargetParty">اسم الشخص / الجهة المشكو عليها</span> <span id="cmpTargetRequiredMark" class="hidden text-rose-300">*</span></label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="cmp_target" minlength="2" maxlength="160" oninput="triggerTypingFX(this)" data-i18n-placeholder="phTargetParty" placeholder="اسم الحساب، المتجر، أو الإعلان..." class="w-full ios-input-field p-3 rounded-xl text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <!-- Reference / Invoice ID (Optional) -->
+            <div id="complaintReferenceField" class="space-y-1.5 field-group">
+              <label for="cmp_ref" class="field-label-anim font-bold text-gray-200"><span data-i18n="lblRefId">رقم الفاتورة أو الحجز</span> <span id="cmpReferenceRequiredMark" class="hidden text-rose-300">*</span></label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="cmp_ref" maxlength="160" oninput="triggerTypingFX(this)" dir="ltr" placeholder="INV-2026-XXXX / BOOK-..." class="w-full ios-input-field p-3 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <!-- Detailed Message -->
+            <div class="sm:col-span-2 space-y-1.5 field-group">
+              <label for="cmp_message" class="field-label-anim font-bold text-gray-200" data-i18n="lblMessage">شرح المشكلة بالتفصيل *</label>
+              <div class="input-anim-wrapper">
+                <textarea id="cmp_message" rows="5" required minlength="10" maxlength="2000" oninput="triggerTypingFX(this)" data-i18n-placeholder="phMessage" placeholder="اكتب كافة التفاصيل التي تساعد فريق الإدارة على فهم المشكلة وحلها بسرعة..." class="w-full ios-input-field p-3.5 rounded-2xl text-white leading-relaxed resize-none"></textarea>
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: IMAGE ATTACHMENTS -->
+        <section class="ios-glass stagger-3 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleAccent/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-purpleBright text-white font-black text-xs flex items-center justify-center shadow-md shadow-purpleBright/35">3</span>
+              <h2 class="text-base font-black text-white" data-i18n="step3Title">إرفاق صور أو لقطات شاشة (اختياري)</h2>
+            </div>
+            <span id="imagesCounter" class="text-[11px] font-mono font-bold text-lavender">0 / 4</span>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div id="dropZone" onclick="document.getElementById('imageInput').click()" class="upload-dropzone rounded-2xl p-6 text-center cursor-pointer space-y-2">
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+            <div class="w-12 h-12 rounded-2xl bg-purpleAccent/25 text-lavender mx-auto flex items-center justify-center">
+              <i data-lucide="image-plus" class="w-6 h-6"></i>
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold text-white" data-i18n="uploadMainText">اضغط لاختيار الصور أو اسحبها وأفلتها هنا</p>
+            <p class="text-[11px] text-gray-400" data-i18n="uploadSubText">يدعم PNG, JPG, WEBP • بحد أقصى 4 صور (لقطات محادثة، إيصال، أو خطأ تقني)</p>
+          </div>
+
+          <!-- Image Previews Grid -->
+          <div id="imagePreviewGrid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+
+          <!-- Error Box -->
+          <div id="formErrorBox" class="hidden animate-shake rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs font-bold text-rose-200 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="formErrorText"></span>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submitBtn" class="btn-cta-animated w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purpleAccent via-purpleBright to-emeraldAccent hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-xl shadow-purpleAccent/30 flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] group">
+            <i data-lucide="send" class="w-4 h-4 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform"></i>
+            <span id="submitBtnLabel" data-i18n="btnSubmitComplaint">إرسال الشكوى للإدارة الآن</span>
+          </button>
+        </section>
+
+      </form>
+
+      <!-- RIGHT SIDEBAR (4 COLS): COMPLAINANT INFO & GUIDELINES -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-8">
+
+        <!-- Complainant Identity Card -->
+        <div class="ios-glass stagger-2 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleBright/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <h3 class="text-sm font-black text-white flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-emeraldAccent"></i>
+              <span data-i18n="senderCardTitle">بيانات مقدم الشكوى</span>
+            </h3>
+            <span id="senderRoleBadge" class="px-2.5 py-0.5 rounded-full bg-purpleAccent/30 border border-purpleBright/40 text-[10px] font-black text-lavender">—</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="space-y-1 field-group">
+              <label for="sender_name" class="field-label-anim text-gray-300 font-bold" data-i18n="lblSenderName">الاسم الكامل *</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="sender_name" form="complaintForm" required oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1 field-group">
+              <label for="sender_email" class="field-label-anim text-gray-300 font-bold" data-i18n="lblSenderEmail">البريد الإلكتروني للتواصل *</label>
+              <div class="input-anim-wrapper">
+                <input type="email" id="sender_email" form="complaintForm" required dir="ltr" oninput="triggerTypingFX(this)" class="w-full ios-input-field p-2.5 rounded-xl text-white font-mono">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-black/25 border border-white/10 p-3 flex items-center justify-between">
+              <span class="text-gray-400 font-bold" data-i18n="lblAccountId">معرّف الحساب:</span>
+              <span id="sender_id_display" class="font-mono font-bold text-lavender" dir="ltr">GUEST</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Review Info Box -->
+        <div class="ios-glass stagger-3 p-5 rounded-3xl space-y-3 border border-white/15 text-xs">
+          <div class="flex items-center gap-2 font-black text-white">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i>
+            <span data-i18n="infoBoxTitle">كيف يتم التعامل مع شكواك؟</span>
+          </div>
+          <ul class="space-y-2 text-gray-300 leading-relaxed list-disc list-inside">
+            <li data-i18n="infoBullet1">تُحفظ الشكوى والصور المرفقة مباشرة في لوحة تحكم الإدارة.</li>
+            <li data-i18n="infoBullet2">في حال وجود حجز بضمان (Escrow)، يتم تجميد المبلغ حتى حل النزاع.</li>
+            <li data-i18n="infoBullet3">ستتلقى إشعاراً فورياً داخل المنصة عند رد فريق الإدارة.</li>
+          </ul>
+        </div>
+
+      </aside>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: SUBMISSION SUCCESS & TICKET RECEIPT                           -->
+    <!-- ===================================================================== -->
+    <section id="complaint-success-view" class="hidden animate-pop-in max-w-xl mx-auto w-full ios-glass p-7 sm:p-10 rounded-3xl text-center space-y-5 border border-emeraldAccent/45 shadow-2xl my-auto">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emeraldAccent to-teal-400 text-ink mx-auto flex items-center justify-center shadow-lg shadow-emeraldAccent/30">
+        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-emeraldAccent/20 border border-emeraldAccent/35 text-emeraldAccent text-xs font-black" data-i18n="successPill">تم استلام البلاغ بنجاح</span>
+        <h2 class="text-2xl font-black text-white" data-i18n="successTitle">تم إرسال شكواك إلى الإدارة!</h2>
+        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="successSub">
+          سيقوم فريق الدعم والإدارة بمراجعة التفاصيل والصور المرفقة واتخاذ الإجراء اللازم في أقرب وقت.
+        </p>
+      </div>
+
+      <div class="ios-input-field rounded-2xl p-4 flex items-center justify-between gap-3 text-xs">
+        <div class="text-start">
+          <span class="block text-gray-400 font-bold" data-i18n="ticketIdLabel">رقم تذكرة الشكوى للمتابعة:</span>
+          <span id="generatedTicketId" class="font-mono text-base font-black text-lavender" dir="ltr">CMP-2026-8492</span>
+        </div>
+        <button type="button" onclick="copyTicketId(this)" class="rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 px-3.5 py-2 font-extrabold text-white transition" data-i18n="copyBtn">نسخ</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" onclick="returnToDashboard()" class="btn-cta-animated px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright text-white text-xs sm:text-sm font-black shadow-lg flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="btnBackDashboard">العودة إلى لوحة التحكم</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT LOGIC (I18N, IMAGE UPLOAD, USER AUTO-FILL & API SUBMIT)
+       ========================================================================= -->
+  <script>
+    const i18n = {
+      ar: {
+        pageTitle: "RotaSmart | تقديم شكوى للإدارة",
+        adminSupportBadge: "مركز الشكاوى والإدارة",
+        pageSubtitle: "أرسل شكواك أو بلاغك مباشرة إلى فريق الإدارة مع إرفاق الصور والأدلة",
+        step1Title: "نوع الشكوى أو البلاغ",
+        directAdminTag: "يصل مباشرة للإدارة",
+        typeMerchantTitle: "شكوى على تاجر / مزوّد خدمة",
+        typeMerchantSub: "مشكلة في حجز، خدمة غير مطابقة، أو خلاف مع البائع",
+        typeUserTitle: "شكوى على مستخدم / عميل",
+        typeUserSub: "بلاغ من التاجر ضد عميل، إلغاء متعمد، أو إساءة استخدام",
+        typeInvoiceTitle: "شكوى بخصوص فاتورة أو حجز",
+        typeInvoiceSub: "أدخل رقم الفاتورة واشرح المشكلة",
+        typeBugTitle: "خطأ تقني في المنصة",
+        typeBugSub: "مشكلة في الدفع، المحفظة، عرض الصفحات، أو حسابك",
+        typeOtherTitle: "شكوى أخرى أو بلاغ عام",
+        typeOtherSub: "أي موضوع إداري أو مالي أو اقتراح عاجل للإدارة",
+        subjectMerchant: "شكوى على تاجر أو مزود خدمة",
+        subjectUser: "شكوى على مستخدم أو عميل",
+        subjectInvoice: "شكوى بخصوص فاتورة أو حجز",
+        subjectBug: "بلاغ عن خطأ تقني في المنصة",
+        subjectGeneral: "شكوى أو بلاغ عام",
+        step2Title: "تفاصيل الشكوى والرسالة",
+        lblSubject: "عنوان الشكوى (تلقائي)",
+        lblTargetParty: "اسم الشخص / الجهة المشكو عليها",
+        phTargetParty: "اسم الحساب، المتجر، أو الإعلان...",
+        lblRefId: "رقم الفاتورة أو الحجز أو المرجع",
+        lblMessage: "شرح المشكلة بالتفصيل *",
+        phMessage: "اكتب كافة التفاصيل التي تساعد فريق الإدارة على فهم المشكلة وحلها بسرعة...",
+        step3Title: "إرفاق صور أو لقطات شاشة (اختياري)",
+        uploadMainText: "اضغط لاختيار الصور أو اسحبها وأفلتها هنا",
+        uploadSubText: "يدعم PNG, JPG, WEBP • بحد أقصى 4 صور، 1MB للصورة و4MB للمجموع",
+        btnSubmitComplaint: "إرسال الشكوى للإدارة الآن",
+        sendingBtn: "جارٍ إرسال الشكوى...",
+        senderCardTitle: "بيانات مقدم الشكوى",
+        lblSenderName: "الاسم الكامل *",
+        lblSenderEmail: "البريد الإلكتروني للتواصل *",
+        lblAccountId: "معرّف الحساب:",
+        roleUser: "مستخدم / عميل",
+        roleMerchant: "تاجر / مزوّد خدمة",
+        roleGuest: "زائر",
+        infoBoxTitle: "كيف يتم التعامل مع شكواك؟",
+        infoBullet1: "تُحفظ الشكوى والصور المرفقة مباشرة في لوحة تحكم الإدارة.",
+        infoBullet2: "في حال وجود حجز بضمان (Escrow)، يتم تجميد المبلغ حتى حل النزاع.",
+        infoBullet3: "ستتلقى إشعاراً فورياً داخل المنصة عند رد فريق الإدارة.",
+        successPill: "تم استلام البلاغ بنجاح",
+        successTitle: "تم إرسال شكواك إلى الإدارة!",
+        successSub: "سيقوم فريق الدعم والإدارة بمراجعة التفاصيل والصور المرفقة واتخاذ الإجراء اللازم في أقرب وقت.",
+        ticketIdLabel: "رقم تذكرة الشكوى للمتابعة:",
+        copyBtn: "نسخ",
+        copiedBtn: "تم النسخ!",
+        btnBackDashboard: "العودة إلى لوحة التحكم",
+        errMaxImages: "الحد الأقصى هو 4 صور فقط.",
+        errFileSize: "الحد الأقصى 1MB للصورة و4MB لجميع الصور معاً.",
+        errInvalidImage: "صيغة الصورة غير مدعومة. استخدم PNG أو JPG أو WEBP.",
+        bookingContextTitle: "بيانات الحجز المرفقة بالشكوى",
+        listingContextTitle: "تفاصيل الإعلان المرفق بالشكوى",
+        contextListingIdLabel: "رقم الإعلان",
+        contextListingPriceLabel: "السعر",
+        contextListingCategoryLabel: "القسم",
+        contextListingLocationLabel: "الموقع",
+        contextListingLabel: "العرض",
+        contextMerchantLabel: "التاجر",
+        contextInvoiceLabel: "رقم الفاتورة / الحجز",
+        contextAmountLabel: "المبلغ",
+        bookingContextLoadError: "تعذر تحميل بيانات الحجز. تحقق من تسجيل الدخول وحاول مرة أخرى.",
+        listingContextLoadError: "تعذر تحميل بيانات الإعلان. ارجع إلى الإعلان وحاول مرة أخرى.",
+        submitFailed: "تعذر إرسال الشكوى. حاول مرة أخرى."
+      },
+      tr: {
+        pageTitle: "RotaSmart | Yönetime Şikayet Bildir",
+        adminSupportBadge: "Şikayet ve Yönetim Merkezi",
+        pageSubtitle: "Şikayetinizi veya bildiriminizi kanıt fotoğraflarıyla doğrudan yönetime iletin",
+        step1Title: "Şikayet veya Bildirim Türü",
+        directAdminTag: "Doğrudan yönetime iletilir",
+        typeMerchantTitle: "Satıcı / Hizmet Sağlayıcı Şikayeti",
+        typeMerchantSub: "Rezervasyon sorunu, eksik hizmet veya satıcı ile anlaşmazlık",
+        typeUserTitle: "Kullanıcı / Müşteri Şikayeti",
+        typeUserSub: "Satıcıdan müşteriye bildirim, kasıtlı iptal veya kötüye kullanım",
+        typeInvoiceTitle: "Fatura veya Rezervasyon Şikayeti",
+        typeInvoiceSub: "Fatura numarasını girip sorunu açıklayın",
+        typeBugTitle: "Platform Teknik Hatası",
+        typeBugSub: "Ödeme, cüzdan, sayfa görünümü veya hesap ile ilgili teknik sorun",
+        typeOtherTitle: "Diğer Şikayet veya Genel Bildirim",
+        typeOtherSub: "Yönetime iletmek istediğiniz idari, finansal veya acil konu",
+        subjectMerchant: "Satıcı veya hizmet sağlayıcı şikayeti",
+        subjectUser: "Kullanıcı veya müşteri şikayeti",
+        subjectInvoice: "Fatura veya rezervasyon şikayeti",
+        subjectBug: "Platform teknik hata bildirimi",
+        subjectGeneral: "Genel şikayet veya bildirim",
+        step2Title: "Şikayet Detayları ve Mesajınız",
+        lblSubject: "Şikayet Başlığı (Otomatik)",
+        lblTargetParty: "Şikayet Edilen Kişi / Kurum",
+        phTargetParty: "Hesap adı, mağaza veya ilan başlığı...",
+        lblRefId: "Fatura, rezervasyon veya referans numarası",
+        lblMessage: "Sorunun Detaylı Açıklaması *",
+        phMessage: "Yönetim ekibinin sorunu hızlıca inceleyip çözebilmesi için tüm detayları yazın...",
+        step3Title: "Fotoğraf veya Ekran Görüntüsü Ekle (İsteğe Bağlı)",
+        uploadMainText: "Fotoğraf seçmek için tıklayın veya buraya sürükleyip bırakın",
+        uploadSubText: "PNG, JPG, WEBP desteklenir • En fazla 4 görsel, görsel başına 1MB ve toplam 4MB",
+        btnSubmitComplaint: "Şikayeti Yönetime Gönder",
+        sendingBtn: "Şikayet Gönderiliyor...",
+        senderCardTitle: "Şikayet Sahibi Bilgileri",
+        lblSenderName: "Ad Soyad *",
+        lblSenderEmail: "İletişim E-posta Adresi *",
+        lblAccountId: "Hesap Kimliği:",
+        roleUser: "Kullanıcı / Müşteri",
+        roleMerchant: "Satıcı / Hizmet Sağlayıcı",
+        roleGuest: "Misafir",
+        infoBoxTitle: "Şikayetiniz Nasıl Değerlendirilir?",
+        infoBullet1: "Şikayetiniz ve eklediğiniz görseller doğrudan yönetim paneline kaydedilir.",
+        infoBullet2: "Escrow güvenceli rezervasyonlarda anlaşmazlık çözülene kadar tutar korunur.",
+        infoBullet3: "Yönetim ekibi yanıt verdiğinde platform içinden anında bildirim alırsınız.",
+        successPill: "Bildirim Başarıyla Alındı",
+        successTitle: "Şikayetiniz Yönetime İletildi!",
+        successSub: "Destek ve yönetim ekibimiz detayları ve ekli görselleri inceleyerek en kısa sürede dönüş yapacaktır.",
+        ticketIdLabel: "Takip İçin Şikayet Numaranız:",
+        copyBtn: "Kopyala",
+        copiedBtn: "Kopyalandı!",
+        btnBackDashboard: "Kontrol Paneline Dön",
+        errMaxImages: "En fazla 4 adet görsel yükleyebilirsiniz.",
+        errFileSize: "Görsel başına en fazla 1MB, tüm görseller için toplam 4MB yükleyebilirsiniz.",
+        errInvalidImage: "Görsel biçimi desteklenmiyor. PNG, JPG veya WEBP kullanın.",
+        bookingContextTitle: "Şikayete eklenen rezervasyon bilgileri",
+        listingContextTitle: "Şikayete eklenen ilan bilgileri",
+        contextListingIdLabel: "İlan numarası",
+        contextListingPriceLabel: "Fiyat",
+        contextListingCategoryLabel: "Kategori",
+        contextListingLocationLabel: "Konum",
+        contextListingLabel: "İlan",
+        contextMerchantLabel: "Satıcı",
+        contextInvoiceLabel: "Fatura / Rezervasyon No",
+        contextAmountLabel: "Tutar",
+        bookingContextLoadError: "Rezervasyon bilgileri yüklenemedi. Giriş yapıp tekrar deneyin.",
+        listingContextLoadError: "İlan bilgileri yüklenemedi. İlan sayfasına dönüp tekrar deneyin.",
+        submitFailed: "Şikayet gönderilemedi. Lütfen tekrar deneyin."
+      },
+      en: {
+        pageTitle: "RotaSmart | Submit Complaint to Admin",
+        adminSupportBadge: "Complaint & Admin Center",
+        pageSubtitle: "Send your complaint or report directly to the admin team with photo evidence",
+        step1Title: "Complaint or Report Category",
+        directAdminTag: "Sent directly to Admin",
+        typeMerchantTitle: "Complaint Against Merchant / Provider",
+        typeMerchantSub: "Booking issue, service mismatch, or dispute with a seller",
+        typeUserTitle: "Complaint Against User / Customer",
+        typeUserSub: "Merchant report against a customer, abuse, or policy violation",
+        typeInvoiceTitle: "Invoice or Booking Complaint",
+        typeInvoiceSub: "Enter the invoice number and describe the issue",
+        typeBugTitle: "Platform Technical Bug / Error",
+        typeBugSub: "Issue with payments, wallet balance, UI glitch, or account access",
+        typeOtherTitle: "Other Complaint or General Report",
+        typeOtherSub: "Any administrative, financial, or urgent matter for management",
+        subjectMerchant: "Complaint against a merchant or provider",
+        subjectUser: "Complaint against a user or customer",
+        subjectInvoice: "Invoice or booking complaint",
+        subjectBug: "Platform technical issue report",
+        subjectGeneral: "General complaint or report",
+        step2Title: "Complaint Details & Message",
+        lblSubject: "Complaint Subject (Automatic)",
+        lblTargetParty: "Person / Organization Being Reported",
+        phTargetParty: "Account name, store, or listing title...",
+        lblRefId: "Invoice, booking, or reference ID",
+        lblMessage: "Detailed Description *",
+        phMessage: "Describe all relevant details to help our admin team investigate and resolve the issue quickly...",
+        step3Title: "Attach Photos or Screenshots (Optional)",
+        uploadMainText: "Click to select images or drag & drop them here",
+        uploadSubText: "Supports PNG, JPG, WEBP • Max 4 images, 1MB each and 4MB total",
+        btnSubmitComplaint: "Submit Complaint to Admin",
+        sendingBtn: "Submitting Complaint...",
+        senderCardTitle: "Complainant Information",
+        lblSenderName: "Full Name *",
+        lblSenderEmail: "Contact Email *",
+        lblAccountId: "Account ID:",
+        roleUser: "User / Customer",
+        roleMerchant: "Merchant / Provider",
+        roleGuest: "Guest",
+        infoBoxTitle: "How Is Your Complaint Handled?",
+        infoBullet1: "Your report and attached screenshots are logged directly in the Admin Dashboard.",
+        infoBullet2: "For Escrow-protected bookings, funds remain safely held until dispute resolution.",
+        infoBullet3: "You will receive an instant in-app notification once an admin responds.",
+        successPill: "Report Received",
+        successTitle: "Your Complaint Has Been Sent!",
+        successSub: "Our admin and support team will review your message and attachments and take action shortly.",
+        ticketIdLabel: "Complaint Tracking ID:",
+        copyBtn: "Copy",
+        copiedBtn: "Copied!",
+        btnBackDashboard: "Back to Dashboard",
+        errMaxImages: "You can attach a maximum of 4 images.",
+        errFileSize: "Maximum 1MB per image and 4MB total.",
+        errInvalidImage: "Unsupported image format. Use PNG, JPG, or WEBP.",
+        bookingContextTitle: "Booking details attached to this complaint",
+        listingContextTitle: "Listing details attached to this complaint",
+        contextListingIdLabel: "Listing ID",
+        contextListingPriceLabel: "Price",
+        contextListingCategoryLabel: "Category",
+        contextListingLocationLabel: "Location",
+        contextListingLabel: "Offer",
+        contextMerchantLabel: "Merchant",
+        contextInvoiceLabel: "Invoice / booking ID",
+        contextAmountLabel: "Amount",
+        bookingContextLoadError: "Could not load booking details. Sign in and try again.",
+        listingContextLoadError: "Could not load listing details. Return to the listing and try again.",
+        submitFailed: "The complaint could not be submitted. Please try again."
+      }
+    };
+
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'ar';
+    let selectedType = 'against_merchant';
+    let attachedImages = []; // Array of { name, dataUrl }
+    let activeUser = null;
+    const requestedBookingId = new URLSearchParams(window.location.search).get('bookingId');
+    const requestedListingId = new URLSearchParams(window.location.search).get('listingId');
+    let activeBooking = null;
+    let activeListing = null;
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.ar[key] || key;
+    }
+
+    function triggerTypingFX(inputEl) {
+      if (!inputEl) return;
+      inputEl.classList.remove('is-typing-active');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('is-typing-active');
+
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'ar';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      document.getElementById('currentLanguageLabel').textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      updateComplaintFields();
+      updateRoleBadge();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    function selectComplaintType(type) {
+      if (!['against_merchant', 'against_user', 'invoice_issue', 'platform_bug', 'general_other'].includes(type)) return;
+      selectedType = type;
+      ['against_merchant', 'against_user', 'invoice_issue', 'platform_bug', 'general_other'].forEach(item => {
+        document.getElementById(`type-${item}`)?.classList.toggle('selected', item === type);
+      });
+      updateComplaintFields();
+    }
+
+    function updateComplaintFields() {
+      const complaintTypes = {
+        against_merchant: { subject: 'subjectMerchant', target: true, reference: false },
+        against_user: { subject: 'subjectUser', target: true, reference: false },
+        invoice_issue: { subject: 'subjectInvoice', target: false, reference: true },
+        platform_bug: { subject: 'subjectBug', target: false, reference: false },
+        general_other: { subject: 'subjectGeneral', target: false, reference: false }
+      };
+      const config = complaintTypes[selectedType] || complaintTypes.general_other;
+      const isBookingContext = Boolean(activeBooking);
+      const targetField = document.getElementById('complaintTargetField');
+      const referenceField = document.getElementById('complaintReferenceField');
+      const targetInput = document.getElementById('cmp_target');
+      const referenceInput = document.getElementById('cmp_ref');
+      const subjectInput = document.getElementById('cmp_subject');
+
+      subjectInput.value = t(config.subject);
+      subjectInput.readOnly = true;
+      targetField.classList.toggle('hidden', isBookingContext || !config.target);
+      referenceField.classList.toggle('hidden', isBookingContext || !config.reference);
+      targetInput.required = !isBookingContext && config.target;
+      referenceInput.required = !isBookingContext && config.reference;
+      document.getElementById('cmpTargetRequiredMark').classList.toggle('hidden', !targetInput.required);
+      document.getElementById('cmpReferenceRequiredMark').classList.toggle('hidden', !referenceInput.required);
+    }
+
+    function updateRoleBadge() {
+      const badge = document.getElementById('senderRoleBadge');
+      if (!badge) return;
+      const role = activeUser?.governance?.role || activeUser?.role || '';
+      if (role === 'merchant' || role === 'seller') {
+        badge.textContent = t('roleMerchant');
+      } else if (activeUser?.id) {
+        badge.textContent = t('roleUser');
+      } else {
+        badge.textContent = t('roleGuest');
+      }
+    }
+
+    async function loadUserContext() {
+      try {
+        activeUser = JSON.parse(localStorage.getItem('rotasmart_active_user') || sessionStorage.getItem('rotasmart_active_user') || 'null');
+      } catch (_) {}
+
+      try {
+        const fetcher = window.RotaSmartApi?.fetch
+          ? (url, opts) => window.RotaSmartApi.fetch(url, opts)
+          : (url, opts) => fetch(url, { ...opts, credentials: 'include' });
+        const response = await fetcher('/api/auth/me');
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.user) activeUser = data.user;
+      } catch (error) {
+        console.warn('Unable to load account details for complaint form:', error);
+      }
+
+      const nameInput = document.getElementById('sender_name');
+      const emailInput = document.getElementById('sender_email');
+      const idDisplay = document.getElementById('sender_id_display');
+
+      if (activeUser) {
+        const fullName = activeUser.personalInfo?.fullName || activeUser.fullName || activeUser.name ||
+          [activeUser.firstName, activeUser.lastName].filter(Boolean).join(' ');
+        if (fullName && nameInput) {
+          nameInput.value = fullName;
+          nameInput.readOnly = true;
+        }
+        const email = activeUser.email || activeUser.personalInfo?.email;
+        if (email && emailInput) {
+          emailInput.value = email;
+          emailInput.readOnly = true;
+        }
+        if (activeUser.id && idDisplay) idDisplay.textContent = String(activeUser.id).slice(0, 14);
+
+        const role = activeUser?.governance?.role || activeUser?.role || '';
+        if (role === 'merchant' || role === 'seller') {
+          selectComplaintType('against_user');
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (requestedListingId) {
+        selectComplaintType('against_merchant');
+        document.getElementById('complaintTypeSection').classList.add('hidden');
+      } else {
+        if (params.get('ref')) document.getElementById('cmp_ref').value = params.get('ref');
+        if (params.get('target')) document.getElementById('cmp_target').value = params.get('target');
+        if (params.get('type')) selectComplaintType(params.get('type'));
+      }
+
+      updateRoleBadge();
+      updateComplaintFields();
+    }
+
+    async function loadBookingContext() {
+      const fetcher = window.RotaSmartApi?.fetch
+        ? (url, opts) => window.RotaSmartApi.fetch(url, opts)
+        : (url, opts) => fetch(url, { ...opts, credentials: 'include' });
+      const response = await fetcher('/api/bookings');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || t('bookingContextLoadError'));
+      }
+
+      activeBooking = (data.bookings || []).find(item => item.bookingId === requestedBookingId);
+      if (!activeBooking) throw new Error(t('bookingContextLoadError'));
+
+      const invoiceId = activeBooking.invoiceId || activeBooking.bookingId;
+      const merchantName = activeBooking.sellerName || '';
+      document.getElementById('bookingListingTitle').textContent = activeBooking.listingTitle || '—';
+      document.getElementById('bookingMerchantName').textContent = merchantName || '—';
+      document.getElementById('bookingInvoiceId').textContent = invoiceId;
+      document.getElementById('bookingAmount').textContent = new Intl.NumberFormat(currentLang, {
+        style: 'currency',
+        currency: activeBooking.currency || 'TRY'
+      }).format(Number(activeBooking.total) || 0);
+
+      selectComplaintType('against_merchant');
+      document.getElementById('bookingContextCard').classList.remove('hidden');
+      document.getElementById('complaintTypeSection').classList.add('hidden');
+      document.getElementById('complaintSubjectField').classList.add('hidden');
+      document.getElementById('complaintTargetField').classList.add('hidden');
+      document.getElementById('complaintReferenceField').classList.add('hidden');
+      document.getElementById('listingContextCard').classList.add('hidden');
+      document.getElementById('cmp_subject').value = activeBooking.listingTitle || t('typeMerchantTitle');
+      document.getElementById('cmp_target').value = merchantName;
+      document.getElementById('cmp_target').readOnly = true;
+      document.getElementById('cmp_ref').value = invoiceId;
+      document.getElementById('cmp_ref').readOnly = true;
+    }
+
+    async function loadListingContext() {
+      const fetcher = window.RotaSmartApi?.fetch
+        ? (url, opts) => window.RotaSmartApi.fetch(url, opts)
+        : (url, opts) => fetch(url, { ...opts, credentials: 'include' });
+      const response = await fetcher(`/api/listings/${encodeURIComponent(requestedListingId)}`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.listing) {
+        throw new Error(data.message || t('listingContextLoadError'));
+      }
+
+      activeListing = data.listing;
+      const title = activeListing.translations?.[currentLang]?.title || activeListing.title || '—';
+      const merchantName = activeListing.authorName || '';
+      document.getElementById('complaintListingTitle').textContent = title;
+      document.getElementById('complaintListingMerchant').textContent = merchantName || '—';
+      document.getElementById('complaintListingId').textContent = activeListing.id;
+      document.getElementById('complaintListingPrice').textContent = new Intl.NumberFormat(currentLang, {
+        style: 'currency',
+        currency: activeListing.currency || 'TRY'
+      }).format(Number(activeListing.price) || 0);
+      document.getElementById('complaintListingCategory').textContent = activeListing.category || '—';
+      document.getElementById('complaintListingLocation').textContent = [
+        activeListing.district,
+        activeListing.city,
+        activeListing.country
+      ].filter(Boolean).join(', ') || '—';
+      document.getElementById('listingContextCard').classList.remove('hidden');
+
+      document.getElementById('cmp_target').value = merchantName;
+      document.getElementById('cmp_target').readOnly = Boolean(merchantName);
+      document.getElementById('cmp_ref').value = activeListing.id;
+      document.getElementById('cmp_ref').readOnly = true;
+    }
+
+    /* =========================================================================
+       IMAGE UPLOAD & PREVIEW HANDLERS
+       ========================================================================= */
+    function showError(msg) {
+      const box = document.getElementById('formErrorBox');
+      const txt = document.getElementById('formErrorText');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function handleFilesSelected(fileList) {
+      document.getElementById('formErrorBox')?.classList.add('hidden');
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      let acceptedCount = attachedImages.length;
+      let acceptedBytes = attachedImages.reduce((total, image) => total + image.size, 0);
+
+      files.forEach(file => {
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          showError(t('errInvalidImage'));
+          return;
+        }
+        if (acceptedCount >= 4) {
+          showError(t('errMaxImages'));
+          return;
+        }
+        if (file.size > 1024 * 1024 || acceptedBytes + file.size > 4 * 1024 * 1024) {
+          showError(t('errFileSize'));
+          return;
+        }
+
+        acceptedCount += 1;
+        acceptedBytes += file.size;
+        const reader = new FileReader();
+        reader.onload = e => {
+          if (attachedImages.length < 4) {
+            attachedImages.push({ name: file.name, size: file.size, dataUrl: e.target.result });
+            renderImagePreviews();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('imageInput').value = '';
+    }
+
+    function removeImage(index) {
+      attachedImages.splice(index, 1);
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      const grid = document.getElementById('imagePreviewGrid');
+      const counter = document.getElementById('imagesCounter');
+      counter.textContent = `${attachedImages.length} / 4`;
+
+      grid.replaceChildren();
+      if (!attachedImages.length) {
+        grid.classList.add('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      attachedImages.forEach((img, idx) => {
+        const card = document.createElement('div');
+        card.className = 'animate-pop-in relative group rounded-2xl overflow-hidden border border-purpleBright/40 bg-black/40 aspect-square';
+        card.innerHTML = `
+          <img src="${img.dataUrl}" alt="Attachment ${idx + 1}" class="w-full h-full object-cover">
+          <button type="button" onclick="removeImage(${idx})" class="absolute top-2 end-2 w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition active:scale-90">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Drag & Drop Events
+    const dropZone = document.getElementById('dropZone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.remove('dragover');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        if (e.dataTransfer?.files) handleFilesSelected(e.dataTransfer.files);
+      });
+    }
+
+    /* =========================================================================
+       SUBMIT COMPLAINT TO BACKEND
+       ========================================================================= */
+    async function submitComplaint(event) {
+      event.preventDefault();
+      document.getElementById('formErrorBox')?.classList.add('hidden');
+
+      const btn = document.getElementById('submitBtn');
+      const btnLbl = document.getElementById('submitBtnLabel');
+      btn.disabled = true;
+      btnLbl.textContent = t('sendingBtn');
+
+      const payload = {
+        type: selectedType,
+        subject: document.getElementById('cmp_subject').value.trim(),
+        targetParty: document.getElementById('cmp_target').value.trim(),
+        referenceId: document.getElementById('cmp_ref').value.trim(),
+        listingId: activeListing?.id || '',
+        message: document.getElementById('cmp_message').value.trim(),
+        sender: {
+          userId: activeUser?.id || null,
+          role: activeUser?.governance?.role || activeUser?.role || 'guest',
+          name: document.getElementById('sender_name').value.trim(),
+          email: document.getElementById('sender_email').value.trim()
+        },
+        attachments: attachedImages.map(item => ({ name: item.name, dataUrl: item.dataUrl })),
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const fetcher = window.RotaSmartApi?.fetch
+          ? (url, opts) => window.RotaSmartApi.fetch(url, opts)
+          : (url, opts) => fetch(url, { ...opts, credentials: 'include' });
+
+        const url = activeBooking
+          ? `/api/bookings/${encodeURIComponent(activeBooking.bookingId)}/dispute`
+          : '/api/complaints';
+        const body = activeBooking
+          ? { reason: payload.message, attachments: payload.attachments }
+          : payload;
+        const res = await fetcher(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success || !data.ticketId) {
+          throw new Error(data.message || t('submitFailed'));
+        }
+        document.getElementById('generatedTicketId').textContent = data.ticketId;
+        document.getElementById('complaint-form-view').classList.add('hidden');
+        const successView = document.getElementById('complaint-success-view');
+        successView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.lucide) lucide.createIcons();
+      } catch (error) {
+        showError(error.message || t('submitFailed'));
+      } finally {
+        btn.disabled = false;
+        btnLbl.textContent = t('btnSubmitComplaint');
+      }
+    }
+
+    function copyTicketId(btn) {
+      const id = document.getElementById('generatedTicketId')?.textContent || '';
+      navigator.clipboard?.writeText(id).catch(() => {});
+      const orig = btn.textContent;
+      btn.textContent = t('copiedBtn');
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    function returnToDashboard() {
+      const role = activeUser?.governance?.role || activeUser?.role || '';
+      if (role === 'merchant' || role === 'seller') {
+        window.location.href = 'seller-dashboard.html';
+      } else if (role === 'admin') {
+        window.location.href = 'admin-dashboard.html';
+      } else if (activeUser?.id) {
+        window.location.href = 'dashboard.html';
+      } else {
+        window.location.href = 'Home.html';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const submitButton = document.getElementById('submitBtn');
+      if (requestedListingId || requestedBookingId) {
+        submitButton.disabled = true;
+      }
+      if (requestedListingId) {
+        document.getElementById('complaintTypeSection').classList.add('hidden');
+      }
+      await loadUserContext();
+      setLanguage(currentLang);
+      if (requestedBookingId) {
+        try {
+          await loadBookingContext();
+          submitButton.disabled = false;
+        } catch (error) {
+          showError(error.message || t('bookingContextLoadError'));
+        }
+      } else if (requestedListingId) {
+        try {
+          await loadListingContext();
+          submitButton.disabled = false;
+        } catch (error) {
+          showError(error.message || t('listingContextLoadError'));
+        }
+      }
+    });
+  </script>
+</body>
+</html>

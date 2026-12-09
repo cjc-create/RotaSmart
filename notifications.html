@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="pageTitle">روتا سمارت | مركز الإشعارات والإعلانات</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <script>window.RotaSmartApi.loadAsset('admin-page-motion.js');</script>
+
+  <!-- Google Fonts: Cairo (AR) & Plus Jakarta Sans (EN/TR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Plus Jakarta Sans', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.24);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.62), rgba(67, 49, 98, 0.48) 47%, rgba(28, 29, 40, 0.85));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-card {
+      background: rgba(26, 27, 40, 0.68);
+      border: 1px solid rgba(216, 203, 255, 0.2);
+      backdrop-filter: blur(18px);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ios-card:hover {
+      border-color: rgba(216, 203, 255, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(10, 11, 22, 0.5);
+    }
+
+    .ios-input-field {
+      background: rgba(24, 25, 36, 0.84);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 36, 0.96);
+      border-color: rgba(216, 203, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32);
+      outline: none;
+    }
+
+    .stat-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    .target-card.active {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.38), rgba(151, 113, 240, 0.24));
+      border-color: #9771F0;
+      box-shadow: 0 8px 24px rgba(121, 86, 216, 0.3);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #9771F0;
+      box-shadow: 0 4px 14px rgba(121, 86, 216, 0.4);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg';" alt="" class="w-full h-full object-cover object-center scale-105 filter brightness-[0.4] saturate-[1.25]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/95 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob w-[500px] h-[500px] -top-20 -right-20 bg-purpleAccent/40 animate-pulse"></div>
+    <div class="glow-blob w-[450px] h-[450px] bottom-10 -left-32 bg-sky-500/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white transition shrink-0" data-i18n-title="backToAdmin" title="العودة للوحة الإدارة">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">مركز الإشعارات والإعلانات</h1>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-purpleAccent/30 text-lavender border border-purpleBright/40">ADMIN • NOTIFICATIONS & BROADCASTS</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">إرسال الإشعارات الفورية والإعلانات العامة للمستخدمين أو التجار أو كليهما ومتابعة سجل التفاعل</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Quick Compose CTA -->
+        <button type="button" onclick="scrollToComposer()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-purpleAccent/30">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="btnQuickCompose">إرسال إشعار جديد</span>
+        </button>
+
+        <!-- Export CSV -->
+        <button type="button" onclick="exportNotificationsCSV()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline" data-i18n="btnExport">تصدير السجل</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">AR</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. NOTIFICATIONS & BROADCASTS ANALYTICS (WITH PERCENTAGES) -->
+    <section aria-label="Notifications Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Dispatched & Type Split -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotalSent">إجمالي الإشعارات والإعلانات</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statBroadcasts">إعلانات عامة (Announcements)</span>
+            <span class="font-extrabold text-purpleBright"><span id="st-announcements">0</span> <span id="st-announcements-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statAlerts">تنبيهات وإشعارات نظام</span>
+            <span class="font-extrabold text-sky-300"><span id="st-alerts">0</span> <span id="st-alerts-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="bar-announcements" class="bg-purpleBright h-full" style="width: 60%"></div>
+            <div id="bar-alerts" class="bg-sky-400 h-full" style="width: 40%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Audience Targeting Breakdown -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-sky-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-sky-200/90" data-i18n="statAudienceReach">إجمالي المستلمين المستهدفين</span>
+            <h3 id="st-reach" class="text-2xl sm:text-3xl font-black text-sky-300 mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statToUsers">للمستخدمين (Users)</span>
+            <span class="font-extrabold text-white"><span id="st-users-count">0</span> <span id="st-users-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statToMerchants">للتجار / الجميع (Merchants & Both)</span>
+            <span class="font-extrabold text-white"><span id="st-merchants-both-count">0</span> <span id="st-merchants-both-pct" class="text-[11px] font-black text-amber-300 ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Read & Engagement Rate -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-emerald-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-200/90" data-i18n="statOpenRate">معدل القراءة والتفاعل</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-open-rate" class="text-2xl sm:text-3xl font-black text-emeraldAccent">0%</h3>
+              <span class="text-[11px] font-bold text-emerald-300" data-i18n="statVerifiedRead">مقروء</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="check-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statUnreadAdmin">إشعارات واردة غير مقروءة</span>
+            <span id="st-unread" class="font-extrabold text-amber-300">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPushEnabled">إشعارات فورية (Push + App)</span>
+            <span id="st-push-count" class="font-extrabold text-white">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Scheduled & Pinned Announcements -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-amber-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-amber-200/90" data-i18n="statPinnedCount">الإعلانات المثبّتة النشطة</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-pinned" class="text-2xl sm:text-3xl font-black text-amber-300">0</h3>
+              <span id="st-pinned-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="megaphone" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statScheduled">مجدولة للإرسال لاحقاً</span>
+            <span id="st-scheduled" class="font-extrabold text-white">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statDrafts">مسودات محفوظة</span>
+            <span id="st-drafts" class="font-extrabold text-gray-300">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NOTIFICATION & ANNOUNCEMENT COMPOSER + LIVE PREVIEW -->
+    <section id="composerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left / Main Column: Compose Form (7 cols) -->
+      <div class="lg:col-span-7 ios-glass p-5 sm:p-6 rounded-3xl border border-purpleBright/35 space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-purpleAccent/30 border border-purpleBright/40 flex items-center justify-center text-lavender">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-white" data-i18n="composerHeading">إنشاء وإرسال إشعار أو إعلان</h2>
+              <p class="text-[11px] text-gray-300" data-i18n="composerSub">اختر الفئة المستهدفة بدقة وأرسل الإشعار فوراً أو قم بجدولته</p>
+            </div>
+          </div>
+          <button type="button" onclick="resetComposer()" class="text-xs font-bold text-lavender hover:text-white px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 transition" data-i18n="btnClearForm">تفريغ الحقول</button>
+        </div>
+
+        <form onsubmit="handleDispatchNotification(event)" class="space-y-4 text-xs">
+          <!-- Step 1: Target Audience Selector Cards -->
+          <div>
+            <label class="block text-white font-extrabold mb-2" data-i18n="lblTargetAudience">1. الفئة المستهدفة (لمن سيصل الإشعار؟) *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <!-- Option 1: Users Only -->
+              <button type="button" onclick="selectAudience('users', this)" class="target-card active p-3.5 rounded-2xl ios-card text-start flex flex-col gap-1.5 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200">USERS</span>
+                </div>
+                <span class="font-black text-white text-xs sm:text-sm" data-i18n="audUsersTitle">المستخدمون فقط</span>
+                <span class="text-[10px] text-gray-300" data-i18n="audUsersDesc">الطلاب والمسافرون المسجلون</span>
+              </button>
+
+              <!-- Option 2: Merchants Only -->
+              <button type="button" onclick="selectAudience('merchants', this)" class="target-card p-3.5 rounded-2xl ios-card text-start flex flex-col gap-1.5 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center"><i data-lucide="store" class="w-4 h-4"></i></span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">MERCHANTS</span>
+                </div>
+                <span class="font-black text-white text-xs sm:text-sm" data-i18n="audMerchantsTitle">التجار فقط</span>
+                <span class="text-[10px] text-gray-300" data-i18n="audMerchantsDesc">مقدمو الخدمات والسكن والنقل</span>
+              </button>
+
+              <!-- Option 3: Both (Users + Merchants) -->
+              <button type="button" onclick="selectAudience('both', this)" class="target-card p-3.5 rounded-2xl ios-card text-start flex flex-col gap-1.5 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-8 rounded-xl bg-purpleAccent/30 text-lavender flex items-center justify-center"><i data-lucide="globe" class="w-4 h-4"></i></span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-purpleAccent/30 text-lavender">ALL • BOTH</span>
+                </div>
+                <span class="font-black text-white text-xs sm:text-sm" data-i18n="audBothTitle">الاثنان معاً (الجميع)</span>
+                <span class="text-[10px] text-gray-300" data-i18n="audBothDesc">إعلان عام لكافة المستخدمين والتجار</span>
+              </button>
+            </div>
+            <input type="hidden" id="comp-audience" value="users">
+          </div>
+
+          <!-- Step 2: Notification Type & Specific Recipient -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-gray-200 font-bold mb-1" data-i18n="lblNotifType">نوع الإشعار / الإعلان *</label>
+              <select id="comp-type" onchange="updateLivePreview()" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+                <option value="announcement" data-i18n="typeAnnouncement">📢 إعلان عام (Announcement)</option>
+                <option value="promo" data-i18n="typePromo">🎁 عرض ترويجي وخصومات</option>
+                <option value="system" data-i18n="typeSystem">⚙️ تحديث نظام أو صيانة</option>
+                <option value="alert" data-i18n="typeAlert">⚠️ تنبيه إداري / سياسات</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-gray-200 font-bold mb-1" data-i18n="lblSpecificRecipient">تخصيص مستلم محدد (اختياري)</label>
+              <input type="text" id="comp-specific" oninput="updateLivePreview()" data-i18n-placeholder="phSpecificRecipient" placeholder="اتركه فارغاً للإرسال للجميع أو أدخل البريد / #ID..." class="w-full ios-input-field rounded-xl p-2.5 text-white">
+            </div>
+          </div>
+
+          <!-- Step 3: Title & Message -->
+          <div>
+            <label class="block text-white font-bold mb-1" data-i18n="lblNotifTitle">عنوان الإشعار أو الإعلان *</label>
+            <input type="text" id="comp-title" required oninput="updateLivePreview()" data-i18n-placeholder="phNotifTitle" placeholder="مثال: خصم 20% على حجوزات السكن الطلابي في إسطنبول هذا الأسبوع!" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold">
+          </div>
+
+          <div>
+            <label class="block text-white font-bold mb-1" data-i18n="lblNotifBody">نص الرسالة التفصيلي *</label>
+            <textarea id="comp-body" rows="3" required oninput="updateLivePreview()" data-i18n-placeholder="phNotifBody" placeholder="اكتب محتوى الإشعار أو تفاصيل الإعلان بوضوح للمستخدمين أو التجار..." class="w-full ios-input-field rounded-xl p-2.5 text-white resize-none"></textarea>
+          </div>
+
+          <!-- Step 4: Action Link, Channel & Pin Option -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-gray-300 font-bold mb-1" data-i18n="lblActionUrl">رابط التوجيه عند النقر (اختياري)</label>
+              <input type="text" id="comp-link" dir="ltr" oninput="updateLivePreview()" placeholder="https://rotasmart.app/offers" class="w-full ios-input-field rounded-xl p-2.5 text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-gray-300 font-bold mb-1" data-i18n="lblChannel">قناة الإرسال</label>
+              <select id="comp-channel" onchange="updateLivePreview()" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+                <option value="all_channels" data-i18n="chAll">داخل التطبيق + Push + بريد إلكتروني</option>
+                <option value="in_app_push" data-i18n="chAppPush">إشعار داخل التطبيق + Push فوري</option>
+                <option value="in_app" data-i18n="chInApp">شريط إشعارات التطبيق فقط (In-App)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="comp-pin" onchange="updateLivePreview()" class="w-4 h-4 accent-purple-500 rounded cursor-pointer">
+              <span class="text-xs font-bold text-amber-200" data-i18n="lblPinBanner">تثبيت كإعلان بارز في أعلى لوحة المستلم (Pinned Banner)</span>
+            </label>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+              <button type="button" onclick="saveAsDraft()" class="px-4 py-2.5 rounded-xl ios-input-field text-gray-200 hover:text-white font-extrabold transition" data-i18n="btnSaveDraft">حفظ كمسودة</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white font-black flex items-center gap-2 shadow-lg shadow-purpleAccent/35 active:scale-95 transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span data-i18n="btnSendNow">إرسال الإشعار الآن</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Live Device & Banner Preview (5 cols) -->
+      <div class="lg:col-span-5 ios-glass p-5 sm:p-6 rounded-3xl border border-purpleBright/25 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-4 h-4 text-lavender"></i>
+              <h3 class="text-sm sm:text-base font-black text-white" data-i18n="previewHeading">معاينة حية للإشعار</h3>
+            </div>
+            <span id="previewAudienceBadge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35">المستخدمون فقط</span>
+          </div>
+
+          <!-- Simulated Mobile/Web Notification Card -->
+          <div class="p-4 rounded-3xl bg-[#141520]/90 border border-purpleBright/40 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between text-[11px] text-gray-400">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-purpleAccent to-pink-600 flex items-center justify-center text-white font-black text-[10px]">R</div>
+                <span class="font-extrabold text-white">RotaSmart</span>
+                <span id="previewTypeTag" class="px-2 py-0.5 rounded-md bg-purpleAccent/25 text-lavender font-bold text-[10px]">إعلان عام</span>
+              </div>
+              <span data-i18n="previewNow">الآن</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span id="previewPinIcon" class="hidden text-amber-300"><i data-lucide="pin" class="w-3.5 h-3.5"></i></span>
+                <h4 id="previewTitle" class="font-black text-white text-sm sm:text-base leading-snug">عنوان الإشعار سيظهر هنا بشكل مباشر...</h4>
+              </div>
+              <p id="previewBody" class="text-xs text-gray-300 leading-relaxed">اكتب نص الإشعار أو الإعلان في النموذج المجاور لمعاينة طريقة ظهوره للمستخدمين والتجار على المنصة.</p>
+            </div>
+
+            <div id="previewLinkBox" class="hidden pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-lavender font-bold">
+              <span class="truncate" id="previewLinkText">https://rotasmart.app</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+            </div>
+          </div>
+
+          <!-- Targeting Summary Box -->
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-semibold" data-i18n="prevEstRecipients">العدد التقديري للمستلمين:</span>
+              <strong id="previewEstCount" class="text-emeraldAccent font-black">1,240 مستخدم</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-semibold" data-i18n="prevChannelLabel">قنوات التوصيل:</span>
+              <strong id="previewChannelLabel" class="text-white font-bold">التطبيق + Push + البريد</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Templates -->
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <span class="text-[11px] font-extrabold text-lavender" data-i18n="quickTemplatesTitle">قوالب إعلانات جاهزة سريعة:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyQuickTemplate('student_offer')" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-purpleAccent/30 border border-white/10 text-[11px] font-bold text-gray-200 transition" data-i18n="tplStudentOffer">🎓 عرض خصم للطلاب</button>
+            <button type="button" onclick="applyQuickTemplate('merchant_promo')" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-amber-500/25 border border-white/10 text-[11px] font-bold text-amber-200 transition" data-i18n="tplMerchantPromo">🏪 تنبيه للتجار</button>
+            <button type="button" onclick="applyQuickTemplate('system_update')" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-sky-500/25 border border-white/10 text-[11px] font-bold text-sky-200 transition" data-i18n="tplSystemUpdate">🚀 تحديث عام للمنصة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NOTIFICATIONS & ANNOUNCEMENTS HISTORY (SEARCH, FILTER & MANAGE) -->
+    <section class="ios-glass p-5 sm:p-6 rounded-3xl border border-purpleBright/25 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-lavender"></i>
+            <span data-i18n="historyHeading">سجل الإشعارات والإعلانات الصادرة والواردة</span>
+          </h2>
+          <p class="text-xs text-gray-300" data-i18n="historySub">تتبع حالة الإرسال، نسبة القراءة، الفئة المستهدفة، أو أعد إرسال أي إعلان بنقرة واحدة</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="markAllAsRead()" class="px-3.5 py-2 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink border border-emeraldAccent/35 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+            <span data-i18n="btnMarkAllRead">تحديد الكل كمقروء</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+        <div class="lg:col-span-2 flex items-center gap-2 ios-input-field px-3.5 py-2.5 rounded-xl">
+          <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+          <input type="text" id="hist-search" oninput="renderNotificationsList()" data-i18n-placeholder="phHistSearch" placeholder="ابحث بالعنوان، المحتوى، أو رقم الإشعار #NTF..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+        </div>
+
+        <select id="hist-audience" onchange="renderNotificationsList()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="fltAllAudience">جميع الفئات المستهدفة</option>
+          <option value="users" data-i18n="fltUsersOnly">المستخدمون فقط (Users)</option>
+          <option value="merchants" data-i18n="fltMerchantsOnly">التجار فقط (Merchants)</option>
+          <option value="both" data-i18n="fltBoth">الاثنان معاً (Both)</option>
+        </select>
+
+        <select id="hist-type" onchange="renderNotificationsList()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="fltAllTypes">جميع الأنواع</option>
+          <option value="announcement" data-i18n="typeAnnouncement">📢 إعلان عام</option>
+          <option value="promo" data-i18n="typePromo">🎁 عرض ترويجي</option>
+          <option value="system" data-i18n="typeSystem">⚙️ تحديث نظام</option>
+          <option value="alert" data-i18n="typeAlert">⚠️ تنبيه إداري</option>
+        </select>
+
+        <select id="hist-status" onchange="renderNotificationsList()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="fltAllStatus">جميع الحالات</option>
+          <option value="sent" data-i18n="stSent">تم الإرسال (Sent)</option>
+          <option value="unread" data-i18n="stUnread">غير مقروء (Unread)</option>
+          <option value="draft" data-i18n="stDraft">مسودة (Draft)</option>
+        </select>
+      </div>
+
+      <!-- Notifications Feed Cards -->
+      <div id="notificationsFeed" class="space-y-3"></div>
+
+      <!-- Empty State -->
+      <div id="emptyNotifState" class="hidden py-10 text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 text-lavender flex items-center justify-center mx-auto">
+          <i data-lucide="bell-off" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white" data-i18n="emptyNotifTitle">لا توجد إشعارات أو إعلانات مطابقة</h3>
+        <p class="text-xs text-gray-400" data-i18n="emptyNotifDesc">جرّب تعديل خيارات البحث أو أرسل إشعاراً جديداً من النموذج أعلاه.</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — مركز الإشعارات والإعلانات وإدارة البث المباشر</span>
+    </footer>
+
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/50 bg-[#1a192b] text-lavender text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (AR / TR / EN)
+       ========================================================================= */
+    const i18n = {
+      ar: {
+        pageTitle: 'روتا سمارت | مركز الإشعارات والإعلانات',
+        pageSubtitle: 'إرسال الإشعارات الفورية والإعلانات العامة للمستخدمين أو التجار أو كليهما ومتابعة سجل التفاعل',
+        backToAdmin: 'العودة للوحة الإدارة',
+        btnQuickCompose: 'إرسال إشعار جديد',
+        btnExport: 'تصدير السجل',
+        // Stats
+        statTotalSent: 'إجمالي الإشعارات والإعلانات',
+        statBroadcasts: 'إعلانات عامة (Announcements)',
+        statAlerts: 'تنبيهات وإشعارات نظام',
+        statAudienceReach: 'إجمالي المستلمين المستهدفين',
+        statToUsers: 'للمستخدمين (Users)',
+        statToMerchants: 'للتجار / الجميع (Merchants & Both)',
+        statOpenRate: 'معدل القراءة والتفاعل',
+        statVerifiedRead: 'نسبة الفتح',
+        statUnreadAdmin: 'إشعارات غير مقروءة',
+        statPushEnabled: 'إشعارات فورية (Push + App)',
+        statPinnedCount: 'الإعلانات المثبّتة النشطة',
+        statScheduled: 'إعلانات نشطة حالياً',
+        statDrafts: 'مسودات محفوظة',
+        // Composer
+        composerHeading: 'إنشاء وإرسال إشعار أو إعلان',
+        composerSub: 'اختر الفئة المستهدفة بدقة وأرسل الإشعار فوراً أو احفظه كمسودة',
+        btnClearForm: 'تفريغ الحقول',
+        lblTargetAudience: '1. الفئة المستهدفة (لمن سيصل الإشعار؟) *',
+        audUsersTitle: 'المستخدمون فقط',
+        audUsersDesc: 'الطلاب والمسافرون المسجلون',
+        audMerchantsTitle: 'التجار فقط',
+        audMerchantsDesc: 'مقدمو الخدمات والسكن والنقل',
+        audBothTitle: 'الاثنان معاً (الجميع)',
+        audBothDesc: 'إعلان عام لكافة المستخدمين والتجار',
+        lblNotifType: 'نوع الإشعار / الإعلان *',
+        typeAnnouncement: '📢 إعلان عام (Announcement)',
+        typePromo: '🎁 عرض ترويجي وخصومات',
+        typeSystem: '⚙️ تحديث نظام أو صيانة',
+        typeAlert: '⚠️ تنبيه إداري / سياسات',
+        lblSpecificRecipient: 'تخصيص مستلم محدد (اختياري)',
+        phSpecificRecipient: 'اتركه فارغاً للبث العام أو أدخل البريد / #ID...',
+        lblNotifTitle: 'عنوان الإشعار أو الإعلان *',
+        phNotifTitle: 'مثال: خصم 20% على حجوزات السكن الطلابي في إسطنبول هذا الأسبوع!',
+        lblNotifBody: 'نص الرسالة التفصيلي *',
+        phNotifBody: 'اكتب محتوى الإشعار أو تفاصيل الإعلان بوضوح للمستخدمين أو التجار...',
+        lblActionUrl: 'رابط التوجيه عند النقر (اختياري)',
+        lblChannel: 'قناة الإرسال',
+        chAll: 'داخل التطبيق + Push + بريد إلكتروني',
+        chAppPush: 'إشعار داخل التطبيق + Push فوري',
+        chInApp: 'شريط إشعارات التطبيق فقط (In-App)',
+        lblPinBanner: 'تثبيت كإعلان بارز في أعلى لوحة المستلم (Pinned Banner)',
+        btnSaveDraft: 'حفظ كمسودة',
+        btnSendNow: 'إرسال الإشعار الآن',
+        // Preview
+        previewHeading: 'معاينة حية للإشعار',
+        previewNow: 'الآن',
+        prevEstRecipients: 'العدد التقديري للمستلمين:',
+        prevChannelLabel: 'قنوات التوصيل:',
+        quickTemplatesTitle: 'قوالب إعلانات جاهزة سريعة:',
+        tplStudentOffer: '🎓 عرض خصم للطلاب',
+        tplMerchantPromo: '🏪 تنبيه للتجار',
+        tplSystemUpdate: '🚀 تحديث عام للمنصة',
+        // History
+        historyHeading: 'سجل الإشعارات والإعلانات الصادرة والواردة',
+        historySub: 'تتبع حالة الإرسال، نسبة القراءة، الفئة المستهدفة، أو أعد إرسال أي إعلان بنقرة واحدة',
+        btnMarkAllRead: 'تحديد الكل كمقروء',
+        phHistSearch: 'ابحث بالعنوان، المحتوى، أو رقم الإشعار #NTF...',
+        fltAllAudience: 'جميع الفئات المستهدفة',
+        fltUsersOnly: 'المستخدمون فقط (Users)',
+        fltMerchantsOnly: 'التجار فقط (Merchants)',
+        fltBoth: 'الاثنان معاً (Both)',
+        fltAllTypes: 'جميع الأنواع',
+        fltAllStatus: 'جميع الحالات',
+        stSent: 'تم الإرسال (Sent)',
+        stUnread: 'غير مقروء (Unread)',
+        stDraft: 'مسودة (Draft)',
+        btnResend: 'إعادة إرسال',
+        btnToggleRead: 'تحديد كمقروء',
+        btnDelete: 'حذف',
+        emptyNotifTitle: 'لا توجد إشعارات أو إعلانات مطابقة',
+        emptyNotifDesc: 'جرّب تعديل خيارات البحث أو أرسل إشعاراً جديداً من النموذج أعلاه.',
+        footerText: '© 2026 RotaSmart — مركز الإشعارات والإعلانات وإدارة البث المباشر'
+      },
+      tr: {
+        pageTitle: 'RotaSmart | Bildirim ve Duyuru Yönetim Merkezi',
+        pageSubtitle: 'Kullanıcılara, satıcılara veya her ikisine anlık bildirim ve genel duyuru gönderin',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnQuickCompose: 'Yeni Bildirim Gönder',
+        btnExport: 'CSV Dışa Aktar',
+        // Stats
+        statTotalSent: 'Toplam Bildirim & Duyuru',
+        statBroadcasts: 'Genel Duyurular (Announcements)',
+        statAlerts: 'Sistem Uyarıları',
+        statAudienceReach: 'Toplam Hedeflenen Alıcı',
+        statToUsers: 'Kullanıcılara (Users)',
+        statToMerchants: 'Satıcılara / Her İkisine',
+        statOpenRate: 'Okunma ve Etkileşim Oranı',
+        statVerifiedRead: 'Açılma',
+        statUnreadAdmin: 'Okunmamış Bildirimler',
+        statPushEnabled: 'Anlık Bildirimler (Push + App)',
+        statPinnedCount: 'Sabitlenmiş Aktif Duyurular',
+        statScheduled: 'Aktif Yayınlar',
+        statDrafts: 'Kayıtlı Taslaklar',
+        // Composer
+        composerHeading: 'Bildirim veya Duyuru Oluştur & Gönder',
+        composerSub: 'Hedef kitleyi seçin ve bildirimi anında yayınlayın veya taslak olarak kaydedin',
+        btnClearForm: 'Formu Temizle',
+        lblTargetAudience: '1. Hedef Kitle (Bildirim Kime Gidecek?) *',
+        audUsersTitle: 'Sadece Kullanıcılar',
+        audUsersDesc: 'Kayıtlı öğrenciler ve gezginler',
+        audMerchantsTitle: 'Sadece Satıcılar',
+        audMerchantsDesc: 'Konaklama, tur ve transfer sağlayıcıları',
+        audBothTitle: 'Her İkisi Birlikte (Tümü)',
+        audBothDesc: 'Tüm kullanıcı ve satıcılara genel duyuru',
+        lblNotifType: 'Bildirim / Duyuru Türü *',
+        typeAnnouncement: '📢 Genel Duyuru (Announcement)',
+        typePromo: '🎁 Kampanya ve İndirim Teklifi',
+        typeSystem: '⚙️ Sistem Güncellemesi / Bakım',
+        typeAlert: '⚠️ Yönetici Uyarısı / Politika',
+        lblSpecificRecipient: 'Belirli Alıcı (İsteğe Bağlı)',
+        phSpecificRecipient: 'Toplu gönderim için boş bırakın veya E-posta / #ID girin...',
+        lblNotifTitle: 'Bildirim veya Duyuru Başlığı *',
+        phNotifTitle: 'Örn: İstanbul öğrenci konaklamalarında bu hafta %20 indirim fırsatı!',
+        lblNotifBody: 'Detaylı Mesaj İçeriği *',
+        phNotifBody: 'Kullanıcılara veya satıcılara iletilecek duyuru detaylarını yazın...',
+        lblActionUrl: 'Tıklama Yönlendirme Bağlantısı (İsteğe Bağlı)',
+        lblChannel: 'Gönderim Kanalı',
+        chAll: 'Uygulama İçi + Push + E-posta',
+        chAppPush: 'Uygulama İçi + Anlık Push Bildirimi',
+        chInApp: 'Sadece Uygulama İçi Bildirim Çubuğu',
+        lblPinBanner: 'Alıcı panelinin en üstünde sabit duyuru olarak sabitle (Pinned)',
+        btnSaveDraft: 'Taslak Kaydet',
+        btnSendNow: 'Bildirimi Şimdi Gönder',
+        // Preview
+        previewHeading: 'Canlı Bildirim Önizlemesi',
+        previewNow: 'Şimdi',
+        prevEstRecipients: 'Tahmini Alıcı Sayısı:',
+        prevChannelLabel: 'Teslimat Kanalları:',
+        quickTemplatesTitle: 'Hızlı Hazır Şablonlar:',
+        tplStudentOffer: '🎓 Öğrenci İndirim Duyurusu',
+        tplMerchantPromo: '🏪 Satıcı Bilgilendirmesi',
+        tplSystemUpdate: '🚀 Genel Platform Güncellemesi',
+        // History
+        historyHeading: 'Gönderilen ve Gelen Bildirim Geçmişi',
+        historySub: 'Gönderim durumunu, okunma oranını ve hedef kitleyi takip edin veya yeniden gönderin',
+        btnMarkAllRead: 'Tümünü Okundu İşaretle',
+        phHistSearch: 'Başlık, içerik veya #NTF numarası ile ara...',
+        fltAllAudience: 'Tüm Hedef Kitleler',
+        fltUsersOnly: 'Sadece Kullanıcılar (Users)',
+        fltMerchantsOnly: 'Sadece Satıcılar (Merchants)',
+        fltBoth: 'Her İkisi Birlikte (Both)',
+        fltAllTypes: 'Tüm Türler',
+        fltAllStatus: 'Tüm Durumlar',
+        stSent: 'Gönderildi (Sent)',
+        stUnread: 'Okunmadı (Unread)',
+        stDraft: 'Taslak (Draft)',
+        btnResend: 'Yeniden Gönder',
+        btnToggleRead: 'Okundu İşaretle',
+        btnDelete: 'Sil',
+        emptyNotifTitle: 'Eşleşen bildirim veya duyuru bulunamadı',
+        emptyNotifDesc: 'Arama filtrelerini değiştirin veya yukarıdan yeni bir bildirim gönderin.',
+        footerText: '© 2026 RotaSmart — Bildirim ve Duyuru Yönetim Merkezi'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Notifications & Announcements Center',
+        pageSubtitle: 'Broadcast announcements and targeted push alerts to users, merchants, or both',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnQuickCompose: 'New Notification',
+        btnExport: 'Export Log',
+        // Stats
+        statTotalSent: 'Total Notifications & Broadcasts',
+        statBroadcasts: 'Public Announcements',
+        statAlerts: 'System Alerts',
+        statAudienceReach: 'Total Targeted Recipients',
+        statToUsers: 'To Users Only',
+        statToMerchants: 'To Merchants / Both',
+        statOpenRate: 'Read & Open Rate',
+        statVerifiedRead: 'Opened',
+        statUnreadAdmin: 'Unread Notifications',
+        statPushEnabled: 'Instant Push + In-App',
+        statPinnedCount: 'Active Pinned Banners',
+        statScheduled: 'Active Broadcasts',
+        statDrafts: 'Saved Drafts',
+        // Composer
+        composerHeading: 'Compose & Dispatch Notification / Announcement',
+        composerSub: 'Select target audience precisely and broadcast immediately or save as draft',
+        btnClearForm: 'Clear Form',
+        lblTargetAudience: '1. Target Audience (Who receives this?) *',
+        audUsersTitle: 'Users Only',
+        audUsersDesc: 'Registered students & travelers',
+        audMerchantsTitle: 'Merchants Only',
+        audMerchantsDesc: 'Housing, tours & transport partners',
+        audBothTitle: 'Both (Users & Merchants)',
+        audBothDesc: 'Platform-wide broadcast to everyone',
+        lblNotifType: 'Notification / Announcement Type *',
+        typeAnnouncement: '📢 General Announcement',
+        typePromo: '🎁 Promotional Offer & Discounts',
+        typeSystem: '⚙️ System Update / Maintenance',
+        typeAlert: '⚠️ Admin Alert / Policy Notice',
+        lblSpecificRecipient: 'Specific Recipient (Optional)',
+        phSpecificRecipient: 'Leave blank for broadcast or enter Email / #ID...',
+        lblNotifTitle: 'Notification or Announcement Title *',
+        phNotifTitle: 'e.g., 20% off student housing bookings in Istanbul this week!',
+        lblNotifBody: 'Detailed Message Content *',
+        phNotifBody: 'Write clear announcement details for users or merchants...',
+        lblActionUrl: 'Action Redirect URL (Optional)',
+        lblChannel: 'Delivery Channel',
+        chAll: 'In-App + Push + Email',
+        chAppPush: 'In-App + Instant Push Alert',
+        chInApp: 'In-App Notification Center Only',
+        lblPinBanner: 'Pin as featured announcement banner at top of dashboard',
+        btnSaveDraft: 'Save Draft',
+        btnSendNow: 'Send Notification Now',
+        // Preview
+        previewHeading: 'Live Notification Preview',
+        previewNow: 'Just now',
+        prevEstRecipients: 'Estimated Recipients:',
+        prevChannelLabel: 'Delivery Channels:',
+        quickTemplatesTitle: 'Quick Ready Templates:',
+        tplStudentOffer: '🎓 Student Discount Promo',
+        tplMerchantPromo: '🏪 Merchant Notice',
+        tplSystemUpdate: '🚀 Platform Update',
+        // History
+        historyHeading: 'Dispatched & Incoming Notifications Log',
+        historySub: 'Track delivery status, open rates, target groups, or re-send any announcement',
+        btnMarkAllRead: 'Mark All as Read',
+        phHistSearch: 'Search title, message, or #NTF ID...',
+        fltAllAudience: 'All Target Audiences',
+        fltUsersOnly: 'Users Only',
+        fltMerchantsOnly: 'Merchants Only',
+        fltBoth: 'Both (Users & Merchants)',
+        fltAllTypes: 'All Types',
+        fltAllStatus: 'All Statuses',
+        stSent: 'Sent',
+        stUnread: 'Unread',
+        stDraft: 'Draft',
+        btnResend: 'Re-send',
+        btnToggleRead: 'Mark Read',
+        btnDelete: 'Delete',
+        emptyNotifTitle: 'No matching notifications or announcements found',
+        emptyNotifDesc: 'Adjust your search filters or dispatch a new notification above.',
+        footerText: '© 2026 RotaSmart — Notifications & Broadcast Management Center'
+      }
+    };
+
+    /* =========================================================================
+       2. STATE & SEED DATA
+       ========================================================================= */
+    const API_BASE = (typeof RotaSmartApi !== 'undefined' && RotaSmartApi.baseUrl)
+      ? `${RotaSmartApi.baseUrl}/api`
+      : '/api';
+
+    const seedNotifications = [
+      {
+        id: 'NTF-905',
+        audience: 'both',
+        type: 'announcement',
+        title: 'إطلاق التحديث الجديد لنظام الحجوزات الفورية والفواتير الذكية في RotaSmart',
+        body: 'تم تفعيل ميزة تأكيد الحجز الفوري وإصدار الفواتير الإلكترونية لجميع الطلاب والتجار الشركاء في إسطنبول وأنقرة.',
+        channel: 'all_channels',
+        pinned: true,
+        status: 'sent',
+        unread: false,
+        recipientsCount: 1580,
+        openRate: 84,
+        link: 'https://rotasmart.app/updates',
+        createdAt: '2026-11-26 19:45'
+      },
+      {
+        id: 'NTF-904',
+        audience: 'users',
+        type: 'promo',
+        title: 'خصم طلابي حصري 20% على السكن الطلابي وخدمات النقل من المطار',
+        body: 'استخدم بطاقتك الجامعية الموثقة للحصول على خصومات فورية لدى أكثر من 45 شريكاً معتمداً في إسطنبول.',
+        channel: 'in_app_push',
+        pinned: true,
+        status: 'sent',
+        unread: false,
+        recipientsCount: 1240,
+        openRate: 79,
+        link: 'https://rotasmart.app/student-deals',
+        createdAt: '2026-11-25 14:20'
+      },
+      {
+        id: 'NTF-903',
+        audience: 'merchants',
+        type: 'alert',
+        title: 'تنبيه للتجار: تحديث سياسة توثيق العروض ونسب الخصم الطلابي',
+        body: 'يرجى من جميع التجار مراجعة أسعار العروض المنشورة والتأكد من مطابقة نسبة الخصم الطلابي المعلنة لتجنب تعليق الإعلان.',
+        channel: 'all_channels',
+        pinned: false,
+        status: 'sent',
+        unread: true,
+        recipientsCount: 340,
+        openRate: 91,
+        link: '',
+        createdAt: '2026-11-24 11:10'
+      },
+      {
+        id: 'NTF-902',
+        audience: 'merchants',
+        type: 'system',
+        title: 'طلب جديد بانتظار المراجعة: شقة طلابية في منطقة أفجلار',
+        body: 'قام التاجر Istanbul Stay Student Suites بإضافة عرض جديد يتطلب مراجعة واعتماد الإدارة.',
+        channel: 'in_app',
+        pinned: false,
+        status: 'sent',
+        unread: true,
+        recipientsCount: 1,
+        openRate: 100,
+        link: 'post.html',
+        createdAt: '2026-11-23 16:05'
+      },
+      {
+        id: 'NTF-901',
+        audience: 'both',
+        type: 'announcement',
+        title: 'مسودة: حملة عروض نهاية الفصل الدراسي للطلاب الدوليين',
+        body: 'باقات سياحية ورحلات إلى سبانجا وبورصة بأسعار مخفضة للطلاب المسجلين.',
+        channel: 'in_app_push',
+        pinned: false,
+        status: 'draft',
+        unread: false,
+        recipientsCount: 1580,
+        openRate: 0,
+        link: '',
+        createdAt: '2026-11-22 10:30'
+      }
+    ];
+
+    let notificationsList = [];
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'ar';
+    if (!i18n[currentLang]) currentLang = 'ar';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.ar[key] || key;
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'ar';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      updateLivePreview();
+      renderNotificationsList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       4. LOAD & SAVE NOTIFICATIONS (API + LOCAL CACHE)
+       ========================================================================= */
+    function saveNotificationsCache() {
+      localStorage.setItem('rotasmart_admin_notifications', JSON.stringify(notificationsList));
+    }
+
+    async function loadNotifications() {
+      try {
+        const res = await fetch(`${API_BASE}/notifications`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.notifications) && data.notifications.length) {
+          notificationsList = data.notifications;
+          saveNotificationsCache();
+          updateStats();
+          renderNotificationsList();
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const cached = JSON.parse(localStorage.getItem('rotasmart_admin_notifications') || 'null');
+        notificationsList = Array.isArray(cached) && cached.length ? cached : seedNotifications;
+      } catch (_) {
+        notificationsList = seedNotifications;
+      }
+      updateStats();
+      renderNotificationsList();
+    }
+
+    /* =========================================================================
+       5. ANALYTICS & PERCENTAGES
+       ========================================================================= */
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function updateStats() {
+      const total = notificationsList.length;
+      const announcementsCount = notificationsList.filter(n => n.type === 'announcement' || n.type === 'promo').length;
+      const alertsCount = total - announcementsCount;
+
+      const usersOnly = notificationsList.filter(n => n.audience === 'users').length;
+      const merchantsOrBoth = notificationsList.filter(n => n.audience === 'merchants' || n.audience === 'both').length;
+      const totalReach = notificationsList.reduce((acc, n) => acc + (Number(n.recipientsCount) || 0), 0);
+
+      const sentItems = notificationsList.filter(n => n.status === 'sent');
+      const avgOpenRate = sentItems.length
+        ? Math.round(sentItems.reduce((acc, n) => acc + (Number(n.openRate) || 75), 0) / sentItems.length)
+        : 0;
+      const unreadCount = notificationsList.filter(n => n.unread).length;
+      const pushCount = notificationsList.filter(n => n.channel !== 'in_app').length;
+
+      const pinnedCount = notificationsList.filter(n => n.pinned).length;
+      const draftsCount = notificationsList.filter(n => n.status === 'draft').length;
+
+      // Card 1
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-announcements').textContent = announcementsCount;
+      document.getElementById('st-alerts').textContent = alertsCount;
+      const annPct = calcPct(announcementsCount, total);
+      const altPct = calcPct(alertsCount, total);
+      document.getElementById('st-announcements-pct').textContent = `(${annPct})`;
+      document.getElementById('st-alerts-pct').textContent = `(${altPct})`;
+      document.getElementById('bar-announcements').style.width = total ? annPct : '50%';
+      document.getElementById('bar-alerts').style.width = total ? altPct : '50%';
+
+      // Card 2
+      document.getElementById('st-reach').textContent = totalReach.toLocaleString();
+      document.getElementById('st-users-count').textContent = usersOnly;
+      document.getElementById('st-users-pct').textContent = `(${calcPct(usersOnly, total)})`;
+      document.getElementById('st-merchants-both-count').textContent = merchantsOrBoth;
+      document.getElementById('st-merchants-both-pct').textContent = `(${calcPct(merchantsOrBoth, total)})`;
+
+      // Card 3
+      document.getElementById('st-open-rate').textContent = `${avgOpenRate}%`;
+      document.getElementById('st-unread').textContent = unreadCount;
+      document.getElementById('st-push-count').textContent = pushCount;
+
+      // Card 4
+      document.getElementById('st-pinned').textContent = pinnedCount;
+      document.getElementById('st-pinned-pct').textContent = calcPct(pinnedCount, total);
+      document.getElementById('st-scheduled').textContent = sentItems.length;
+      document.getElementById('st-drafts').textContent = draftsCount;
+    }
+
+    /* =========================================================================
+       6. COMPOSER & LIVE PREVIEW LOGIC
+       ========================================================================= */
+    function selectAudience(aud, btn) {
+      document.getElementById('comp-audience').value = aud;
+      document.querySelectorAll('.target-card').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      updateLivePreview();
+    }
+
+    function getAudienceMeta(aud) {
+      if (aud === 'merchants') {
+        return {
+          label: currentLang === 'ar' ? 'التجار فقط' : currentLang === 'tr' ? 'Sadece Satıcılar' : 'Merchants Only',
+          badgeClass: 'bg-amber-500/20 text-amber-200 border-amber-400/35',
+          estCount: 340,
+          estText: currentLang === 'ar' ? '340 تاجر وشريك' : currentLang === 'tr' ? '340 Satıcı & Ortak' : '340 Merchants'
+        };
+      }
+      if (aud === 'both') {
+        return {
+          label: currentLang === 'ar' ? 'الجميع (مستخدمون + تجار)' : currentLang === 'tr' ? 'Her İkisi (Tümü)' : 'Both (Users & Merchants)',
+          badgeClass: 'bg-purpleAccent/30 text-lavender border-purpleBright/45',
+          estCount: 1580,
+          estText: currentLang === 'ar' ? '1,580 مستخدم وتاجر' : currentLang === 'tr' ? '1.580 Kullanıcı & Satıcı' : '1,580 Users & Merchants'
+        };
+      }
+      return {
+        label: currentLang === 'ar' ? 'المستخدمون فقط' : currentLang === 'tr' ? 'Sadece Kullanıcılar' : 'Users Only',
+        badgeClass: 'bg-sky-500/20 text-sky-200 border-sky-400/35',
+        estCount: 1240,
+        estText: currentLang === 'ar' ? '1,240 مستخدم مسجل' : currentLang === 'tr' ? '1.240 Kayıtlı Kullanıcı' : '1,240 Registered Users'
+      };
+    }
+
+    function updateLivePreview() {
+      const aud = document.getElementById('comp-audience').value;
+      const type = document.getElementById('comp-type').value;
+      const specific = document.getElementById('comp-specific').value.trim();
+      const title = document.getElementById('comp-title').value.trim();
+      const body = document.getElementById('comp-body').value.trim();
+      const link = document.getElementById('comp-link').value.trim();
+      const channel = document.getElementById('comp-channel').value;
+      const pinned = document.getElementById('comp-pin').checked;
+
+      const meta = getAudienceMeta(aud);
+      const badge = document.getElementById('previewAudienceBadge');
+      badge.textContent = specific ? `${meta.label} (${specific})` : meta.label;
+      badge.className = `text-[10px] font-black px-2.5 py-1 rounded-full border ${meta.badgeClass}`;
+
+      const typeMap = {
+        announcement: t('typeAnnouncement'),
+        promo: t('typePromo'),
+        system: t('typeSystem'),
+        alert: t('typeAlert')
+      };
+      document.getElementById('previewTypeTag').textContent = typeMap[type] || type;
+
+      document.getElementById('previewTitle').textContent = title || (
+        currentLang === 'ar' ? 'عنوان الإشعار سيظهر هنا بشكل مباشر...' :
+        currentLang === 'tr' ? 'Bildirim başlığı burada canlı görünecek...' :
+        'Notification title will appear live here...'
+      );
+      document.getElementById('previewBody').textContent = body || (
+        currentLang === 'ar' ? 'اكتب نص الإشعار أو الإعلان في النموذج المجاور لمعاينة طريقة ظهوره للمستخدمين والتجار.' :
+        currentLang === 'tr' ? 'Kullanıcılara ve satıcılara nasıl görüneceğini önizlemek için mesaj metnini yazın.' :
+        'Type your notification message on the left to preview how recipients see it.'
+      );
+
+      document.getElementById('previewPinIcon').classList.toggle('hidden', !pinned);
+
+      const linkBox = document.getElementById('previewLinkBox');
+      if (link) {
+        linkBox.classList.remove('hidden');
+        document.getElementById('previewLinkText').textContent = link;
+      } else {
+        linkBox.classList.add('hidden');
+      }
+
+      document.getElementById('previewEstCount').textContent = specific ? `1 (${specific})` : meta.estText;
+
+      const chMap = {
+        all_channels: t('chAll'),
+        in_app_push: t('chAppPush'),
+        in_app: t('chInApp')
+      };
+      document.getElementById('previewChannelLabel').textContent = chMap[channel] || channel;
+    }
+
+    function applyQuickTemplate(tplKey) {
+      if (tplKey === 'student_offer') {
+        selectAudience('users', document.querySelectorAll('.target-card')[0]);
+        document.getElementById('comp-type').value = 'promo';
+        document.getElementById('comp-title').value = currentLang === 'ar'
+          ? '🎓 خصم 25% للطلاب على السكن والمواصلات لفترة محدودة!'
+          : currentLang === 'tr'
+          ? '🎓 Öğrencilere Özel Konaklama ve Transferde %25 İndirim!'
+          : '🎓 Exclusive 25% Student Discount on Housing & Airport Transfers!';
+        document.getElementById('comp-body').value = currentLang === 'ar'
+          ? 'احجز الآن عبر منصة RotaSmart واستفد من عروض التجار المعتمدين بخصومات طلابية فورية.'
+          : currentLang === 'tr'
+          ? 'RotaSmart üzerinden onaylı satıcı tekliflerinden anında öğrenci indirimiyle yararlanın.'
+          : 'Book now via RotaSmart and enjoy instant student discounts from verified merchants.';
+        document.getElementById('comp-pin').checked = true;
+      } else if (tplKey === 'merchant_promo') {
+        selectAudience('merchants', document.querySelectorAll('.target-card')[1]);
+        document.getElementById('comp-type').value = 'announcement';
+        document.getElementById('comp-title').value = currentLang === 'ar'
+          ? '🏪 دعوة للتجار: أضف عروضك الطلابية لزيادة حجوزاتك هذا الشهر'
+          : currentLang === 'tr'
+          ? '🏪 Satıcılara Özel: Öğrenci İndirimi Ekleyerek Görünürlüğünüzü Artırın'
+          : '🏪 Merchant Notice: Boost Bookings by Adding Student Discount Offers';
+        document.getElementById('comp-body').value = currentLang === 'ar'
+          ? 'العروض التي تتضمن خصماً للطلاب تحصل على ظهور مضاعف في الصفحة الرئيسية وتنبيهات فورية.'
+          : currentLang === 'tr'
+          ? 'Öğrenci indirimi içeren ilanlar ana sayfada öne çıkarılır ve öğrencilere bildirim gönderilir.'
+          : 'Listings with student discounts receive featured placement and push alerts to students.';
+        document.getElementById('comp-pin').checked = false;
+      } else {
+        selectAudience('both', document.querySelectorAll('.target-card')[2]);
+        document.getElementById('comp-type').value = 'system';
+        document.getElementById('comp-title').value = currentLang === 'ar'
+          ? '🚀 تحديث جديد في RotaSmart: تحسين سرعة الدفع والتواصل المباشر'
+          : currentLang === 'tr'
+          ? '🚀 RotaSmart Güncellemesi: Daha Hızlı Ödeme ve Anlık Mesajlaşma'
+          : '🚀 RotaSmart Update: Faster Checkout & Direct Messaging';
+        document.getElementById('comp-body').value = currentLang === 'ar'
+          ? 'تم تحسين تجربة الاستخدام لكل من المستخدمين والتجار لضمان حجز آمن وسريع على مدار الساعة.'
+          : currentLang === 'tr'
+          ? 'Hem kullanıcılar hem de satıcılar için 7/24 güvenli rezervasyon deneyimi iyileştirildi.'
+          : 'We upgraded the experience for both users and merchants for seamless 24/7 bookings.';
+        document.getElementById('comp-pin').checked = true;
+      }
+      updateLivePreview();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetComposer() {
+      document.getElementById('comp-title').value = '';
+      document.getElementById('comp-body').value = '';
+      document.getElementById('comp-specific').value = '';
+      document.getElementById('comp-link').value = '';
+      document.getElementById('comp-pin').checked = false;
+      updateLivePreview();
+    }
+
+    function scrollToComposer() {
+      document.getElementById('composerSection')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('comp-title')?.focus();
+    }
+
+    async function dispatchRecord(statusMode) {
+      const title = document.getElementById('comp-title').value.trim();
+      const body = document.getElementById('comp-body').value.trim();
+      if (!title || !body) {
+        showToast(currentLang === 'ar' ? 'يرجى إدخال عنوان ونص الإشعار أولاً' : 'Please enter notification title and message');
+        return;
+      }
+
+      const audience = document.getElementById('comp-audience').value;
+      const specific = document.getElementById('comp-specific').value.trim();
+      const meta = getAudienceMeta(audience);
+
+      const newRecord = {
+        id: 'NTF-' + Math.floor(910 + Math.random() * 890),
+        audience,
+        specificRecipient: specific,
+        type: document.getElementById('comp-type').value,
+        title,
+        body,
+        channel: document.getElementById('comp-channel').value,
+        pinned: document.getElementById('comp-pin').checked,
+        status: statusMode,
+        unread: false,
+        recipientsCount: specific ? 1 : meta.estCount,
+        openRate: statusMode === 'sent' ? Math.floor(72 + Math.random() * 22) : 0,
+        link: document.getElementById('comp-link').value.trim(),
+        createdAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
+      };
+
+      try {
+        await fetch(`${API_BASE}/notifications`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newRecord)
+        });
+      } catch (_) {}
+
+      notificationsList.unshift(newRecord);
+      saveNotificationsCache();
+      updateStats();
+      renderNotificationsList();
+      resetComposer();
+
+      showToast(
+        statusMode === 'draft'
+          ? (currentLang === 'ar' ? 'تم حفظ الإشعار كمسودة بنجاح' : 'Saved as draft')
+          : (currentLang === 'ar' ? `تم إرسال الإشعار بنجاح إلى (${meta.label})!` : `Notification dispatched to ${meta.label}!`)
+      );
+    }
+
+    function handleDispatchNotification(e) {
+      e.preventDefault();
+      dispatchRecord('sent');
+    }
+
+    function saveAsDraft() {
+      dispatchRecord('draft');
+    }
+
+    /* =========================================================================
+       7. RENDER & FILTER NOTIFICATIONS LOG
+       ========================================================================= */
+    function renderNotificationsList() {
+      const feed = document.getElementById('notificationsFeed');
+      const emptyState = document.getElementById('emptyNotifState');
+
+      const search = (document.getElementById('hist-search')?.value || '').trim().toLowerCase();
+      const audFilter = document.getElementById('hist-audience')?.value || 'all';
+      const typeFilter = document.getElementById('hist-type')?.value || 'all';
+      const statusFilter = document.getElementById('hist-status')?.value || 'all';
+
+      const filtered = notificationsList.filter(n => {
+        const hay = [n.id, n.title, n.body, n.specificRecipient].filter(Boolean).join(' ').toLowerCase();
+        const matchSearch = !search || hay.includes(search);
+        const matchAud = audFilter === 'all' || n.audience === audFilter;
+        const matchType = typeFilter === 'all' || n.type === typeFilter;
+        const matchStatus = statusFilter === 'all'
+          || (statusFilter === 'unread' && n.unread)
+          || (statusFilter !== 'unread' && n.status === statusFilter);
+        return matchSearch && matchAud && matchType && matchStatus;
+      });
+
+      emptyState.classList.toggle('hidden', filtered.length > 0);
+      if (!filtered.length) {
+        feed.innerHTML = '';
+        return;
+      }
+
+      feed.innerHTML = filtered.map(n => {
+        const meta = getAudienceMeta(n.audience);
+        const typeLabelMap = {
+          announcement: t('typeAnnouncement'),
+          promo: t('typePromo'),
+          system: t('typeSystem'),
+          alert: t('typeAlert')
+        };
+
+        const statusBadge = n.status === 'draft'
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gray-500/20 text-gray-300 border border-gray-400/30">${t('stDraft')}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/35">${t('stSent')}</span>`;
+
+        return `
+        <article class="ios-card p-4 sm:p-5 rounded-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${n.unread ? 'border-purpleBright/60 bg-purpleAccent/[0.08]' : ''}">
+          <div class="space-y-2 flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[11px] font-black text-gray-400">#${n.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border ${meta.badgeClass}">${meta.label}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-gray-200">${typeLabelMap[n.type] || n.type}</span>
+              ${statusBadge}
+              ${n.pinned ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35">📌 PINNED</span>` : ''}
+              ${n.unread ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-200 border border-rose-400/40">NEW</span>` : ''}
+            </div>
+
+            <h3 class="font-black text-white text-sm sm:text-base">${n.title}</h3>
+            <p class="text-xs text-gray-300 leading-relaxed">${n.body}</p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-gray-400">
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-lavender"></i> ${n.createdAt}</span>
+              <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-sky-300"></i> ${(Number(n.recipientsCount) || 0).toLocaleString()}</span>
+              ${n.status === 'sent' ? `<span class="flex items-center gap-1 text-emeraldAccent font-bold"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${n.openRate || 0}%</span>` : ''}
+              ${n.link ? `<a href="${n.link}" target="_blank" class="text-lavender hover:underline flex items-center gap-1 font-mono"><i data-lucide="link" class="w-3 h-3"></i> ${n.link}</a>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap lg:flex-col items-center lg:items-end justify-end gap-2 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-white/10">
+            <button type="button" onclick="resendNotification('${n.id}')" class="px-3 py-1.5 rounded-xl bg-purpleAccent/25 text-lavender hover:bg-purpleAccent hover:text-white border border-purpleBright/35 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+              <span>${t('btnResend')}</span>
+            </button>
+
+            ${n.unread ? `
+            <button type="button" onclick="markOneRead('${n.id}')" class="px-3 py-1.5 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink border border-emeraldAccent/35 text-xs font-extrabold transition">
+              ${t('btnToggleRead')}
+            </button>` : ''}
+
+            <button type="button" onclick="deleteNotification('${n.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white border border-rose-400/35 text-xs font-extrabold flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>${t('btnDelete')}</span>
+            </button>
+          </div>
+        </article>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resendNotification(id) {
+      const item = notificationsList.find(n => n.id === id);
+      if (!item) return;
+      const copy = {
+        ...item,
+        id: 'NTF-' + Math.floor(910 + Math.random() * 890),
+        status: 'sent',
+        unread: false,
+        createdAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
+      };
+      notificationsList.unshift(copy);
+      saveNotificationsCache();
+      updateStats();
+      renderNotificationsList();
+      showToast(currentLang === 'ar' ? 'تمت إعادة إرسال الإشعار بنجاح!' : 'Notification re-sent successfully!');
+    }
+
+    function markOneRead(id) {
+      const item = notificationsList.find(n => n.id === id);
+      if (item) item.unread = false;
+      saveNotificationsCache();
+      updateStats();
+      renderNotificationsList();
+    }
+
+    function markAllAsRead() {
+      notificationsList.forEach(n => n.unread = false);
+      saveNotificationsCache();
+      updateStats();
+      renderNotificationsList();
+      showToast(currentLang === 'ar' ? 'تم تحديد جميع الإشعارات كمقروءة' : 'All notifications marked as read');
+    }
+
+    function deleteNotification(id) {
+      notificationsList = notificationsList.filter(n => n.id !== id);
+      saveNotificationsCache();
+      updateStats();
+      renderNotificationsList();
+      showToast(currentLang === 'ar' ? 'تم حذف الإشعار' : 'Notification deleted');
+    }
+
+    function exportNotificationsCSV() {
+      let csv = 'ID,Audience,Type,Title,Status,Recipients,OpenRatePct,Pinned,CreatedAt\n';
+      notificationsList.forEach(n => {
+        csv += `"${n.id}","${n.audience}","${n.type}","${(n.title || '').replace(/"/g, '""')}","${n.status}","${n.recipientsCount || 0}","${n.openRate || 0}","${n.pinned}","${n.createdAt}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_notifications_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden');
+      clearTimeout(window.notifToastTimer);
+      window.notifToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      loadNotifications();
+    });
+  </script>
+</body>
+</html>

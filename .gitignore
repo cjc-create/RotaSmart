@@ -1,0 +1,6 @@
+node_modules/
+server/private/
+server/data/sessions.json
+.env
+.env.*
+!.env.example

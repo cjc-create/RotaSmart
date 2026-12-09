@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0D0E17">
+  <title data-i18n="pageTitle">RotaSmart | Akıllı Seyahat, Yaşam ve Hizmet Portalı</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0D0E17',
+            inkCard: '#161826',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0D0E17;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================
+       1. SEAMLESS ENTRY UNVEIL & PORTAL EXIT TRANSITION
+       ========================================================= */
+    #entryVeil {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    #entryVeil.unveiled {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+    }
+
+    #portalCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #portalCurtain.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    #portalCircle {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 60px rgba(151, 113, 240, 0.65);
+    }
+
+    #portalCurtain.active #portalCircle {
+      transform: translate(-50%, -50%) scale(160);
+    }
+
+    #portalContent {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      transition: opacity 0.32s ease 0.14s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.14s;
+    }
+
+    #portalCurtain.active #portalContent {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes logoPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .portal-logo-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 1.65rem;
+      border: 2px solid rgba(216, 203, 255, 0.65);
+      animation: logoPulseRing 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* =========================================================
+       2. AURORA BACKGROUND + CURSOR LIGHT (60FPS)
+       ========================================================= */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #1c1836 0%, #0D0E17 72%);
+    }
+
+    #cursorSpotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 580px;
+      height: 580px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.15) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .aurora-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 82%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 680px;
+      height: 680px;
+      top: -220px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(121, 86, 216, 0.34) 0%, rgba(121, 86, 216, 0) 70%);
+      animation: orbitFloat1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      top: 38%;
+      left: -180px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+      animation: orbitFloat2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 550px;
+      height: 550px;
+      bottom: -160px;
+      right: 12%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.24) 0%, rgba(151, 113, 240, 0) 70%);
+      animation: orbitFloat3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbitFloat1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-90px, 70px, 0) scale(1.12); }
+    }
+    @keyframes orbitFloat2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(110px, -60px, 0) scale(1.15); }
+    }
+    @keyframes orbitFloat3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-70px, -80px, 0) scale(1.08); }
+    }
+
+    /* =========================================================
+       3. GLASS SURFACES, CARD SPOTLIGHT & STAGGER REVEAL
+       ========================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(34, 32, 49, 0.65), rgba(49, 38, 76, 0.45) 50%, rgba(22, 23, 34, 0.78));
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Mouse-tracking Spotlight Card Effect */
+    .spotlight-card {
+      position: relative;
+      --spot-x: 50%;
+      --spot-y: 50%;
+    }
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(360px circle at var(--spot-x) var(--spot-y), rgba(216, 203, 255, 0.13), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .offer-card-compact {
+      border-radius: 20px;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.32s ease,
+                  border-color 0.28s ease;
+      overflow: hidden;
+    }
+
+    .offer-card-compact:hover {
+      transform: translateY(-6px) scale(1.012);
+      box-shadow: 0 22px 48px rgba(6, 7, 15, 0.75), 0 0 28px rgba(121, 86, 216, 0.34);
+      border-color: rgba(216, 203, 255, 0.56);
+    }
+
+    .offer-card-compact:active {
+      transform: translateY(-2px) scale(0.992);
+    }
+
+    .stat-card-luxe {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .stat-card-luxe:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 16px 36px rgba(6, 7, 15, 0.5), 0 0 22px rgba(121, 86, 216, 0.2);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    @keyframes cardCascadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .cascade-item {
+      opacity: 0;
+      animation: cardCascadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================================
+       4. LIVE TYPING, DELETING & UNIVERSAL INPUT ANIMATIONS
+       ========================================================= */
+    .ios-input-field {
+      position: relative;
+      background: rgba(18, 19, 30, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: border-color 0.24s ease,
+                  box-shadow 0.24s ease,
+                  background-color 0.24s ease,
+                  transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.42);
+      background: rgba(20, 21, 34, 0.88);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(20, 21, 34, 0.96);
+      border-color: rgba(151, 113, 240, 0.9);
+      box-shadow: 0 0 0 3.5px rgba(121, 86, 216, 0.28), 0 10px 26px rgba(121, 86, 216, 0.22);
+      transform: translateY(-1.5px);
+    }
+
+    .ios-input-field::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #7956D8, #D8CBFF, #10B981);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .ios-input-field:focus-within::after,
+    .ios-input-field:focus::after {
+      transform: scaleX(1);
+    }
+
+    .field-icon {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease;
+    }
+    .ios-input-field:focus-within .field-icon {
+      color: #ffffff;
+      transform: scale(1.16) rotate(-5deg);
+      filter: drop-shadow(0 0 8px rgba(151, 113, 240, 0.8));
+    }
+
+    /* File Upload Input Animation */
+    .ios-file-field {
+      transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.24s ease;
+    }
+    .ios-file-field:hover {
+      border-color: rgba(151, 113, 240, 0.6);
+      background-color: rgba(121, 86, 216, 0.12);
+      transform: translateY(-1px);
+    }
+    .ios-file-field.file-selected {
+      border-color: rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    @keyframes keystrokeInsert {
+      0% { transform: translateY(-1.5px) scale(1); }
+      45% { transform: translateY(-2px) scale(1.008); border-color: rgba(16, 185, 129, 0.85); box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.2); }
+      100% { transform: translateY(-1.5px) scale(1); }
+    }
+    @keyframes iconKeyPop {
+      0% { transform: scale(1.16) rotate(0deg); }
+      45% { transform: scale(1.32) rotate(-12deg); color: #10B981; }
+      100% { transform: scale(1.16) rotate(0deg); }
+    }
+
+    .ios-input-field.is-typing {
+      animation: keystrokeInsert 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-input-field.is-typing .field-icon {
+      animation: iconKeyPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes keystrokeDelete {
+      0% { transform: translateX(0) translateY(-1.5px); }
+      30% { transform: translateX(-2.5px) translateY(-1.5px); border-color: rgba(244, 63, 94, 0.78); box-shadow: 0 0 0 3.5px rgba(244, 63, 94, 0.18); }
+      70% { transform: translateX(2px) translateY(-1.5px); }
+      100% { transform: translateX(0) translateY(-1.5px); }
+    }
+    @keyframes iconDeleteShake {
+      0% { transform: scale(1.16) rotate(0deg); }
+      35% { transform: scale(0.92) rotate(14deg); color: #fb7185; }
+      100% { transform: scale(1.16) rotate(0deg); }
+    }
+
+    .ios-input-field.is-deleting {
+      animation: keystrokeDelete 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-input-field.is-deleting .field-icon {
+      animation: iconDeleteShake 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       5. LIQUID SLIDING NAVIGATION BAR & VIEW TRANSITIONS
+       ========================================================= */
+    #mainNavBar {
+      position: relative;
+    }
+
+    #navGlider {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 0;
+      border-radius: 0.85rem;
+      background: linear-gradient(135deg, #6E48D3 0%, #9771F0 100%);
+      box-shadow: 0 6px 20px rgba(121, 86, 216, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, width;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      transition: color 0.22s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tab-btn:hover {
+      transform: translateY(-1px);
+    }
+    .tab-btn:active {
+      transform: scale(0.94);
+    }
+    .tab-btn i {
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tab-btn:hover i {
+      transform: scale(1.14) rotate(5deg);
+    }
+    .tab-btn.active i {
+      transform: scale(1.2) rotate(-6deg);
+    }
+
+    @keyframes tabViewReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.988); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tab-view-enter {
+      animation: tabViewReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================================
+       6. CINEMATIC CLICK RIPPLES, LUXE BUTTONS & DROPDOWNS
+       ========================================================= */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .click-ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.62) 0%, rgba(216, 203, 255, 0.26) 55%, transparent 75%);
+      transform: scale(0);
+      animation: cinemaRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes cinemaRipple {
+      0% { transform: scale(0); opacity: 0.92; }
+      100% { transform: scale(3.3); opacity: 0; }
+    }
+
+    .btn-luxe {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6E48D3 0%, #8E65F2 50%, #7956D8 100%);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 26px rgba(121, 86, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-position 0.4s ease;
+      will-change: transform;
+    }
+
+    .btn-luxe::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-luxe:hover {
+      background-position: 100% 50%;
+      transform: translateY(-2.5px) scale(1.015);
+      box-shadow: 0 16px 34px rgba(138, 99, 242, 0.6), 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-luxe:hover::before {
+      transform: translateX(130%);
+    }
+
+    .btn-luxe:active {
+      transform: translateY(0) scale(0.95);
+    }
+
+    .btn-luxe i {
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-luxe:hover i {
+      transform: scale(1.16) rotate(-4deg);
+    }
+
+    .btn-glass-pill {
+      position: relative;
+      overflow: hidden;
+      background: rgba(28, 27, 43, 0.72);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-glass-pill:hover {
+      background: rgba(121, 86, 216, 0.24);
+      border-color: rgba(216, 203, 255, 0.52);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(121, 86, 216, 0.28);
+    }
+    .btn-glass-pill:active,
+    .btn-glass-pill.menu-active {
+      transform: scale(0.95);
+      border-color: #9771F0;
+      background: rgba(121, 86, 216, 0.3);
+    }
+
+    /* Animated Language, Notification & City Popups */
+    #languageMenu, #notif-popup {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.94);
+      transform-origin: top right;
+      pointer-events: none;
+      background: rgba(20, 19, 34, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.8), 0 0 26px rgba(121, 86, 216, 0.25);
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[dir="rtl"] #languageMenu,
+    html[dir="rtl"] #notif-popup {
+      transform-origin: top left;
+    }
+    #languageMenu.menu-open,
+    #notif-popup.menu-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    @keyframes dropdownSpring {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dropdown-pop {
+      animation: dropdownSpring 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Category Pills Spring */
+    .cat-pill {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease;
+    }
+    .cat-pill:hover {
+      transform: translateY(-2.5px) scale(1.02);
+    }
+    .cat-pill:active {
+      transform: scale(0.94);
+    }
+    .cat-pill i {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cat-pill:hover i {
+      transform: scale(1.18) rotate(-6deg);
+    }
+
+    /* Chat Message Bubble Entrance */
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .chat-msg-bubble {
+      animation: msgPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Animated Toast Entrance */
+    @keyframes toastPopIn {
+      0% { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-animate-in {
+      animation: toastPopIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .lang-fade [data-i18n] {
+      opacity: 0.25;
+      transition: opacity 0.12s ease;
+    }
+    [data-i18n] {
+      transition: opacity 0.2s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    :focus-visible { outline: 2px solid #d8cbff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      #entryVeil, #cursorSpotlight { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- SEAMLESS ENTRY UNVEIL -->
+  <div id="entryVeil" aria-hidden="true">
+    <div class="text-center">
+      <div class="relative mx-auto mb-4 w-16 h-16 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8"></i>
+      </div>
+      <div class="text-2xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARIO PORTAL TRANSITION WITH OFFICIAL ROTASMART LOGO -->
+  <div id="portalCurtain" aria-hidden="true">
+    <div id="portalCircle"></div>
+    <div id="portalContent" class="px-6">
+      <div class="relative mx-auto mb-5 w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8 sm:w-10 sm:h-10 animate-spin" style="animation-duration: 5s;"></i>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+      <p id="portalMessage" class="mt-2.5 text-xs sm:text-sm font-semibold text-lavender/90">
+        Yönlendiriliyor...
+      </p>
+    </div>
+  </div>
+
+  <!-- AMBIENT MOUSE CURSOR LIGHT -->
+  <div id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- LIGHTWEIGHT ANIMATED AURORA BACKGROUND -->
+  <div class="aurora-bg">
+    <div class="aurora-grid"></div>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-5">
+
+    <!-- HEADER / TOP NAVIGATION BAR -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#0f101a]/85">
+      <a href="dashboard.html" class="portal-trigger flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base sm:text-2xl font-black tracking-tight text-white leading-none">
+            Rota<span class="text-lavender">Smart</span>
+          </span>
+          <span class="hidden sm:block text-[10px] sm:text-xs font-bold text-lavender/90 uppercase tracking-wider mt-0.5" data-i18n="portalSubtitle">Küresel Seyahat & Yaşam Portalı</span>
+        </div>
+      </a>
+
+      <!-- Wallet Balance Pill -->
+      <div onclick="switchTab('wallet')" class="ripple-host hidden md:flex items-center gap-2.5 btn-glass-pill px-4 py-1.5 rounded-2xl border border-purpleAccent/50 cursor-pointer group">
+        <div class="w-7 h-7 rounded-xl bg-emeraldAccent/20 flex items-center justify-center text-emeraldAccent transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </div>
+        <div class="flex flex-col text-start">
+          <span class="text-[10px] text-gray-300 font-bold uppercase" data-i18n="walletBalance">Escrow Cüzdanı</span>
+          <span id="header-wallet-balance" class="text-xs font-black text-emeraldAccent">—</span>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); openWalletTopup(this);" class="ripple-host ms-1 w-6 h-6 rounded-lg bg-emeraldAccent text-ink font-bold hover:brightness-110 hover:scale-110 active:scale-90 flex items-center justify-center transition-all">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Notifications -->
+        <div class="relative" id="notifControl">
+          <button id="notifBellBtn" type="button" onclick="toggleNotificationsModal()" class="btn-glass-pill ripple-host w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white relative group">
+            <i data-lucide="bell" class="w-4 h-4 sm:w-5 sm:h-5 text-lavender transition-transform duration-200 group-hover:rotate-12"></i>
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-[10px] font-bold flex items-center justify-center text-white shadow-md animate-bounce">0</span>
+          </button>
+
+          <div id="notif-popup" class="absolute right-0 rtl:left-0 rtl:right-auto mt-2 w-80 sm:w-96 rounded-2xl p-4 z-[80] border border-purpleAccent/50 space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h4 class="text-xs font-extrabold text-white uppercase tracking-wider" data-i18n="notifications">Bildirimler</h4>
+              <button type="button" onclick="clearNotifications()" class="ripple-host rounded-lg px-2 py-1 text-[11px] font-bold text-lavender hover:bg-white/10 active:scale-95 transition" data-i18n="markRead">Tümünü Okundu İşaretle</button>
+            </div>
+            <div id="notif-list" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Language Selector Dropdown -->
+        <div id="languageControl" class="relative">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" aria-controls="languageMenu" aria-label="Choose language" data-i18n-aria-label="languageLabel" class="btn-glass-pill ripple-host rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender">
+            <i id="langGlobeIcon" data-lucide="globe" class="w-4 h-4 text-purpleBright flex-shrink-0 transition-transform duration-300"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-bold text-white">TR</span>
+            <i id="langChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[80] mt-2 min-w-40 rounded-2xl border border-purpleBright/40 p-1.5" role="group" aria-label="Language options">
+            <button type="button" data-lang-choice="tr" onclick="selectLanguage('tr')" class="ripple-host flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" data-lang-choice="ar" onclick="selectLanguage('ar')" class="ripple-host mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" data-lang-choice="en" onclick="selectLanguage('en')" class="ripple-host mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+
+        <!-- User Profile Avatar -->
+        <button type="button" onclick="switchTab('profile')" class="ripple-host flex items-center gap-2.5 ps-2 border-s border-white/10 group rounded-2xl active:scale-95 transition-transform">
+          <div id="header-user-avatar" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white font-extrabold text-sm shadow-md group-hover:scale-105 group-hover:rotate-3 transition-transform border border-purpleBright/40">
+            U
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- LIQUID SLIDING NAVIGATION TABS -->
+    <nav id="mainNavBar" class="relative z-20 ios-glass rounded-2xl p-1.5 flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto no-scrollbar border border-purpleAccent/30">
+      <div id="navGlider" aria-hidden="true"></div>
+
+      <button type="button" onclick="openListingsSection()" id="tab-btn-discovery" class="tab-btn ripple-host active flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-white">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span data-i18n="navDiscovery">Keşfet & İlanlar</span>
+      </button>
+
+      <button type="button" onclick="switchTab('bookings')" id="tab-btn-bookings" class="tab-btn ripple-host flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+        <i data-lucide="ticket" class="w-4 h-4"></i>
+        <span data-i18n="navBookings">Rezervasyonlarım</span>
+      </button>
+
+      <button type="button" onclick="switchTab('chat')" id="tab-btn-chat" class="tab-btn ripple-host flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+        <span data-i18n="navMessages">Mesajlaşma</span>
+        <span id="nav-chat-badge" class="hidden ms-1 rounded-full bg-emeraldAccent px-1.5 py-0.5 text-[10px] font-black text-ink">0</span>
+      </button>
+
+      <button type="button" onclick="switchTab('wallet')" id="tab-btn-wallet" class="tab-btn ripple-host flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        <span data-i18n="navWallet">Cüzdan & Escrow</span>
+      </button>
+
+      <button type="button" onclick="switchTab('favorites')" id="tab-btn-favorites" class="tab-btn ripple-host flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+        <i data-lucide="heart" class="w-4 h-4"></i>
+        <span data-i18n="navFavorites">Favorilerim</span>
+      </button>
+
+      <button type="button" onclick="switchTab('profile')" id="tab-btn-profile" class="tab-btn ripple-host flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+        <i data-lucide="user-check" class="w-4 h-4"></i>
+        <span data-i18n="navProfile">Profil & Doğrulama</span>
+      </button>
+    </nav>
+
+    <!-- MAIN VIEWS -->
+    <main class="flex-1 space-y-5">
+
+      <!-- ========================================================= -->
+      <!-- 1. DISCOVERY VIEW                                         -->
+      <!-- ========================================================= -->
+      <section id="view-discovery" class="tab-view tab-view-enter space-y-5">
+        
+        <!-- Hero Search Banner -->
+        <div class="relative z-40 ios-glass spotlight-card p-5 sm:p-7 rounded-[2rem] space-y-5 border border-purpleAccent/40">
+          <div class="text-center max-w-2xl mx-auto space-y-1.5">
+            <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight" data-i18n="heroTitle">
+              Yolculuğunu ve Yaşamını <span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">Kolaylaştır.</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-gray-300" data-i18n="heroSubtitle">
+              Dünyanın her şehrinde onaylı otelleri, kiralık daireleri, VIP transferleri, turizm, eğitim ve iş fırsatlarını güvenle keşfet.
+            </p>
+          </div>
+
+          <!-- Interactive Search Bar Form -->
+          <form onsubmit="handleSearch(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch relative">
+            
+            <!-- Global City / Country Search & Select Table Box -->
+            <div id="city-search-container" class="md:col-span-5 ios-input-field rounded-2xl p-3.5 flex items-center gap-3 relative min-h-[74px] z-50">
+              <div class="w-10 h-10 rounded-xl bg-purpleAccent/25 text-lavender flex items-center justify-center shrink-0">
+                <i data-lucide="globe-2" class="field-icon w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="search-dest-input" class="block text-[11px] font-bold text-lavender/85 uppercase tracking-wider" data-i18n="lblDestination">Varış Şehri / Ülke</label>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <input type="text" id="search-dest-input" onfocus="handleCityAutoSuggest(this.value)" oninput="handleCityAutoSuggest(this.value)" autocomplete="off" data-i18n-placeholder="cityPlaceholder" placeholder="Şehir veya ülke ara (İstanbul, Dubai, Londra...)" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none placeholder-gray-400">
+                  <button type="button" id="clear-city-btn" onclick="clearCitySearch()" class="ripple-host hidden text-gray-400 hover:text-white hover:scale-110 active:scale-90 p-1 rounded-full transition" aria-label="Clear">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Solid High-Z-Index City & Country Table Dropdown -->
+              <div id="city-suggestions-dropdown" class="dropdown-pop hidden absolute top-[calc(100%+8px)] left-0 right-0 rounded-2xl border border-purpleBright/50 shadow-[0_25px_70px_rgba(0,0,0,0.92)] z-[99] overflow-hidden bg-[#151423]">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-[#1f1d33] text-[11px] font-extrabold text-lavender uppercase tracking-wider">
+                  <span data-i18n="colCityCountry">Şehir & Ülke</span>
+                  <span data-i18n="colAvailableOffers">Durum</span>
+                </div>
+                <div id="city-suggestions-body" class="max-h-64 overflow-y-auto divide-y divide-white/10 no-scrollbar bg-[#151423]"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Category Select Box -->
+            <div class="md:col-span-4 ios-input-field rounded-2xl p-3.5 flex items-center gap-3 min-h-[74px]">
+              <div class="w-10 h-10 rounded-xl bg-emeraldAccent/15 text-emeraldAccent flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="field-icon w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="search-category" class="block text-[11px] font-bold text-lavender/85 uppercase tracking-wider" data-i18n="lblPurpose">Hizmet / Kategori</label>
+                <select id="search-category" onchange="filterCategory(this.value)" aria-label="Service category" class="mt-1 w-full appearance-none rounded-xl border border-white/10 bg-[#211b32] px-3 py-1.5 text-sm font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-purpleBright/50 cursor-pointer transition hover:border-purpleBright/40" style="color-scheme: dark"></select>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 flex">
+              <button type="submit" class="btn-luxe ripple-host w-full min-h-[58px] py-3.5 px-5 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span data-i18n="btnSearch">İlanları Filtrele</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- QUICK CATEGORY PILLS -->
+        <div id="quick-category-pills" class="relative z-10 flex items-center gap-2 overflow-x-auto no-scrollbar py-1" aria-label="Quick category filters"></div>
+
+        <div id="search-feedback" class="relative z-10 hidden rounded-2xl border border-purpleBright/25 bg-purpleAccent/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-lavender flex items-center justify-between gap-3 dropdown-pop" aria-live="polite">
+          <span id="search-feedback-text"></span>
+          <button type="button" onclick="resetListingFilters()" class="ripple-host rounded-lg px-2.5 py-1 text-xs font-extrabold underline hover:text-white active:scale-95 transition" data-i18n="resetFilters">Filtreleri sıfırla</button>
+        </div>
+
+        <!-- COMPACT, HIGH-DENSITY PROFESSIONAL OFFERS GRID -->
+        <div id="offers-grid" class="relative z-10 scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <div id="search-empty" class="relative z-10 hidden rounded-3xl border border-dashed border-purpleBright/30 bg-purpleAccent/5 px-6 py-12 text-center tab-view-enter">
+          <i data-lucide="search-x" class="mx-auto h-10 w-10 text-lavender"></i>
+          <h3 class="mt-4 text-base font-extrabold text-white" data-i18n="emptySearchTitle">Eşleşen ilan bulunamadı</h3>
+          <p class="mt-2 text-xs sm:text-sm text-gray-400" data-i18n="emptySearchDesc">Şehir adını veya kategori seçimini değiştirip yeniden deneyin.</p>
+          <button type="button" onclick="resetListingFilters()" class="btn-luxe ripple-host mt-4 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white" data-i18n="resetFilters">Filtreleri temizle</button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. BOOKINGS VIEW                                          -->
+      <!-- ========================================================= -->
+      <section id="view-bookings" class="tab-view hidden space-y-6">
+        <div class="ios-glass overflow-hidden rounded-3xl border border-purpleAccent/30">
+          <div class="flex flex-col gap-3 border-b border-white/10 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <h2 class="text-xl font-black text-white" data-i18n="bookingsTitle">Rezervasyonlarım</h2>
+              <p class="mt-1 text-xs sm:text-sm text-gray-400" data-i18n="bookingsSubtitle">Tüm aktif ve tamamlanmış hizmet rezervasyonlarınız burada listelenir.</p>
+            </div>
+            <span class="inline-flex w-fit items-center rounded-full border border-emeraldAccent/30 bg-emeraldAccent/10 px-3 py-1.5 text-xs font-bold text-emeraldAccent" data-i18n="escrowProtectedBadge">Escrow Korumalı</span>
+          </div>
+          <div class="flex flex-col items-center px-5 py-12 text-center" id="bookings-empty">
+            <i data-lucide="ticket-check" class="h-11 w-11 text-lavender"></i>
+            <p class="mt-4 text-base font-extrabold text-white" data-i18n="noBookingsTitle">Henüz rezervasyonunuz yok</p>
+            <p class="mt-2 max-w-md text-xs sm:text-sm leading-relaxed text-gray-400" data-i18n="noBookingsDesc">Onaylı ilanları inceleyin ve güvenli Escrow ödemesiyle ilk rezervasyonunuzu oluşturun.</p>
+            <button type="button" onclick="openListingsSection()" class="btn-luxe ripple-host mt-5 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white" data-i18n="exploreListingsBtn">İlanları keşfet</button>
+          </div>
+          <div id="user-booking-list" class="hidden space-y-3 p-4 sm:p-6"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. MESSAGES VIEW (WITH DEDICATED ADMIN BUTTON INSIDE)     -->
+      <!-- ========================================================= -->
+      <section id="view-chat" class="tab-view hidden space-y-6">
+        <div class="ios-glass overflow-hidden rounded-3xl border border-purpleAccent/30">
+          <div class="flex flex-col gap-2 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="chatTitle">Özel Mesajlaşma Merkezi</h2>
+              <p class="mt-1 text-xs text-gray-400" data-i18n="chatSubtitle">Tüccarlar ve platform yönetimi ile birebir güvenli sohbet (Dosya ve fotoğraf paylaşımı desteklenir).</p>
+            </div>
+            <span id="live-chat-status" class="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-xs font-bold text-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span data-i18n="chatEncryptedNote">Uçtan uca güvenli sohbet</span>
+            </span>
+          </div>
+
+          <div class="grid min-h-[580px] grid-cols-1 lg:grid-cols-12">
+            <!-- Threads Sidebar -->
+            <aside class="border-b border-white/10 p-4 sm:p-5 lg:col-span-4 lg:border-b-0 lg:border-e flex flex-col gap-3.5">
+              
+              <!-- DEDICATED & DISTINGUISHED ADMIN SUPPORT BUTTON -->
+              <button type="button" onclick="openDedicatedAdminChat()" class="ripple-host spotlight-card w-full rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/25 via-orange-500/20 to-amber-500/10 p-3.5 text-start hover:border-amber-300 hover:from-amber-500/35 hover:-translate-y-0.5 transition-all shadow-lg flex items-center justify-between gap-3 group active:scale-[0.98]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-ink flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 group-hover:rotate-3 transition-transform">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs sm:text-sm font-black text-amber-200 truncate" data-i18n="adminSupportBtn">RotaSmart Yönetimi</span>
+                      <span class="rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-black text-amber-300 uppercase" data-i18n="officialTag">Resmi</span>
+                    </div>
+                    <p class="text-[11px] text-amber-100/75 truncate" data-i18n="adminSupportSub">Yönetim ile doğrudan özel sohbet başlat</p>
+                  </div>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-amber-300 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+              </button>
+
+              <label class="ios-input-field flex items-center gap-2.5 rounded-xl px-3.5 py-2.5">
+                <i data-lucide="search" class="field-icon h-4 w-4 shrink-0 text-lavender"></i>
+                <input id="chat-search" type="search" oninput="filterDashboardChats()" data-i18n-placeholder="searchChatsPlaceholder" placeholder="Konuşmalarda ara..." class="w-full bg-transparent text-xs sm:text-sm text-white placeholder:text-gray-400 focus:outline-none">
+              </label>
+
+              <div class="flex items-center justify-between pt-1">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400" data-i18n="conversationsHeading">Aktif Konuşmalar</h3>
+                <span id="threads-count-pill" class="text-[11px] font-bold text-lavender bg-purpleAccent/20 px-2 py-0.5 rounded-full">0</span>
+              </div>
+
+              <div id="live-chat-threads" class="space-y-2 flex-1 overflow-y-auto max-h-[390px] no-scrollbar"></div>
+            </aside>
+
+            <!-- Active 1-on-1 Chat Window -->
+            <div class="flex min-h-[480px] flex-col lg:col-span-8 bg-black/15">
+              <!-- Active Partner Header -->
+              <div id="chat-header-bar" class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6 bg-white/[0.02]">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span id="chat-avatar" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-purpleAccent to-purpleBright text-sm font-black text-white shadow-md">RS</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h3 id="chat-active-name" class="truncate text-sm sm:text-base font-extrabold text-white" data-i18n="selectConversation">Konuşma seçin</h3>
+                      <span id="chat-role-badge" class="hidden rounded-full px-2.5 py-0.5 text-[10px] font-extrabold"></span>
+                    </div>
+                    <p id="dashboard-chat-presence" class="text-xs text-gray-400 mt-0.5" data-i18n="privateChatHint">İki kişi arasında özel sohbet</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message Stream -->
+              <div id="chat-messages" class="flex flex-1 flex-col gap-3.5 overflow-y-auto p-4 sm:p-6 max-h-[400px]" aria-live="polite"></div>
+
+              <!-- Attachment Preview Bar -->
+              <div id="chat-attachment-preview" class="dropdown-pop hidden mx-4 mb-2 rounded-2xl border border-purpleBright/35 bg-purpleAccent/15 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <img id="chat-attachment-image-preview" class="hidden max-h-20 max-w-24 rounded-lg object-cover" alt="Image preview">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <i data-lucide="paperclip" class="w-4 h-4 text-lavender shrink-0"></i>
+                  <span id="chat-attachment-name" class="truncate text-xs font-bold text-white"></span>
+                  <span id="chat-attachment-size" class="text-[11px] text-gray-300 shrink-0"></span>
+                </div>
+                <button type="button" onclick="clearChatAttachment()" class="ripple-host rounded-lg text-rose-300 hover:text-rose-200 hover:scale-110 active:scale-90 p-1 transition">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Message Input Form with File/Image Upload -->
+              <form onsubmit="sendDashboardMessage(event)" class="border-t border-white/10 p-3 sm:p-4 bg-[#12131c]/40">
+                <input type="file" id="chat-file-input" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="handleChatFileSelect(event)">
+                <div class="ios-input-field flex items-center gap-2 rounded-2xl p-2">
+                  <button type="button" id="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Dosya veya fotoğraf ekle" class="ripple-host grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-lavender hover:bg-purpleAccent/25 hover:text-white hover:scale-105 active:scale-90 transition">
+                    <i data-lucide="paperclip" class="field-icon h-4 w-4"></i>
+                  </button>
+                  <input id="chat-message-input" type="text" autocomplete="off" data-i18n-placeholder="writeMessagePlaceholder" placeholder="Mesajınızı yazın..." maxlength="4000" class="min-w-0 flex-1 bg-transparent px-2 text-xs sm:text-sm text-white placeholder:text-gray-400 focus:outline-none">
+                  <button type="submit" id="chat-send-btn" class="btn-luxe ripple-host grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white">
+                    <i data-lucide="send" class="h-4 w-4"></i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 4. WALLET VIEW                                            -->
+      <!-- ========================================================= -->
+      <section id="view-wallet" class="tab-view hidden space-y-6">
+        <div class="ios-glass overflow-hidden rounded-3xl border border-purpleAccent/30">
+          <div class="flex flex-col gap-3 border-b border-white/10 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-emeraldAccent/15 text-emeraldAccent"><i data-lucide="wallet" class="h-5 w-5"></i></span>
+                <h2 class="text-xl font-black text-white" data-i18n="walletTitle">Cüzdan ve Escrow Güvencesi</h2>
+              </div>
+              <p class="mt-1.5 text-xs sm:text-sm text-gray-400" data-i18n="walletSubtitle">Bakiyeniz ve güvenli ödeme hareketleriniz.</p>
+            </div>
+            <button type="button" onclick="openWalletTopup(this)" class="ripple-host inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emeraldAccent to-teal-500 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-ink shadow-lg transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i>
+              <span data-i18n="addFundsBtn">Bakiye Ekle</span>
+            </button>
+          </div>
+
+          <div class="space-y-6 p-4 sm:p-6">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <article class="stat-card-luxe spotlight-card rounded-2xl border border-purpleBright/25 bg-gradient-to-br from-purpleAccent/20 to-transparent p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-300" data-i18n="totalBalanceLbl">Toplam Bakiye</span>
+                  <i data-lucide="wallet-cards" class="h-5 w-5 text-lavender"></i>
+                </div>
+                <p id="wallet-total-val" class="mt-4 text-2xl font-black text-white">—</p>
+                <p class="mt-1 text-xs text-gray-400" data-i18n="totalBalanceDesc">Hesabınızdaki toplam tutar</p>
+              </article>
+
+              <article class="stat-card-luxe spotlight-card rounded-2xl border border-emerald-400/25 bg-emerald-400/5 p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-300" data-i18n="availBalanceLbl">Kullanılabilir Bakiye</span>
+                  <i data-lucide="circle-check" class="h-5 w-5 text-emerald-300"></i>
+                </div>
+                <p id="wallet-avail-val" class="mt-4 text-2xl font-black text-emerald-300">—</p>
+                <p class="mt-1 text-xs text-gray-400" data-i18n="availBalanceDesc">Yeni rezervasyonlar için hazır</p>
+              </article>
+
+              <article class="stat-card-luxe spotlight-card rounded-2xl border border-lavender/25 bg-lavender/5 p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-300" data-i18n="escrowBalanceLbl">Escrow'da Bekleyen</span>
+                  <i data-lucide="shield-check" class="h-5 w-5 text-lavender"></i>
+                </div>
+                <p id="wallet-escrow-val" class="mt-4 text-2xl font-black text-lavender">—</p>
+                <p class="mt-1 text-xs text-gray-400" data-i18n="escrowBalanceDesc">Hizmet teslimine kadar korumalı</p>
+              </article>
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/15">
+              <div class="border-b border-white/10 px-5 py-4">
+                <h3 class="text-sm sm:text-base font-extrabold text-white" data-i18n="txHistoryTitle">İşlem Geçmişi</h3>
+              </div>
+              <div class="hidden grid-cols-4 gap-3 border-b border-white/5 bg-white/[0.03] px-5 py-3 text-xs font-bold uppercase tracking-wide text-gray-400 sm:grid">
+                <span data-i18n="colDate">Tarih</span>
+                <span data-i18n="colOperation">İşlem</span>
+                <span data-i18n="colStatus">Durum</span>
+                <span class="text-end" data-i18n="colAmount">Tutar</span>
+              </div>
+              <div id="wallet-transactions-list" class="px-5 py-6"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 5. FAVORITES VIEW                                         -->
+      <!-- ========================================================= -->
+      <section id="view-favorites" class="tab-view hidden space-y-6">
+        <div class="ios-glass overflow-hidden rounded-3xl border border-purpleAccent/30">
+          <div class="flex flex-col gap-3 border-b border-white/10 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-pink-400/15 text-pink-300"><i data-lucide="heart" class="h-5 w-5"></i></span>
+                <h2 class="text-xl font-black text-white" data-i18n="favoritesTitle">Kaydedilen İlanlarım</h2>
+              </div>
+              <p class="mt-1.5 text-xs sm:text-sm text-gray-400" data-i18n="favoritesSubtitle">Beğendiğiniz ilanlara buradan hızlıca erişin.</p>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6">
+            <div id="favorites-empty" class="flex flex-col items-center rounded-2xl border border-dashed border-purpleBright/30 bg-purpleAccent/5 px-5 py-12 text-center">
+              <span class="grid h-16 w-16 place-items-center rounded-3xl border border-pink-300/20 bg-pink-300/10 text-pink-300"><i data-lucide="heart" class="h-7 w-7"></i></span>
+              <h3 class="mt-5 text-base font-extrabold text-white" data-i18n="noFavoritesTitle">Henüz kaydedilmiş ilan yok</h3>
+              <p class="mt-2 max-w-md text-xs sm:text-sm leading-relaxed text-gray-400" data-i18n="noFavoritesDesc">Keşfet bölümündeki ilan kartlarında kalp simgesine dokunarak favorilerinize ekleyebilirsiniz.</p>
+              <button type="button" onclick="openListingsSection()" class="btn-luxe ripple-host mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white"><i data-lucide="compass" class="h-4 w-4"></i> <span data-i18n="exploreListingsBtn">İlanları keşfet</span></button>
+            </div>
+            <div id="favorites-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 6. USER PROFILE, KYC & STUDENT VERIFICATION VIEW          -->
+      <!-- ========================================================= -->
+      <section id="view-profile" class="tab-view hidden space-y-6">
+        <div class="ios-glass overflow-hidden rounded-3xl border border-purpleAccent/30">
+          <!-- Profile Top Header -->
+          <div class="flex flex-col gap-4 border-b border-white/10 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div class="flex items-center gap-3.5">
+              <div id="profile-big-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white font-black text-xl shadow-lg border border-purpleBright/40 transition-transform hover:scale-105 hover:rotate-3">U</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="profile-display-name" class="text-xl font-black text-white">Kullanıcı Hesabı</h2>
+                  <span id="badge-kyc-header" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border"></span>
+                  <span id="badge-student-header" class="hidden inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border"></span>
+                </div>
+                <p class="mt-1 text-xs sm:text-sm text-gray-400" data-i18n="profileSubtitle">Kişisel bilgilerinizi, dil tercihinizi, kimlik ve öğrenci doğrulamanızı ayrı ayrı yönetin.</p>
+              </div>
+            </div>
+            <button id="dashboard-logout" type="button" class="ripple-host inline-flex w-fit items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-rose-200 hover:bg-rose-500/25 hover:-translate-y-0.5 active:scale-95 transition">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+              <span data-i18n="logout">Çıkış yap</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-12">
+            <!-- LEFT COLUMN (7 cols): 1. Personal Information -->
+            <div class="space-y-6 lg:col-span-7">
+              <section class="spotlight-card rounded-3xl border border-white/10 bg-black/20 p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                  <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-purpleAccent/25 text-lavender flex items-center justify-center"><i data-lucide="user-cog" class="w-5 h-5"></i></span>
+                    <div>
+                      <h3 class="text-base font-black text-white" data-i18n="personalInfoTitle">1. Kişisel Bilgiler & Tercihler</h3>
+                      <p class="text-xs text-gray-400" data-i18n="personalInfoDesc">İlanlar seçtiğiniz dil ve bölge tercihine göre önceliklendirilir.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <form id="dashboard-profile-form" onsubmit="saveAccountDetails(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblFullName">Ad Soyad</label>
+                    <input type="text" name="fullName" id="prof-fullName" required maxlength="100" class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-semibold text-white outline-none">
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblEmail">E-posta Adresi</label>
+                    <input type="email" name="email" id="prof-email" required dir="ltr" class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-semibold text-white outline-none">
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblPhone">Telefon Numarası</label>
+                    <input type="tel" name="phone" id="prof-phone" dir="ltr" placeholder="+90 5xx xxx xx xx" class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-semibold text-white outline-none">
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblCountry">Ülke</label>
+                    <input type="text" name="country" id="prof-country" list="profile-country-options" placeholder="Türkiye / UAE / UK..." class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-semibold text-white outline-none">
+                    <datalist id="profile-country-options"></datalist>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblCity">Şehir</label>
+                    <input type="text" name="city" id="prof-city" list="profile-city-options" placeholder="İstanbul / Dubai / London..." class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-semibold text-white outline-none">
+                    <datalist id="profile-city-options"></datalist>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblPreferredLang">Tercih Edilen İlan Dili</label>
+                    <select name="preferredLanguage" id="prof-preferredLang" class="ios-input-field w-full rounded-xl px-3.5 py-3 text-sm font-bold text-white outline-none bg-[#1c1d28] cursor-pointer" style="color-scheme: dark">
+                      <option value="tr">Türkçe (TR)</option>
+                      <option value="ar">العربية (AR)</option>
+                      <option value="en">English (EN)</option>
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-2 pt-2">
+                    <button type="submit" id="save-profile-btn" class="btn-luxe ripple-host w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs sm:text-sm font-extrabold text-white">
+                      <i data-lucide="save" class="w-4 h-4"></i>
+                      <span data-i18n="btnSaveProfile">Kişisel Bilgileri Kaydet</span>
+                    </button>
+                    <p id="profile-save-feedback" class="dropdown-pop hidden mt-3 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-bold text-emerald-200"></p>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN (5 cols): 2. Identity Verification (KYC) & 3. Optional Student Verification -->
+            <div class="space-y-6 lg:col-span-5">
+              <!-- 2. IDENTITY VERIFICATION (KYC) -->
+              <section class="spotlight-card rounded-3xl border border-white/10 bg-black/20 p-5 sm:p-6 space-y-4">
+                <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
+                  <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-emeraldAccent/15 text-emeraldAccent flex items-center justify-center shrink-0"><i data-lucide="id-card" class="w-5 h-5"></i></span>
+                    <div>
+                      <h3 class="text-base font-black text-white" data-i18n="kycSectionTitle">2. Kimlik Doğrulama (KYC)</h3>
+                      <p class="text-xs text-gray-400" data-i18n="kycSectionDesc">Güvenli rezervasyonlar için kimlik veya pasaport doğrulaması.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="kyc-status-box" class="rounded-2xl p-4 border flex items-center gap-3 transition-all">
+                  <div id="kyc-status-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+                  <div>
+                    <h4 id="kyc-status-title" class="text-sm font-black"></h4>
+                    <p id="kyc-status-sub" class="text-xs opacity-85 mt-0.5"></p>
+                  </div>
+                </div>
+
+                <form id="kyc-verification-form" onsubmit="submitIdentityVerification(event)" class="space-y-3.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label class="block text-xs font-bold text-gray-300" data-i18n="lblIdCountry">Belge Ülkesi</label>
+                      <input type="text" name="idCountry" id="kyc-country" list="profile-country-options" required placeholder="Türkiye / Syria / Egypt..." class="ios-input-field w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                    <div class="space-y-1">
+                      <label class="block text-xs font-bold text-gray-300" data-i18n="lblIdNumber">Kimlik / Pasaport No</label>
+                      <input type="text" name="idNumber" id="kyc-number" required dir="ltr" placeholder="XXXXXXXXXXX" class="ios-input-field w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblIdPhoto">Kimlik veya Pasaport Fotoğrafı (JPG, PNG, PDF)</label>
+                    <input type="file" name="identityDocument" id="kyc-file" accept="image/jpeg,image/png,application/pdf" required class="ios-file-field block w-full rounded-xl border border-white/10 bg-black/25 p-2.5 text-xs text-gray-300 file:me-3 file:rounded-lg file:border-0 file:bg-purpleAccent file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white cursor-pointer">
+                  </div>
+
+                  <button type="submit" id="btn-submit-kyc" class="btn-luxe ripple-host w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-extrabold text-white">
+                    <span data-i18n="btnSubmitKyc">Kimlik Doğrulama Gönder</span>
+                  </button>
+                  <p id="kyc-feedback" class="dropdown-pop hidden text-xs font-bold text-center p-2.5 rounded-xl border"></p>
+                </form>
+              </section>
+
+              <!-- 3. OPTIONAL STUDENT STATUS & VERIFICATION -->
+              <section class="spotlight-card rounded-3xl border border-white/10 bg-black/20 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-300 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
+                    <div>
+                      <h3 class="text-base font-black text-white" data-i18n="studentSectionTitle">3. Öğrenci Durumu (İsteğe Bağlı)</h3>
+                      <p class="text-xs text-gray-400" data-i18n="studentSectionDesc">Öğrenciyseniz özel indirim ve yurt ilanları için doğrulayın.</p>
+                    </div>
+                  </div>
+
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none group">
+                    <input type="checkbox" id="is-student-toggle" onchange="toggleStudentFields(this.checked)" class="sr-only peer">
+                    <div class="w-11 h-6 bg-white/10 rounded-full peer peer-checked:bg-emeraldAccent relative transition-all duration-300 group-hover:scale-105 after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:duration-300 peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"></div>
+                  </label>
+                </div>
+
+                <div id="student-status-box" class="dropdown-pop hidden rounded-2xl p-3.5 border flex items-center gap-3">
+                  <div id="student-status-icon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"></div>
+                  <div>
+                    <h4 id="student-status-title" class="text-xs sm:text-sm font-black"></h4>
+                    <p id="student-status-sub" class="text-[11px] opacity-85"></p>
+                  </div>
+                </div>
+
+                <form id="student-verification-form" onsubmit="submitStudentVerification(event)" class="dropdown-pop hidden space-y-3 pt-2 border-t border-white/10">
+                  <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblUniversity">Üniversite Adı</label>
+                    <input type="text" name="university" id="stu-university" required maxlength="120" placeholder="Örn: İstanbul Arel Üniversitesi" class="ios-input-field w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none">
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label class="block text-xs font-bold text-gray-300" data-i18n="lblDepartment">Bölüm / Fakülte</label>
+                      <input type="text" name="department" id="stu-department" required maxlength="120" placeholder="Bilgisayar Mühendisliği" class="ios-input-field w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                    <div class="space-y-1">
+                      <label class="block text-xs font-bold text-gray-300" data-i18n="lblStudentEmail">Üniversite E-postası (.edu)</label>
+                      <input type="email" name="studentEmail" id="stu-email" dir="ltr" placeholder="ogrenci@universite.edu.tr" class="ios-input-field w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none">
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <label class="block text-xs font-bold text-gray-300" data-i18n="lblStudentDoc">Öğrenci Belgesi (PDF, JPG, PNG)</label>
+                    <input type="file" name="studentDocument" id="stu-file" accept="application/pdf,image/jpeg,image/png" class="ios-file-field block w-full rounded-xl border border-white/10 bg-black/25 p-2.5 text-xs text-gray-300 file:me-3 file:rounded-lg file:border-0 file:bg-pink-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white cursor-pointer">
+                  </div>
+
+                  <button type="submit" class="ripple-host w-full rounded-xl bg-gradient-to-r from-pink-600 to-purpleAccent hover:brightness-110 hover:-translate-y-0.5 active:scale-95 px-4 py-3 text-xs sm:text-sm font-extrabold text-white shadow-lg transition">
+                    <span data-i18n="btnSubmitStudent">Öğrenci Bilgilerini Doğrula</span>
+                  </button>
+                  <p id="student-verification-feedback" class="dropdown-pop hidden text-xs font-bold text-center p-2.5 rounded-xl border"></p>
+                </form>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu</span>
+    </footer>
+  </div>
+
+  <!-- Global Toast Notice -->
+  <div id="global-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl bg-[#1a192b]/95 backdrop-blur-xl text-lavender text-xs sm:text-sm font-bold shadow-2xl border border-purpleAccent/60 max-w-md text-center"></div>
+
+  <!-- CLIENT SCRIPT LOGIC -->
+  <script>
+    /* =========================================================================
+       1. COMPLETE TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18nData = {
+      tr: {
+        pageTitle: "RotaSmart | Akıllı Seyahat, Yaşam ve Hizmet Portalı",
+        languageLabel: "Dil seçin",
+        portalSubtitle: "Küresel Seyahat & Yaşam Portalı",
+        portalRedirectMsg: "Sayfa açılıyor...",
+        walletBalance: "Escrow Cüzdanı",
+        notifications: "Bildirimler",
+        markRead: "Tümünü Okundu İşaretle",
+        navDiscovery: "Keşfet & İlanlar",
+        navBookings: "Rezervasyonlarım",
+        navMessages: "Mesajlaşma",
+        navWallet: "Cüzdan & Escrow",
+        navFavorites: "Favorilerim",
+        navProfile: "Profil & Doğrulama",
+        heroTitle: 'Yolculuğunu ve Yaşamını <span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">Kolaylaştır.</span>',
+        heroSubtitle: "Dünyanın her şehrinde onaylı otelleri, kiralık daireleri, VIP transferleri, turizm, eğitim ve iş fırsatlarını güvenle keşfet.",
+        lblDestination: "Varış Şehri / Ülke",
+        cityPlaceholder: "Şehir veya ülke ara (İstanbul, Dubai, Londra...)",
+        colCityCountry: "Şehir & Ülke",
+        colAvailableOffers: "İlan / Seç",
+        lblPurpose: "Hizmet / Kategori",
+        btnSearch: "İlanları Filtrele",
+        resetFilters: "Filtreleri sıfırla",
+        emptySearchTitle: "Eşleşen ilan bulunamadı",
+        emptySearchDesc: "Şehir adını veya kategori seçimini değiştirip yeniden deneyin.",
+        bookingsTitle: "Rezervasyonlarım",
+        bookingsSubtitle: "Hizmet tamamlanınca onaylayın; satıcı faturadaki PIN'i doğruladığında ödeme aktarılır. Tamamlanmadıysa yönetime bildirin.",
+        escrowProtectedBadge: "Escrow Korumalı",
+        noBookingsTitle: "Henüz rezervasyonunuz yok",
+        noBookingsDesc: "Onaylı ilanları inceleyin ve güvenli Escrow ödemesiyle ilk rezervasyonunuzu oluşturun.",
+        exploreListingsBtn: "İlanları keşfet",
+        chatTitle: "Özel Mesajlaşma Merkezi",
+        chatSubtitle: "Tüccarlar ve platform yönetimi ile birebir güvenli sohbet (Dosya ve fotoğraf paylaşımı desteklenir).",
+        chatEncryptedNote: "İki kişi arası özel sohbet",
+        searchChatsPlaceholder: "Konuşmalarda ara...",
+        conversationsHeading: "Aktif Konuşmalar",
+        selectConversation: "Konuşma seçin",
+        privateChatHint: "Yalnızca siz ve karşı taraf görebilir",
+        writeMessagePlaceholder: "Mesajınızı yazın veya dosya ekleyin...",
+        adminSupportBtn: "RotaSmart Yönetimi",
+        officialTag: "Resmi",
+        adminSupportSub: "Yönetime şikayet veya destek talebi gönder",
+        walletTitle: "Cüzdan ve Escrow Güvencesi",
+        walletSubtitle: "Bakiyeniz ve güvenli ödeme hareketleriniz.",
+        addFundsBtn: "Bakiye Ekle",
+        totalBalanceLbl: "Toplam Bakiye",
+        totalBalanceDesc: "Hesabınızdaki toplam tutar",
+        availBalanceLbl: "Kullanılabilir Bakiye",
+        availBalanceDesc: "Yeni rezervasyonlar için hazır",
+        escrowBalanceLbl: "Escrow'da Bekleyen",
+        escrowBalanceDesc: "Hizmet teslimine kadar korumalı",
+        txHistoryTitle: "İşlem Geçmişi",
+        colDate: "Tarih",
+        colOperation: "İşlem",
+        colStatus: "Durum",
+        colAmount: "Tutar",
+        favoritesTitle: "Kaydedilen İlanlarım",
+        favoritesSubtitle: "Beğendiğiniz ilanlara buradan hızlıca erişin.",
+        noFavoritesTitle: "Henüz kaydedilmiş ilan yok",
+        noFavoritesDesc: "Keşfet bölümündeki ilan kartlarında kalp simgesine dokunarak favorilerinize ekleyebilirsiniz.",
+        profileSubtitle: "Kişisel bilgilerinizi, dil tercihinizi, kimlik ve öğrenci doğrulamanızı ayrı ayrı yönetin.",
+        logout: "Çıkış yap",
+        personalInfoTitle: "1. Kişisel Bilgiler & Tercihler",
+        personalInfoDesc: "İlanlar seçtiğiniz dil ve bölge tercihine göre önceliklendirilir.",
+        lblFullName: "Ad Soyad",
+        lblEmail: "E-posta Adresi",
+        lblPhone: "Telefon Numarası",
+        lblCountry: "Ülke",
+        lblCity: "Şehir",
+        lblPreferredLang: "Tercih Edilen İlan Dili",
+        btnSaveProfile: "Kişisel Bilgileri Kaydet",
+        kycSectionTitle: "2. Kimlik Doğrulama (KYC)",
+        kycSectionDesc: "Güvenli rezervasyonlar için kimlik veya pasaport doğrulaması.",
+        lblIdCountry: "Belge Ülkesi",
+        lblIdNumber: "Kimlik / Pasaport No",
+        lblIdPhoto: "Kimlik veya Pasaport Fotoğrafı (JPG, PNG, PDF)",
+        btnSubmitKyc: "Kimlik Doğrulama Gönder",
+        studentSectionTitle: "3. Öğrenci Durumu (İsteğe Bağlı)",
+        studentSectionDesc: "Öğrenciyseniz özel indirim ve yurt ilanları için doğrulayın.",
+        lblUniversity: "Üniversite Adı",
+        lblDepartment: "Bölüm / Fakülte",
+        lblStudentEmail: "Üniversite E-postası (.edu)",
+        lblStudentDoc: "Öğrenci Belgesi (PDF, JPG, PNG)",
+        btnSubmitStudent: "Öğrenci Bilgilerini Doğrula",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu",
+        foundOffersCount: "ilan bulundu",
+        cityReadyLabel: "Seç",
+        offersBadgeUnit: "ilan",
+        noOffers: "Şu anda onaylanmış ilan bulunmuyor.",
+        loadingOffers: "Onaylı ilanlar yükleniyor...",
+        detailsBtn: "İncele",
+        msgSellerBtn: "Mesaj",
+        verifiedSeller: "Onaylı Sağlayıcı",
+        priceNotSet: "Fiyat Sorunuz",
+        favAdded: "İlan favorilere eklendi.",
+        favRemoved: "İlan favorilerden çıkarıldı.",
+        noNotifications: "Yeni bildirim bulunmuyor.",
+        noMessages: "Henüz mesaj yok. Bir ilandan satıcıya yazın veya soldaki «RotaSmart Yönetimi» kartına tıklayın.",
+        supportGreeting: "Merhaba RotaSmart Yönetimi, destek almak istiyorum.",
+        listingGreeting: "Merhaba, şu ilan hakkında bilgi almak istiyorum: ",
+        roleAdminBadge: "Yönetim / Admin",
+        roleSellerBadge: "Onaylı Tüccar",
+        sentLabel: "Gönderildi",
+        deliveredLabel: "Teslim edildi",
+        readLabel: "Okundu",
+        chatUnsupportedFile: "Yalnızca JPG, PNG, WebP ve PDF dosyaları desteklenir.",
+        chatFileTooLarge: "Dosya boyutu en fazla 4 MB olabilir.",
+        kycFileRequired: "Lütfen kimlik veya pasaport belgenizin fotoğrafını seçin.",
+        kycFileTooLarge: "Kimlik dosyasının boyutu en fazla 5 MB olabilir.",
+        attachmentAttached: "Ekli dosya",
+        profileSaved: "Kişisel bilgileriniz ve dil tercihiniz kaydedildi.",
+        kycVerifiedTitle: "Kimlik Doğrulandı",
+        kycVerifiedSub: "Hesabınız resmi kimlik belgesi ile onaylanmıştır.",
+        kycPendingTitle: "Kimlik İnceleniyor",
+        kycPendingSub: "Gönderdiğiniz kimlik belgesi yönetim onayındadır.",
+        kycRejectedTitle: "Kimlik Reddedildi",
+        kycUnverifiedTitle: "Kimlik Doğrulanmadı",
+        kycUnverifiedSub: "Güvenli işlem limiti için kimlik bilgilerinizi gönderin.",
+        kycSent: "Kimlik doğrulama talebiniz başarıyla gönderildi.",
+        stuVerifiedTitle: "Öğrenci Statüsü Doğrulandı",
+        stuVerifiedSub: "Öğrenci indirimleri ve yurt ilanları aktif.",
+        stuPendingTitle: "Öğrenci Belgesi İnceleniyor",
+        stuPendingSub: "Üniversite belgeniz kontrol ediliyor.",
+        stuRejectedTitle: "Öğrenci Başvurusu Reddedildi",
+        stuUnverifiedTitle: "Öğrenci Doğrulaması Bekleniyor",
+        stuUnverifiedSub: "Üniversite bilgilerinizi ve belgenizi yükleyin.",
+        stuSent: "Öğrenci doğrulama talebiniz gönderildi.",
+        noTransactions: "Bu hesapta henüz işlem bulunmuyor.",
+        serverError: "Sunucuya bağlanılamadı."
+      },
+      ar: {
+        pageTitle: "روتا سمارت | منصة السفر والحياة والخدمات الذكية",
+        languageLabel: "اختر اللغة",
+        portalSubtitle: "بوابة السفر والحياة والخدمات العالمية",
+        portalRedirectMsg: "جارٍ الانتقال...",
+        walletBalance: "محفظة الضمان Escrow",
+        notifications: "الإشعارات",
+        markRead: "تحديد الكل كمقروء",
+        navDiscovery: "اكتشف العروض",
+        navBookings: "حجوزاتي",
+        navMessages: "الرسائل",
+        navWallet: "المحفظة والضمان",
+        navFavorites: "المفضلة",
+        navProfile: "الملف الشخصي والتحقق",
+        heroTitle: 'اجعل سفرك وحياتك <span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">أسهل وأكثر أماناً.</span>',
+        heroSubtitle: "اكتشف الفنادق المعتمدة، الشقق المفروشة، النقل الخاص، السياحة، التعليم، وفرص العمل في أي مدينة حول العالم.",
+        lblDestination: "مدينة الوصول / الدولة",
+        cityPlaceholder: "ابحث عن مدينة أو دولة (إسطنبول، دبي، لندن، الرياض...)",
+        colCityCountry: "المدينة والدولة",
+        colAvailableOffers: "العروض / اختيار",
+        lblPurpose: "الخدمة / التصنيف",
+        btnSearch: "تصفية العروض",
+        resetFilters: "إعادة ضبط الفلاتر",
+        emptySearchTitle: "لم يتم العثور على عروض مطابقة",
+        emptySearchDesc: "جرّب تغيير اسم المدينة أو اختيار تصنيف آخر.",
+        bookingsTitle: "حجوزاتي",
+        bookingsSubtitle: "أكد اكتمال الخدمة؛ يُحوّل المبلغ بعد أن يتحقق التاجر من رمز PIN في الفاتورة. أبلغ الإدارة إن لم تكتمل.",
+        escrowProtectedBadge: "محمي بنظام Escrow",
+        noBookingsTitle: "لا توجد حجوزات حتى الآن",
+        noBookingsDesc: "تصفّح العروض المعتمدة وأنشئ حجزك الأول بكل أمان.",
+        exploreListingsBtn: "استكشاف العروض",
+        chatTitle: "مركز الرسائل الخاصة",
+        chatSubtitle: "محادثات ثنائية آمنة ومباشرة بينك وبين التاجر أو الإدارة (مع إمكانية إرسال الصور والملفات).",
+        chatEncryptedNote: "محادثة خاصة بين طرفين فقط",
+        searchChatsPlaceholder: "ابحث في المحادثات...",
+        conversationsHeading: "المحادثات النشطة",
+        selectConversation: "اختر محادثة",
+        privateChatHint: "هذه المحادثة خاصة بينك وبين الطرف الآخر فقط",
+        writeMessagePlaceholder: "اكتب رسالتك أو أرفق صورة / ملفاً...",
+        adminSupportBtn: "مراسلة إدارة RotaSmart",
+        officialTag: "مباشر",
+        adminSupportSub: "أرسل شكوى أو طلب دعم إلى الإدارة",
+        walletTitle: "المحفظة والضمان المالي (Escrow)",
+        walletSubtitle: "رصيدك وحركاتك المالية الموثقة.",
+        addFundsBtn: "إضافة رصيد",
+        totalBalanceLbl: "الرصيد الإجمالي",
+        totalBalanceDesc: "إجمالي المبلغ في حسابك",
+        availBalanceLbl: "الرصيد المتاح",
+        availBalanceDesc: "جاهز للحجوزات الجديدة",
+        escrowBalanceLbl: "المحتجز في الضمان",
+        escrowBalanceDesc: "محفوظ بأمان حتى تسليم الخدمة",
+        txHistoryTitle: "سجل المعاملات",
+        colDate: "التاريخ",
+        colOperation: "العملية",
+        colStatus: "الحالة",
+        colAmount: "المبلغ",
+        favoritesTitle: "العروض المحفوظة",
+        favoritesSubtitle: "الوصول السريع إلى العروض التي أضفتها للمفضلة.",
+        noFavoritesTitle: "لا توجد عروض محفوظة بعد",
+        noFavoritesDesc: "اضغط على أيقونة القلب في أي عرض لإضافته إلى قائمة المفضلة.",
+        profileSubtitle: "أدر معلوماتك الشخصية، لغة العروض المفضلة، وتوثيق الهوية أو الطالب بشكل منفصل.",
+        logout: "تسجيل الخروج",
+        personalInfoTitle: "1. المعلومات الشخصية والتفضيلات",
+        personalInfoDesc: "يتم ترتيب وعرض العروض حسب اللغة والدولة التي تختارها هنا.",
+        lblFullName: "الاسم الكامل",
+        lblEmail: "البريد الإلكتروني",
+        lblPhone: "رقم الهاتف",
+        lblCountry: "الدولة",
+        lblCity: "المدينة",
+        lblPreferredLang: "لغة العروض المفضلة",
+        btnSaveProfile: "حفظ المعلومات الشخصية",
+        kycSectionTitle: "2. التحقق من الهوية (KYC)",
+        kycSectionDesc: "تأكيد الهوية الشخصية أو جواز السفر لتعزيز موثوقية الحساب.",
+        lblIdCountry: "دولة إصدار الوثيقة",
+        lblIdNumber: "رقم الهوية / جواز السفر",
+        lblIdPhoto: "صورة الهوية أو جواز السفر (JPG, PNG, PDF)",
+        btnSubmitKyc: "إرسال طلب التحقق من الهوية",
+        studentSectionTitle: "3. بيانات الطالب (اختياري)",
+        studentSectionDesc: "إذا كنت طالباً، فعّل هذا الخيار للحصول على خصومات الطلاب والسكن الجامعي.",
+        lblUniversity: "اسم الجامعة",
+        lblDepartment: "التخصص / الكلية",
+        lblStudentEmail: "البريد الجامعي (.edu)",
+        lblStudentDoc: "وثيقة إثبات الطالب (PDF, JPG, PNG)",
+        btnSubmitStudent: "تأكيد بيانات الطالب",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية",
+        foundOffersCount: "عرض متاح",
+        cityReadyLabel: "اختيار",
+        offersBadgeUnit: "عروض",
+        noOffers: "لا توجد عروض معتمدة منشورة حالياً.",
+        loadingOffers: "جارٍ تحميل العروض المعتمدة...",
+        detailsBtn: "التفاصيل",
+        msgSellerBtn: "مراسلة",
+        verifiedSeller: "مزوّد معتمد",
+        priceNotSet: "السعر عند الطلب",
+        favAdded: "تمت إضافة العرض إلى المفضلة.",
+        favRemoved: "تمت إزالة العرض من المفضلة.",
+        noNotifications: "لا توجد إشعارات جديدة.",
+        noMessages: "لا توجد رسائل بعد. راسل أي تاجر من بطاقة العرض أو اضغط على «مراسلة إدارة RotaSmart» في الأعلى.",
+        supportGreeting: "مرحباً إدارة RotaSmart، أحتاج إلى مساعدة.",
+        listingGreeting: "مرحباً، لدي استفسار بخصوص هذا العرض: ",
+        roleAdminBadge: "إدارة المنصة",
+        roleSellerBadge: "تاجر معتمد",
+        sentLabel: "أُرسلت",
+        deliveredLabel: "تم التسليم",
+        readLabel: "قُرئت",
+        chatUnsupportedFile: "الملفات المدعومة هي JPG وPNG وWebP وPDF فقط.",
+        chatFileTooLarge: "يجب ألا يتجاوز حجم الملف 4 ميغابايت.",
+        kycFileRequired: "يرجى اختيار صورة الهوية أو جواز السفر.",
+        kycFileTooLarge: "يجب ألا يتجاوز حجم ملف الهوية 5 ميغابايت.",
+        attachmentAttached: "ملف مرفق",
+        profileSaved: "تم حفظ معلوماتك الشخصية وتفضيلات اللغة بنجاح.",
+        kycVerifiedTitle: "تم التحقق من الهوية",
+        kycVerifiedSub: "حسابك موثق رسمياً بوثيقة الهوية المعتمدة.",
+        kycPendingTitle: "الهوية قيد المراجعة",
+        kycPendingSub: "تم استلام وثيقة الهوية وهي قيد التدقيق من الإدارة.",
+        kycRejectedTitle: "تم رفض التحقق من الهوية",
+        kycUnverifiedTitle: "الهوية غير موثقة بعد",
+        kycUnverifiedSub: "أرسل رقم وصورة الهوية لتفعيل شارة التوثيق.",
+        kycSent: "تم إرسال بيانات وصورة الهوية للمراجعة بنجاح.",
+        stuVerifiedTitle: "تم التحقق من بيانات الطالب",
+        stuVerifiedSub: "حسابك مؤهل لخصومات الطلاب والسكن الجامعي.",
+        stuPendingTitle: "بيانات الطالب قيد المراجعة",
+        stuPendingSub: "جاري التحقق من وثيقة الجامعة المرفقة.",
+        stuRejectedTitle: "تم رفض توثيق الطالب",
+        stuUnverifiedTitle: "بانتظار توثيق الطالب",
+        stuUnverifiedSub: "أدخل بيانات جامعتك وأرفق وثيقة الطالب.",
+        stuSent: "تم إرسال بيانات الطالب للمراجعة بنجاح.",
+        noTransactions: "لا توجد معاملات مالية في هذا الحساب بعد.",
+        serverError: "تعذر الاتصال بالخادم."
+      },
+      en: {
+        pageTitle: "RotaSmart | Smart Travel, Living & Services Portal",
+        languageLabel: "Choose language",
+        portalSubtitle: "Global Travel & Living Portal",
+        portalRedirectMsg: "Opening page...",
+        walletBalance: "Escrow Wallet",
+        notifications: "Notifications",
+        markRead: "Mark all as read",
+        navDiscovery: "Explore & Listings",
+        navBookings: "My Bookings",
+        navMessages: "Messages",
+        navWallet: "Wallet & Escrow",
+        navFavorites: "Favorites",
+        navProfile: "Profile & Verification",
+        heroTitle: 'Make Your Travel & Life <span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">Easier.</span>',
+        heroSubtitle: "Safely explore verified hotels, furnished apartments, VIP transfers, tourism, education, and career opportunities in any city worldwide.",
+        lblDestination: "Destination City / Country",
+        cityPlaceholder: "Search city or country (Istanbul, Dubai, London...)",
+        colCityCountry: "City & Country",
+        colAvailableOffers: "Offers / Select",
+        lblPurpose: "Service / Category",
+        btnSearch: "Filter Listings",
+        resetFilters: "Reset filters",
+        emptySearchTitle: "No matching listings found",
+        emptySearchDesc: "Try changing the city name or selecting another category.",
+        bookingsTitle: "My Bookings",
+        bookingsSubtitle: "Confirm the service when it is complete; funds are released after the merchant verifies the invoice PIN. Report incomplete service to admin.",
+        escrowProtectedBadge: "Escrow Protected",
+        noBookingsTitle: "No bookings yet",
+        noBookingsDesc: "Browse verified listings and place your first booking safely.",
+        exploreListingsBtn: "Explore listings",
+        chatTitle: "Private Messaging Center",
+        chatSubtitle: "Secure 1-on-1 conversations with merchants and platform admins (Images & files supported).",
+        chatEncryptedNote: "Private 1-on-1 conversation",
+        searchChatsPlaceholder: "Search conversations...",
+        conversationsHeading: "Active Conversations",
+        selectConversation: "Select a conversation",
+        privateChatHint: "Only you and the recipient can view this chat",
+        writeMessagePlaceholder: "Type your message or attach a file...",
+        adminSupportBtn: "Message RotaSmart Admin",
+        officialTag: "Direct",
+        adminSupportSub: "Send a complaint or support request to the admin team",
+        walletTitle: "Wallet & Escrow Protection",
+        walletSubtitle: "Your balance and verified payment transactions.",
+        addFundsBtn: "Add Funds",
+        totalBalanceLbl: "Total Balance",
+        totalBalanceDesc: "Total amount in your account",
+        availBalanceLbl: "Available Balance",
+        availBalanceDesc: "Ready for new bookings",
+        escrowBalanceLbl: "Held in Escrow",
+        escrowBalanceDesc: "Protected until service delivery",
+        txHistoryTitle: "Transaction History",
+        colDate: "Date",
+        colOperation: "Transaction",
+        colStatus: "Status",
+        colAmount: "Amount",
+        favoritesTitle: "Saved Listings",
+        favoritesSubtitle: "Quickly access the offers you saved.",
+        noFavoritesTitle: "No saved listings yet",
+        noFavoritesDesc: "Tap the heart icon on any listing card to add it to your favorites.",
+        profileSubtitle: "Manage your personal details, preferred offer language, identity KYC, and student status separately.",
+        logout: "Sign out",
+        personalInfoTitle: "1. Personal Information & Preferences",
+        personalInfoDesc: "Listings are prioritized based on your preferred language and country.",
+        lblFullName: "Full Name",
+        lblEmail: "Email Address",
+        lblPhone: "Phone Number",
+        lblCountry: "Country",
+        lblCity: "City",
+        lblPreferredLang: "Preferred Offers Language",
+        btnSaveProfile: "Save Personal Info",
+        kycSectionTitle: "2. Identity Verification (KYC)",
+        kycSectionDesc: "Verify your national ID or passport for trusted transactions.",
+        lblIdCountry: "Document Country",
+        lblIdNumber: "ID / Passport Number",
+        lblIdPhoto: "ID or Passport Photo (JPG, PNG, PDF)",
+        btnSubmitKyc: "Submit Identity Verification",
+        studentSectionTitle: "3. Student Status (Optional)",
+        studentSectionDesc: "If you are a student, verify your university details for student discounts.",
+        lblUniversity: "University Name",
+        lblDepartment: "Department / Faculty",
+        lblStudentEmail: "University Email (.edu)",
+        lblStudentDoc: "Student Enrollment Document (PDF, JPG, PNG)",
+        btnSubmitStudent: "Verify Student Details",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Platform",
+        foundOffersCount: "listings found",
+        cityReadyLabel: "Select",
+        offersBadgeUnit: "offers",
+        noOffers: "No approved listings available right now.",
+        loadingOffers: "Loading approved listings...",
+        detailsBtn: "Details",
+        msgSellerBtn: "Chat",
+        verifiedSeller: "Verified Provider",
+        priceNotSet: "Ask for price",
+        favAdded: "Listing added to favorites.",
+        favRemoved: "Listing removed from favorites.",
+        noNotifications: "No new notifications.",
+        noMessages: "No messages yet. Message a seller from any listing or click Message RotaSmart Admin above.",
+        supportGreeting: "Hello RotaSmart Admin, I need support.",
+        listingGreeting: "Hello, I have a question about this listing: ",
+        roleAdminBadge: "Platform Admin",
+        roleSellerBadge: "Verified Merchant",
+        sentLabel: "Sent",
+        deliveredLabel: "Delivered",
+        readLabel: "Read",
+        chatUnsupportedFile: "Only JPG, PNG, WebP, and PDF files are supported.",
+        chatFileTooLarge: "Files must be 4 MB or smaller.",
+        kycFileRequired: "Choose an image of your ID or passport.",
+        kycFileTooLarge: "Identity documents must be 5 MB or smaller.",
+        attachmentAttached: "Attached file",
+        profileSaved: "Your personal information and language preference have been saved.",
+        kycVerifiedTitle: "Identity Verified",
+        kycVerifiedSub: "Your account is officially verified with your ID document.",
+        kycPendingTitle: "Identity Under Review",
+        kycPendingSub: "Your ID document is currently being reviewed by admins.",
+        kycRejectedTitle: "Identity Verification Rejected",
+        kycUnverifiedTitle: "Identity Not Verified",
+        kycUnverifiedSub: "Submit your ID number and photo to get verified.",
+        kycSent: "Identity verification request submitted successfully.",
+        stuVerifiedTitle: "Student Status Verified",
+        stuVerifiedSub: "Student discounts and dorm listings are active.",
+        stuPendingTitle: "Student Document Under Review",
+        stuPendingSub: "Your university enrollment document is being checked.",
+        stuRejectedTitle: "Student Verification Rejected",
+        stuUnverifiedTitle: "Student Verification Pending",
+        stuUnverifiedSub: "Enter your university details and upload proof.",
+        stuSent: "Student verification request submitted successfully.",
+        noTransactions: "No transactions on this account yet.",
+        serverError: "Could not connect to the server."
+      }
+    };
+
+    /* =========================================================================
+       2. ALL PLATFORM CATEGORIES (MULTILINGUAL)
+       ========================================================================= */
+    const platformCategories = [
+      { id: 'all', icon: 'layers', tr: 'Tüm Kategoriler', ar: 'جميع التصنيفات', en: 'All Categories' },
+      { id: 'konaklama', icon: 'hotel', tr: 'Oteller & Konaklama', ar: 'الفنادق والإقامة', en: 'Hotels & Stays' },
+      { id: 'housing', icon: 'home', tr: 'Kiralık Daire & Yurtlar', ar: 'الشقق والسكن', en: 'Apartments & Housing' },
+      { id: 'ulasim', icon: 'car', tr: 'Ulaşım & Araç Kiralama', ar: 'المواصلات وتأجير السيارات', en: 'Transport & Car Rental' },
+      { id: 'tourism', icon: 'map', tr: 'Turizm & Gezi Turları', ar: 'السياحة والرحلات', en: 'Tourism & Tours' },
+      { id: 'food', icon: 'utensils', tr: 'Yeme & İçme / Restoranlar', ar: 'المطاعم والطعام', en: 'Food & Dining' },
+      { id: 'egitim', icon: 'graduation-cap', tr: 'Eğitim & Üniversiteler', ar: 'التعليم والجامعات', en: 'Education & Universities' },
+      { id: 'is', icon: 'briefcase', tr: 'İş & Kariyer Fırsatları', ar: 'الوظائف وفرص العمل', en: 'Jobs & Career' },
+      { id: 'consulting', icon: 'scale', tr: 'Hukuk, Vize & Danışmanlık', ar: 'الاستشارات والخدمات القانونية', en: 'Legal & Consulting' }
+    ];
+
+    /* =========================================================================
+       3. CINEMATIC MOTION & INTERACTION ENGINES (60FPS - UNIVERSAL DELEGATION)
+       ========================================================================= */
+    function initButtonRipples() {
+      document.addEventListener('pointerdown', (e) => {
+        const host = e.target.closest('.ripple-host, button, a.btn-luxe');
+        if (!host) return;
+
+        host.classList.add('ripple-host');
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple-wave';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+        host.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
+      }, { passive: true });
+    }
+
+    function initInputMicroInteractions() {
+      // Universal Delegation for ALL inputs, selects, textareas (static or dynamic)
+      document.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target.matches('input, select, textarea')) return;
+
+        const wrapper = target.closest('.ios-input-field') || (target.classList.contains('ios-input-field') ? target : null);
+        if (!wrapper) return;
+
+        const isDelete = e.inputType && e.inputType.startsWith('delete');
+        wrapper.classList.remove('is-typing', 'is-deleting');
+        void wrapper.offsetWidth;
+        wrapper.classList.add(isDelete ? 'is-deleting' : 'is-typing');
+      });
+
+      document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.matches('select.ios-input-field, .ios-input-field select')) {
+          const wrapper = target.closest('.ios-input-field') || target;
+          wrapper.classList.remove('is-typing', 'is-deleting');
+          void wrapper.offsetWidth;
+          wrapper.classList.add('is-typing');
+        }
+        if (target.matches('input[type="file"].ios-file-field')) {
+          target.classList.toggle('file-selected', Boolean(target.files && target.files.length > 0));
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        if (!target.matches('input, textarea')) return;
+        if ((e.key === 'Backspace' || e.key === 'Delete') && !target.value) {
+          const wrapper = target.closest('.ios-input-field') || (target.classList.contains('ios-input-field') ? target : null);
+          if (!wrapper) return;
+          wrapper.classList.remove('is-typing', 'is-deleting');
+          void wrapper.offsetWidth;
+          wrapper.classList.add('is-deleting');
+        }
+      });
+    }
+
+    function triggerPortalRedirect(targetUrl, messageText, originEl) {
+      const curtain = document.getElementById('portalCurtain');
+      const circle = document.getElementById('portalCircle');
+      const msgEl = document.getElementById('portalMessage');
+
+      if (!curtain || !circle) {
+        window.location.href = targetUrl;
+        return;
+      }
+
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      circle.style.left = `${rect.left + rect.width / 2}px`;
+      circle.style.top = `${rect.top + rect.height / 2}px`;
+
+      if (msgEl) msgEl.textContent = messageText || t('portalRedirectMsg');
+      curtain.classList.add('active');
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 520);
+    }
+
+    function updateNavGlider(activeBtn) {
+      const nav = document.getElementById('mainNavBar');
+      const glider = document.getElementById('navGlider');
+      if (!nav || !glider || !activeBtn) return;
+
+      const leftPos = activeBtn.offsetLeft;
+      const width = activeBtn.offsetWidth;
+      glider.style.width = `${width}px`;
+      glider.style.transform = `translate3d(${leftPos}px, 0, 0)`;
+    }
+
+    function initCursorLights() {
+      const spotlight = document.getElementById('cursorSpotlight');
+      let mouseX = -999, mouseY = -999, rafPending = false;
+
+      if (window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+
+          // Update card-level spotlight coordinates
+          const spotCard = e.target.closest('.spotlight-card');
+          if (spotCard) {
+            const rect = spotCard.getBoundingClientRect();
+            spotCard.style.setProperty('--spot-x', `${mouseX - rect.left}px`);
+            spotCard.style.setProperty('--spot-y', `${mouseY - rect.top}px`);
+          }
+
+          if (spotlight && !rafPending) {
+            requestAnimationFrame(() => {
+              spotlight.style.opacity = '1';
+              spotlight.style.transform = `translate3d(${mouseX - 290}px, ${mouseY - 290}px, 0)`;
+              rafPending = false;
+            });
+            rafPending = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          if (spotlight) spotlight.style.opacity = '0';
+        });
+      }
+    }
+
+    /* =========================================================================
+       4. LOADER FOR server/countries.json (MULTILINGUAL CITIES & COUNTRIES)
+       ========================================================================= */
+    let worldCitiesCatalog = [];
+    let worldCountriesCatalog = [];
+
+    async function loadExternalCitiesJson() {
+      try {
+        const response = await RotaSmartApi.fetch('/api/countries');
+        if (!response.ok) throw new Error('Country catalog could not be loaded.');
+        const data = await response.json();
+        worldCountriesCatalog = Array.isArray(data?.countries) ? data.countries : [];
+        worldCitiesCatalog = worldCountriesCatalog.flatMap(country => (country.cities || []).map(city => ({
+          code: country.code || '',
+          city_ar: city.name_ar || city.name || '',
+          city_tr: city.name_tr || city.name || '',
+          city_en: city.name_en || city.name || '',
+          country_ar: country.name_ar || country.name || '',
+          country_tr: country.name_tr || country.name || '',
+          country_en: country.name_en || country.name || ''
+        })));
+        renderProfileLocationOptions();
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    function renderProfileLocationOptions() {
+      const countryOptions = document.getElementById('profile-country-options');
+      const cityOptions = document.getElementById('profile-city-options');
+      if (!countryOptions || !cityOptions) return;
+      const countryName = country => currentLang === 'ar'
+        ? country.name_ar || country.name_en
+        : currentLang === 'tr'
+          ? country.name_tr || country.name_en
+          : country.name_en || country.name_tr;
+      countryOptions.replaceChildren();
+      worldCountriesCatalog.forEach(country => {
+        const option = document.createElement('option');
+        option.value = countryName(country);
+        countryOptions.appendChild(option);
+      });
+
+      const selectedCountry = normalizeText(document.getElementById('prof-country')?.value || '');
+      const cities = worldCitiesCatalog.filter(city => !selectedCountry
+        || [city.country_ar, city.country_tr, city.country_en].some(name => normalizeText(name) === selectedCountry));
+      cityOptions.replaceChildren();
+      cities.forEach(city => {
+        const option = document.createElement('option');
+        option.value = getLocalizedCityLabel(city).city;
+        cityOptions.appendChild(option);
+      });
+    }
+
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    let selectedCategory = 'all';
+
+    function t(key) {
+      return i18nData[currentLang]?.[key] || i18nData.tr[key] || key;
+    }
+
+    function renderCategoryControls() {
+      const select = document.getElementById('search-category');
+      const pills = document.getElementById('quick-category-pills');
+      if (select) {
+        select.replaceChildren();
+        platformCategories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = cat[currentLang] || cat.tr;
+          opt.selected = cat.id === selectedCategory;
+          select.appendChild(opt);
+        });
+      }
+      if (pills) {
+        pills.replaceChildren();
+        platformCategories.forEach((cat, idx) => {
+          const active = cat.id === selectedCategory;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.animationDelay = `${idx * 35}ms`;
+          btn.className = active
+            ? 'cat-pill ripple-host active shrink-0 rounded-2xl border border-purpleAccent/60 bg-gradient-to-r from-purpleAccent to-purpleBright px-3.5 py-2 text-xs font-extrabold text-white shadow-lg shadow-purpleAccent/25 flex items-center gap-2'
+            : 'cat-pill ripple-host shrink-0 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-extrabold text-gray-300 hover:border-purpleBright/40 hover:bg-purpleAccent/15 hover:text-white flex items-center gap-2';
+          btn.innerHTML = `<i data-lucide="${cat.icon}" class="h-3.5 w-3.5"></i><span>${cat[currentLang] || cat.tr}</span>`;
+          btn.onclick = () => filterCategory(cat.id);
+          pills.appendChild(btn);
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18nData[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18nData[currentLang][key]) {
+          if (key === 'heroTitle') el.innerHTML = i18nData[currentLang][key];
+          else el.textContent = i18nData[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18nData[currentLang][key]) el.placeholder = i18nData[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        if (i18nData[currentLang][key]) el.setAttribute('aria-label', i18nData[currentLang][key]);
+      });
+
+      renderCategoryControls();
+      renderProfileLocationOptions();
+      if (currentDashboardUser) {
+        renderAccount(currentDashboardUser);
+        renderChats();
+        renderNotifications(currentDashboardNotifications);
+      }
+      if (dashboardListings.length) renderLiveListings(dashboardListings);
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        const activeTabBtn = document.querySelector('.tab-btn.active');
+        if (activeTabBtn) updateNavGlider(activeTabBtn);
+      });
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const button = document.getElementById('languageMenuButton');
+      const chevron = document.getElementById('langChevron');
+      const globe = document.getElementById('langGlobeIcon');
+      const isCurrentlyOpen = menu.classList.contains('menu-open');
+      const open = typeof force === 'boolean' ? force : !isCurrentlyOpen;
+
+      menu.classList.toggle('menu-open', open);
+      button.classList.toggle('menu-active', open);
+      button.setAttribute('aria-expanded', String(open));
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (globe) globe.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      toggleLanguageMenu(false);
+      if (currentLang === lang) return;
+      document.body.classList.add('lang-fade');
+      setTimeout(() => {
+        setLanguage(lang);
+        document.body.classList.remove('lang-fade');
+      }, 110);
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#languageControl')) toggleLanguageMenu(false);
+      if (!event.target.closest('#city-search-container')) {
+        document.getElementById('city-suggestions-dropdown')?.classList.add('hidden');
+      }
+      if (!event.target.closest('#notifControl')) {
+        toggleNotificationsModal(false);
+      }
+    });
+
+    /* =========================================================================
+       5. MULTILINGUAL CITY & COUNTRY SEARCH AUTOCOMPLETE
+       ========================================================================= */
+    function normalizeText(value) {
+      return (value || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    }
+
+    function getLocalizedCityLabel(entry) {
+      if (currentLang === 'ar') return { city: entry.city_ar || entry.city_en, country: entry.country_ar || entry.country_en };
+      if (currentLang === 'tr') return { city: entry.city_tr || entry.city_en, country: entry.country_tr || entry.country_en };
+      return { city: entry.city_en || entry.city_tr, country: entry.country_en || entry.country_tr };
+    }
+
+    function countOffersForCity(entry) {
+      const targets = [entry.city_ar, entry.city_tr, entry.city_en].filter(Boolean).map(normalizeText);
+      return dashboardListings.filter(item => {
+        const itemCity = normalizeText(item.city || '');
+        return itemCity && targets.some(tName => itemCity.includes(tName) || tName.includes(itemCity));
+      }).length;
+    }
+
+    function handleCityAutoSuggest(rawValue) {
+      const dropdown = document.getElementById('city-suggestions-dropdown');
+      const body = document.getElementById('city-suggestions-body');
+      const clearBtn = document.getElementById('clear-city-btn');
+      if (!dropdown || !body) return;
+
+      const query = normalizeText(rawValue.trim());
+      if (clearBtn) clearBtn.classList.toggle('hidden', !rawValue.trim());
+
+      const matches = worldCitiesCatalog.filter(entry => {
+        if (!query) return true;
+        const allNames = normalizeText(`${entry.city_ar} ${entry.city_tr} ${entry.city_en} ${entry.country_ar} ${entry.country_tr} ${entry.country_en}`);
+        return allNames.includes(query);
+      }).slice(0, 15);
+
+      body.replaceChildren();
+      if (!matches.length) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      matches.forEach(entry => {
+        const loc = getLocalizedCityLabel(entry);
+        const offersCount = countOffersForCity(entry);
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'ripple-host w-full flex items-center justify-between gap-3 px-4 py-2.5 text-start hover:bg-[#24213b] transition-colors group';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-white/5 group-hover:bg-purpleAccent/40 flex items-center justify-center text-lavender shrink-0 transition-transform group-hover:scale-110 group-hover:rotate-6">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${loc.city}</div>
+              <div class="text-[11px] font-semibold text-gray-400 truncate">${loc.country}</div>
+            </div>
+          </div>
+          <span class="shrink-0 rounded-lg border ${offersCount > 0 ? 'border-emeraldAccent/40 bg-emeraldAccent/15 text-emeraldAccent' : 'border-purpleBright/30 bg-purpleAccent/15 text-lavender'} px-2.5 py-1 text-[11px] font-extrabold">
+            ${offersCount > 0 ? `${offersCount} ${t('offersBadgeUnit')}` : t('cityReadyLabel')}
+          </span>
+        `;
+        row.onclick = () => {
+          const input = document.getElementById('search-dest-input');
+          input.value = `${loc.city}, ${loc.country}`;
+          input.dataset.cityVariants = [entry.city_ar, entry.city_tr, entry.city_en].filter(Boolean).join('|');
+          dropdown.classList.add('hidden');
+          applyListingFilters();
+        };
+        body.appendChild(row);
+      });
+
+      dropdown.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearCitySearch() {
+      const input = document.getElementById('search-dest-input');
+      if (input) {
+        input.value = '';
+        delete input.dataset.cityVariants;
+      }
+      document.getElementById('clear-city-btn')?.classList.add('hidden');
+      document.getElementById('city-suggestions-dropdown')?.classList.add('hidden');
+      applyListingFilters();
+    }
+
+    function handleSearch(event) {
+      event.preventDefault();
+      document.getElementById('city-suggestions-dropdown')?.classList.add('hidden');
+      applyListingFilters();
+    }
+
+    function filterCategory(category) {
+      selectedCategory = category || 'all';
+      renderCategoryControls();
+      applyListingFilters();
+    }
+
+    function applyListingFilters() {
+      const input = document.getElementById('search-dest-input');
+      const rawQuery = input?.value.trim() || '';
+      const variants = (input?.dataset.cityVariants || rawQuery.split(',')[0]).split('|').map(normalizeText).filter(Boolean);
+
+      const cards = Array.from(document.querySelectorAll('#offers-grid [data-category]'));
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const catMatch = selectedCategory === 'all' || card.dataset.category === selectedCategory;
+        const searchable = normalizeText(`${card.dataset.location || ''} ${card.textContent}`);
+        const locMatch = !variants.length || variants.some(v => searchable.includes(v));
+        const visible = catMatch && locMatch;
+        card.classList.toggle('hidden', !visible);
+        if (visible) {
+          card.style.animationDelay = `${Math.min(visibleCount * 45, 450)}ms`;
+          visibleCount++;
+        }
+      });
+
+      const feedback = document.getElementById('search-feedback');
+      const feedbackText = document.getElementById('search-feedback-text');
+      if (feedback && feedbackText) {
+        if (rawQuery || selectedCategory !== 'all') {
+          feedbackText.textContent = `${visibleCount} ${t('foundOffersCount')}`;
+          feedback.classList.remove('hidden');
+        } else {
+          feedback.classList.add('hidden');
+        }
+      }
+      document.getElementById('search-empty')?.classList.toggle('hidden', visibleCount > 0 || cards.length === 0);
+    }
+
+    function resetListingFilters() {
+      clearCitySearch();
+      filterCategory('all');
+    }
+
+    /* =========================================================================
+       6. NAVIGATION & FAVORITES
+       ========================================================================= */
+    function switchTab(tabId, updateUrl = true) {
+      const tabIds = ['discovery', 'bookings', 'chat', 'wallet', 'favorites', 'profile'];
+      if (!tabIds.includes(tabId)) return;
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('tab') !== tabId) {
+          url.searchParams.set('tab', tabId);
+          window.history.pushState({ tab: tabId }, '', url);
+        }
+      }
+
+      document.querySelectorAll('.tab-view').forEach(view => {
+        view.classList.add('hidden');
+        view.classList.remove('tab-view-enter');
+      });
+      const targetView = document.getElementById(`view-${tabId}`);
+      if (targetView) {
+        targetView.classList.remove('hidden');
+        void targetView.offsetWidth;
+        targetView.classList.add('tab-view-enter');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-white');
+        btn.classList.add('text-gray-300');
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.add('active', 'text-white');
+        activeBtn.classList.remove('text-gray-300');
+        updateNavGlider(activeBtn);
+      }
+
+      if (tabId === 'chat' && activeDashboardChatId) showDashboardChat(activeDashboardChatId);
+      if (tabId === 'favorites') renderFavorites();
+      animateDashboardCounters(tabId);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function restoreDashboardTab() {
+      const tabIds = ['discovery', 'bookings', 'chat', 'wallet', 'favorites', 'profile'];
+      const requestedTab = new URLSearchParams(window.location.search).get('tab');
+      const tabId = tabIds.includes(requestedTab) ? requestedTab : 'discovery';
+      switchTab(tabId, false);
+    }
+
+    function openListingsSection() {
+      switchTab('discovery');
+      document.getElementById('offers-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function getFavoriteIds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('rotasmart-favorite-listings') || '[]');
+        return Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : [];
+      } catch (_) { return []; }
+    }
+
+    function toggleFavorite(id) {
+      const ids = getFavoriteIds();
+      const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id];
+      localStorage.setItem('rotasmart-favorite-listings', JSON.stringify(next));
+      updateFavoriteButtons();
+      renderFavorites();
+      showToast(next.includes(id) ? t('favAdded') : t('favRemoved'));
+    }
+
+    function updateFavoriteButtons() {
+      const ids = getFavoriteIds();
+      document.querySelectorAll('button[data-favorite-id]').forEach(btn => {
+        const saved = ids.includes(btn.dataset.favoriteId);
+        const icon = btn.querySelector('[data-lucide="heart"]');
+        if (icon) icon.classList.toggle('fill-pink-400', saved);
+      });
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favorites-grid');
+      const empty = document.getElementById('favorites-empty');
+      if (!grid || !empty) return;
+      const ids = getFavoriteIds();
+      grid.replaceChildren();
+      ids.forEach((id, idx) => {
+        const sourceCard = Array.from(document.querySelectorAll('#offers-grid [data-listing-id]'))
+          .find(card => card.dataset.listingId === id);
+        if (sourceCard) {
+          const copy = sourceCard.cloneNode(true);
+          copy.style.animationDelay = `${idx * 55}ms`;
+          copy.querySelector('button[data-favorite-id]')?.addEventListener('click', () => toggleFavorite(id));
+          const listing = dashboardListings.find(item => String(item.id) === id);
+          const msgBtn = copy.querySelector('button[data-msg-seller]');
+          if (msgBtn && listing) msgBtn.addEventListener('click', () => startListingChat(localizedListing(listing, currentLang)));
+          grid.appendChild(copy);
+        }
+      });
+      const hasCards = grid.childElementCount > 0;
+      empty.classList.toggle('hidden', hasCards);
+      grid.classList.toggle('hidden', !hasCards);
+      updateFavoriteButtons();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================================
+       7. CORE API & USER SESSION STATE
+       ========================================================================= */
+    let currentDashboardUser = null;
+    let currentDashboardStorage = localStorage;
+    let dashboardListings = [];
+    let dashboardChats = [];
+    let activeDashboardChatId = null;
+    let currentDashboardNotifications = [];
+    let pendingChatAttachment = null;
+
+    function savedDashboardUser() {
+      for (const storage of [localStorage, sessionStorage]) {
+        try {
+          const user = JSON.parse(storage.getItem('rotasmart_active_user') || 'null');
+          if (user && user.id) { currentDashboardStorage = storage; return user; }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function keepDashboardUser(user) {
+      currentDashboardUser = user;
+      currentDashboardStorage.setItem('rotasmart_active_user', JSON.stringify(user));
+    }
+
+    async function dashboardApi(url, options = {}) {
+      const response = await RotaSmartApi.fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        const error = new Error(data.message || t('serverError'));
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    function dashboardMoney(value, currency = 'TRY') {
+      try {
+        return new Intl.NumberFormat(currentLang || 'tr', { style: 'currency', currency }).format(Number(value) || 0);
+      } catch (_) {
+        return `${Number(value || 0).toFixed(2)} ${currency}`;
+      }
+    }
+
+    function setDashboardCounter(element, value, kind = 'integer', currency = 'TRY') {
+      const target = Number(value);
+      if (!element || !Number.isFinite(target)) return;
+
+      if (element.dataset.counterFrame) {
+        cancelAnimationFrame(Number(element.dataset.counterFrame));
+        delete element.dataset.counterFrame;
+      }
+
+      element.dataset.counterValue = String(target);
+      element.dataset.counterKind = kind;
+      element.dataset.counterCurrency = currency;
+      element.textContent = kind === 'currency' ? dashboardMoney(target, currency) : String(Math.round(target));
+    }
+
+    function animateDashboardCounters(tabId) {
+      const view = document.getElementById(`view-${tabId}`);
+      if (!view) return;
+
+      const counters = [...view.querySelectorAll('[data-counter-value]')];
+      if (tabId === 'discovery') {
+        const headerBalance = document.getElementById('header-wallet-balance');
+        if (headerBalance?.dataset.counterValue) counters.push(headerBalance);
+      }
+      if (tabId === 'chat') {
+        const navBadge = document.getElementById('nav-chat-badge');
+        if (navBadge?.dataset.counterValue) counters.push(navBadge);
+      }
+
+      counters.forEach(element => {
+        const target = Number(element.dataset.counterValue);
+        const kind = element.dataset.counterKind || 'integer';
+        const currency = element.dataset.counterCurrency || 'TRY';
+        if (!Number.isFinite(target)) return;
+
+        if (element.dataset.counterFrame) {
+          cancelAnimationFrame(Number(element.dataset.counterFrame));
+        }
+
+        const startedAt = performance.now();
+        const duration = 1000;
+        const update = now => {
+          const progress = Math.min((now - startedAt) / duration, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+          const value = target * easedProgress;
+          element.textContent = kind === 'currency'
+            ? dashboardMoney(value, currency)
+            : String(Math.round(value));
+          if (progress < 1) {
+            element.dataset.counterFrame = String(requestAnimationFrame(update));
+          } else {
+            element.textContent = kind === 'currency'
+              ? dashboardMoney(target, currency)
+              : String(Math.round(target));
+            delete element.dataset.counterFrame;
+          }
+        };
+
+        element.dataset.counterFrame = String(requestAnimationFrame(update));
+      });
+    }
+
+    /* =========================================================================
+       8. COMPACT & PROFESSIONAL QUICK-SCAN OFFERS RENDERING
+       ========================================================================= */
+    function mapCategory(category) {
+      return ({
+        hotel: 'konaklama',
+        accommodation: 'konaklama',
+        konaklama: 'konaklama',
+        yurt: 'housing',
+        apartment: 'housing',
+        housing: 'housing',
+        flight: 'ulasim',
+        transport: 'ulasim',
+        ulasim: 'ulasim',
+        tour: 'tourism',
+        tourism: 'tourism',
+        restaurant: 'food',
+        food: 'food',
+        education: 'egitim',
+        university: 'egitim',
+        egitim: 'egitim',
+        job: 'is',
+        jobs: 'is',
+        is: 'is',
+        legal: 'consulting',
+        consulting: 'consulting'
+      })[category] || category || 'all';
+    }
+
+    function localizedListing(item, lang) {
+      const translations = item.translations && typeof item.translations === 'object' ? item.translations : {};
+      const fallbackLang = ['ar', 'tr', 'en'].includes(item.language) ? item.language : '';
+      const translated = translations[lang] || {};
+      const fallback = translations[fallbackLang] || {};
+      return {
+        ...item,
+        title: translated.title || fallback.title || item.title || '',
+        description: translated.description || fallback.description || item.description || '',
+        fullAddress: translated.fullAddress || fallback.fullAddress || item.fullAddress || '',
+        amenities: Array.isArray(translated.amenities) ? translated.amenities
+          : Array.isArray(fallback.amenities) ? fallback.amenities : item.amenities || [],
+        city: item.cityNames?.[lang] || item.city || '',
+        country: item.countryNames?.[lang] || item.country || ''
+      };
+    }
+
+    function escapeListingHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function renderLiveListings(items) {
+      const grid = document.getElementById('offers-grid');
+      if (!grid) return;
+      grid.replaceChildren();
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'ios-glass rounded-3xl border border-dashed border-white/15 px-6 py-12 text-center text-sm text-gray-300 col-span-full';
+        empty.textContent = t('noOffers');
+        grid.appendChild(empty);
+        return;
+      }
+
+      const prefLang = currentLang;
+      const sorted = [...items].sort((a, b) => {
+        const aMatch = (a.targetLanguages || []).includes(prefLang) ? 1 : 0;
+        const bMatch = (b.targetLanguages || []).includes(prefLang) ? 1 : 0;
+        return bMatch - aMatch;
+      }).map(item => localizedListing(item, prefLang));
+
+      sorted.forEach((item, index) => {
+        const catId = mapCategory(item.category);
+        const catObj = platformCategories.find(c => c.id === catId) || platformCategories[0];
+        const card = document.createElement('article');
+        card.className = 'ios-glass offer-card-compact spotlight-card cascade-item group flex flex-col justify-between border border-white/10 bg-[#191826]/80';
+        card.style.animationDelay = `${Math.min(index * 55, 600)}ms`;
+        card.dataset.category = catId;
+        card.dataset.location = [item.city, item.country, item.district].filter(Boolean).join(', ');
+        card.dataset.listingId = String(item.id);
+
+        const photo = escapeListingHtml(item.photoUrl || (Array.isArray(item.galleryImages) ? item.galleryImages[0] : '') || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80');
+        const priceLabel = Number(item.price) > 0 ? dashboardMoney(item.price, item.currency || 'TRY') : t('priceNotSet');
+        const locationText = escapeListingHtml([item.city, item.country].filter(Boolean).join(', ') || 'Global');
+        const providerName = escapeListingHtml(item.authorName || t('verifiedSeller'));
+        const title = escapeListingHtml(item.title || '');
+        const description = escapeListingHtml(item.description || '');
+        const district = escapeListingHtml(item.district || '');
+        const listingId = escapeListingHtml(item.id);
+
+        card.innerHTML = `
+          <!-- Compact Top Image (h-36) with Category & Price Overlay -->
+          <div class="relative h-36 overflow-hidden bg-black/40">
+            <img src="${photo}" alt="${title}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#191826] via-[#191826]/20 to-black/30"></div>
+            
+            <span class="absolute top-2.5 start-2.5 inline-flex items-center gap-1 rounded-lg bg-[#151423]/85 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-extrabold text-lavender">
+              <i data-lucide="${catObj.icon}" class="w-3 h-3 text-purpleBright"></i>
+              ${catObj[currentLang] || catObj.tr}
+            </span>
+
+            <button type="button" data-favorite-id="${listingId}" class="ripple-host absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-[#151423]/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-pink-400 hover:scale-110 active:scale-90 transition-transform">
+              <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <div class="absolute bottom-2 start-3 end-3 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-gray-200 truncate">
+                <i data-lucide="map-pin" class="w-3 h-3 text-emeraldAccent shrink-0"></i>
+                <span class="truncate">${locationText}</span>
+              </span>
+              <span class="shrink-0 rounded-lg bg-emeraldAccent/20 border border-emeraldAccent/40 px-2 py-0.5 text-[10px] font-black text-emeraldAccent">
+                Escrow
+              </span>
+            </div>
+          </div>
+
+          <!-- Essential Quick-Decision Details -->
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-white text-sm leading-snug group-hover:text-lavender transition-colors line-clamp-1" title="${title}">
+                ${title}
+              </h3>
+              <p class="text-[11px] text-gray-300 line-clamp-2 leading-relaxed">
+                ${description}
+              </p>
+
+              <!-- Key Metadata Chips -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold text-gray-200 max-w-[140px] truncate">
+                  <i data-lucide="badge-check" class="w-3 h-3 text-emeraldAccent shrink-0"></i>
+                  <span class="truncate">${providerName}</span>
+                </span>
+                ${district ? `
+                  <span class="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-gray-300 truncate">
+                    ${district}
+                  </span>` : ''}
+              </div>
+            </div>
+
+            <!-- Bottom Price & Compact Action Bar -->
+            <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block text-sm font-black text-white truncate">${priceLabel}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${item.authorId && item.authorId !== currentDashboardUser?.id ? `
+                  <button type="button" data-msg-seller="1" title="${t('msgSellerBtn')}" class="ripple-host rounded-xl border border-purpleBright/35 bg-purpleAccent/15 px-2.5 py-1.5 text-[11px] font-extrabold text-lavender hover:bg-purpleAccent/30 active:scale-95 transition flex items-center gap-1">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>${t('msgSellerBtn')}</span>
+                  </button>` : ''}
+                <a href="listing-detail.html?id=${encodeURIComponent(item.id)}" class="portal-trigger btn-luxe ripple-host rounded-xl px-3 py-1.5 text-[11px] font-extrabold text-white">
+                  ${t('detailsBtn')}
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const msgBtn = card.querySelector('button[data-msg-seller]');
+        if (msgBtn) msgBtn.addEventListener('click', () => startListingChat(item));
+        const favoriteBtn = card.querySelector('button[data-favorite-id]');
+        if (favoriteBtn) favoriteBtn.addEventListener('click', () => toggleFavorite(item.id));
+
+        grid.appendChild(card);
+      });
+
+      updateFavoriteButtons();
+      if (window.lucide) lucide.createIcons();
+      applyListingFilters();
+    }
+
+    async function loadListings() {
+      const grid = document.getElementById('offers-grid');
+      if (grid) {
+        grid.innerHTML = `<p class="py-10 text-center text-xs sm:text-sm text-gray-400 col-span-full">${t('loadingOffers')}</p>`;
+      }
+      const data = await dashboardApi('/api/listings?status=approved');
+      dashboardListings = (data.listings || []).filter(item => item.authorId !== 'merchant_admin' && item.authorName !== 'RotaSmart Demo');
+      renderLiveListings(dashboardListings);
+    }
+
+    /* =========================================================================
+       9. CLEAN 1-ON-1 CHAT SYSTEM + DEDICATED ADMIN THREAD STYLING
+       ========================================================================= */
+    function otherChatUser(chat) {
+      return (chat.participantProfiles || []).find(item => item.id !== currentDashboardUser.id) || { id: '', fullName: 'RotaSmart User', role: 'user' };
+    }
+
+    function renderChats() {
+      const list = document.getElementById('live-chat-threads');
+      const stream = document.getElementById('chat-messages');
+      const countPill = document.getElementById('threads-count-pill');
+      const navBadge = document.getElementById('nav-chat-badge');
+      if (!list || !stream) return;
+
+      list.replaceChildren();
+      setDashboardCounter(countPill, dashboardChats.length);
+
+      const totalUnread = dashboardChats.reduce((sum, c) => sum + (Number(c.unreadCount) || 0), 0);
+      if (navBadge) {
+        setDashboardCounter(navBadge, totalUnread);
+        navBadge.classList.toggle('hidden', totalUnread === 0);
+      }
+
+      const sortedChats = [...dashboardChats].sort((a, b) => {
+        const aAdmin = otherChatUser(a).role === 'admin' ? 1 : 0;
+        const bAdmin = otherChatUser(b).role === 'admin' ? 1 : 0;
+        return bAdmin - aAdmin;
+      });
+
+      sortedChats.forEach(chat => {
+        const person = otherChatUser(chat);
+        const isActive = chat.chatId === activeDashboardChatId;
+        const last = chat.messages?.[chat.messages.length - 1];
+        const isAdmin = person.role === 'admin' || person.governance?.role === 'admin';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.threadName = person.fullName || '';
+
+        if (isAdmin) {
+          btn.className = isActive
+            ? 'ripple-host w-full rounded-2xl border border-amber-400/70 bg-amber-500/20 p-3 text-start transition shadow-md flex items-center gap-3 active:scale-[0.98]'
+            : 'ripple-host w-full rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3 text-start hover:bg-amber-500/20 hover:-translate-y-0.5 transition flex items-center gap-3 active:scale-[0.98]';
+        } else {
+          btn.className = isActive
+            ? 'ripple-host w-full rounded-2xl border border-purpleBright/60 bg-purpleAccent/30 p-3 text-start transition shadow-md flex items-center gap-3 active:scale-[0.98]'
+            : 'ripple-host w-full rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-start hover:bg-white/10 hover:-translate-y-0.5 transition flex items-center gap-3 active:scale-[0.98]';
+        }
+
+        const initials = (person.fullName || 'RS').trim().slice(0, 2).toUpperCase();
+        const previewText = last?.attachment ? `📎 ${last.attachment.name || t('attachmentAttached')}` : (last?.text || '');
+
+        const avatar = document.createElement('div');
+        avatar.className = `w-9 h-9 rounded-xl ${isAdmin ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-ink' : 'bg-purpleAccent/40 text-lavender'} flex items-center justify-center font-black text-xs shrink-0 transition-transform group-hover:scale-105`;
+        if (isAdmin) {
+          const icon = document.createElement('i');
+          icon.dataset.lucide = 'shield-check';
+          icon.className = 'w-4 h-4';
+          avatar.appendChild(icon);
+        } else {
+          avatar.textContent = initials;
+        }
+        const details = document.createElement('div');
+        details.className = 'min-w-0 flex-1';
+        const title = document.createElement('div');
+        title.className = 'flex items-center justify-between gap-2';
+        const name = document.createElement('span');
+        name.className = `truncate text-xs sm:text-sm font-extrabold ${isAdmin ? 'text-amber-200' : 'text-white'}`;
+        name.textContent = person.fullName || 'RotaSmart User';
+        title.appendChild(name);
+        if (chat.unreadCount && !document.getElementById('view-chat')?.classList.contains('hidden')) {
+          const unread = document.createElement('span');
+          unread.className = 'rounded-full bg-emeraldAccent px-2 py-0.5 text-[10px] font-black text-ink';
+          unread.textContent = String(chat.unreadCount);
+          title.appendChild(unread);
+        }
+        const preview = document.createElement('p');
+        preview.className = 'truncate text-xs text-gray-300 mt-0.5';
+        preview.textContent = previewText;
+        details.append(title, preview);
+        btn.append(avatar, details);
+        btn.onclick = () => showDashboardChat(chat.chatId);
+        list.appendChild(btn);
+      });
+
+      if (!dashboardChats.length) {
+        activeDashboardChatId = null;
+        document.getElementById('chat-active-name').textContent = t('selectConversation');
+        document.getElementById('chat-role-badge').classList.add('hidden');
+        stream.innerHTML = `<p class="m-auto max-w-sm text-center text-xs sm:text-sm leading-relaxed text-gray-400">${t('noMessages')}</p>`;
+        document.getElementById('chat-message-input').disabled = true;
+        document.getElementById('chat-attach-btn').disabled = true;
+      } else if (dashboardChats.some(c => c.chatId === activeDashboardChatId)) {
+        showDashboardChat(activeDashboardChatId);
+      } else {
+        showDashboardChat(sortedChats[0].chatId);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showDashboardChat(chatId) {
+      const chat = dashboardChats.find(item => item.chatId === chatId);
+      if (!chat) return;
+      activeDashboardChatId = chatId;
+
+      const person = otherChatUser(chat);
+      const isAdmin = person.role === 'admin' || person.governance?.role === 'admin';
+      document.getElementById('chat-active-name').textContent = person.fullName;
+
+      const headerBar = document.getElementById('chat-header-bar');
+      if (headerBar) {
+        headerBar.className = isAdmin
+          ? 'flex items-center justify-between gap-3 border-b border-amber-400/25 px-4 py-3.5 sm:px-6 bg-amber-500/[0.07]'
+          : 'flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6 bg-white/[0.02]';
+      }
+
+      const roleBadge = document.getElementById('chat-role-badge');
+      if (roleBadge) {
+        roleBadge.textContent = isAdmin ? t('roleAdminBadge') : t('roleSellerBadge');
+        roleBadge.className = isAdmin
+          ? 'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40'
+          : 'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/30';
+        roleBadge.classList.remove('hidden');
+      }
+
+      const avatar = document.getElementById('chat-avatar');
+      if (avatar) {
+        avatar.textContent = (person.fullName || 'RS').trim().slice(0, 2).toUpperCase();
+        avatar.className = isAdmin
+          ? 'grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-black text-ink shadow-md'
+          : 'grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-purpleAccent to-purpleBright text-sm font-black text-white shadow-md';
+      }
+
+      const stream = document.getElementById('chat-messages');
+      stream.replaceChildren();
+      document.getElementById('chat-message-input').disabled = false;
+      document.getElementById('chat-attach-btn').disabled = false;
+
+      (chat.messages || []).forEach(msg => {
+        const isMine = msg.senderId === currentDashboardUser.id;
+        const bubble = document.createElement('div');
+        bubble.className = isMine
+          ? 'chat-msg-bubble max-w-[82%] self-end rounded-2xl rounded-br-sm bg-gradient-to-br from-purpleAccent to-purpleBright px-4 py-3 text-xs sm:text-sm leading-relaxed text-white shadow-md'
+          : isAdmin
+            ? 'chat-msg-bubble max-w-[82%] self-start rounded-2xl rounded-bl-sm border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm leading-relaxed text-amber-50'
+            : 'chat-msg-bubble max-w-[82%] self-start rounded-2xl rounded-bl-sm border border-white/15 bg-white/10 px-4 py-3 text-xs sm:text-sm leading-relaxed text-white';
+
+        if (msg.attachment && msg.attachment.dataUrl) {
+          if ((msg.attachment.type || '').startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = msg.attachment.dataUrl;
+            img.alt = msg.attachment.name || 'Image';
+            img.className = 'mb-2 max-h-52 rounded-xl border border-white/15 object-cover cursor-pointer hover:scale-[1.02] transition-transform';
+            img.onclick = () => window.open(msg.attachment.dataUrl, '_blank');
+            bubble.appendChild(img);
+          } else {
+            const fileLink = document.createElement('a');
+            fileLink.href = msg.attachment.dataUrl;
+            fileLink.download = msg.attachment.name || 'attachment';
+            fileLink.className = 'mb-2 flex items-center gap-2 rounded-xl bg-black/25 px-3 py-2 text-xs font-bold text-lavender hover:bg-black/40';
+            const icon = document.createElement('i');
+            icon.dataset.lucide = 'file-text';
+            icon.className = 'w-4 h-4 shrink-0';
+            const fileName = document.createElement('span');
+            fileName.className = 'truncate';
+            fileName.textContent = msg.attachment.name || t('attachmentAttached');
+            fileLink.append(icon, fileName);
+            bubble.appendChild(fileLink);
+          }
+        }
+
+        if (msg.text) {
+          const textEl = document.createElement('p');
+          textEl.textContent = msg.text;
+          bubble.appendChild(textEl);
+        }
+
+        const meta = document.createElement('small');
+        meta.className = 'mt-1.5 block text-[10px] opacity-75 text-end';
+        const timeStr = msg.sentAt ? new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        meta.textContent = timeStr;
+        if (isMine) {
+          const status = document.createElement('span');
+          status.className = msg.readAt ? 'ms-1 text-sky-200' : 'ms-1';
+          status.textContent = msg.readAt || msg.deliveredAt ? '✓✓' : '✓';
+          status.title = msg.readAt ? t('readLabel') : msg.deliveredAt ? t('deliveredLabel') : t('sentLabel');
+          status.setAttribute('aria-label', status.title);
+          meta.appendChild(status);
+        }
+        bubble.appendChild(meta);
+
+        stream.appendChild(bubble);
+      });
+
+      stream.scrollTop = stream.scrollHeight;
+      if (window.lucide) lucide.createIcons();
+
+      if (chat.unreadCount) {
+        chat.unreadCount = 0;
+        dashboardApi('/api/chats/' + encodeURIComponent(chatId) + '/read', { method: 'PATCH' }).then(() => loadChats()).catch(error => showToast(error.message));
+      }
+    }
+
+    function handleChatFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
+        showToast(t('chatUnsupportedFile'));
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast(t('chatFileTooLarge'));
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingChatAttachment = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          dataUrl: reader.result
+        };
+        document.getElementById('chat-attachment-name').textContent = file.name;
+        document.getElementById('chat-attachment-size').textContent = `${Math.round(file.size / 1024)} KB`;
+        const preview = document.getElementById('chat-attachment-image-preview');
+        if (file.type.startsWith('image/')) {
+          preview.src = reader.result;
+          preview.classList.remove('hidden');
+        } else {
+          preview.removeAttribute('src');
+          preview.classList.add('hidden');
+        }
+        document.getElementById('chat-attachment-preview').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      };
+      reader.onerror = () => showToast(t('serverError'));
+      reader.readAsDataURL(file);
+    }
+
+    function clearChatAttachment() {
+      pendingChatAttachment = null;
+      const input = document.getElementById('chat-file-input');
+      if (input) input.value = '';
+      const preview = document.getElementById('chat-attachment-image-preview');
+      if (preview) {
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+      }
+      document.getElementById('chat-attachment-preview')?.classList.add('hidden');
+    }
+
+    async function loadChats() {
+      const data = await dashboardApi('/api/chats/' + encodeURIComponent(currentDashboardUser.id));
+      dashboardChats = data.chats || [];
+      renderChats();
+    }
+
+    function filterDashboardChats() {
+      const query = normalizeText(document.getElementById('chat-search')?.value || '');
+      document.querySelectorAll('#live-chat-threads > button').forEach(btn => {
+        btn.classList.toggle('hidden', !normalizeText(btn.dataset.threadName || btn.textContent).includes(query));
+      });
+    }
+
+    async function startListingChat(listing) {
+      try {
+        const data = await dashboardApi('/api/chats/send', {
+          method: 'POST',
+          body: JSON.stringify({
+            senderId: currentDashboardUser.id,
+            receiverId: listing.authorId,
+            postId: listing.id,
+            messageText: t('listingGreeting') + (listing.title || '')
+          })
+        });
+        activeDashboardChatId = data.chat.chatId;
+        await loadChats();
+        switchTab('chat');
+      } catch (error) { showToast(error.message); }
+    }
+
+    function openDedicatedAdminChat() {
+      window.location.href = 'submit-complaint.html?type=general_other';
+    }
+
+    async function sendDashboardMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-message-input');
+      const messageText = input.value.trim();
+      const chat = dashboardChats.find(item => item.chatId === activeDashboardChatId);
+      const receiverId = chat?.participants?.find(id => id !== currentDashboardUser.id);
+      if ((!messageText && !pendingChatAttachment) || !receiverId) return;
+
+      try {
+        await dashboardApi('/api/chats/send', {
+          method: 'POST',
+          body: JSON.stringify({
+            chatId: activeDashboardChatId,
+            senderId: currentDashboardUser.id,
+            receiverId,
+            messageText: messageText || (pendingChatAttachment ? `📎 ${pendingChatAttachment.name}` : ''),
+            attachment: pendingChatAttachment || undefined
+          })
+        });
+        input.value = '';
+        clearChatAttachment();
+        await loadChats();
+      } catch (error) { showToast(error.message); }
+    }
+
+    /* =========================================================================
+       10. WALLET RENDERING
+       ========================================================================= */
+    function renderWallet(financials = {}, transactions = []) {
+      const balance = Number(financials.walletBalance) || 0;
+      const held = Number(financials.frozenEscrowBalance) || 0;
+      const currency = financials.currency || 'TRY';
+
+      const header = document.getElementById('header-wallet-balance');
+      setDashboardCounter(header, balance, 'currency', currency);
+
+      const totEl = document.getElementById('wallet-total-val');
+      const availEl = document.getElementById('wallet-avail-val');
+      const escEl = document.getElementById('wallet-escrow-val');
+      setDashboardCounter(totEl, balance, 'currency', currency);
+      setDashboardCounter(availEl, Math.max(0, balance - held), 'currency', currency);
+      setDashboardCounter(escEl, held, 'currency', currency);
+
+      const list = document.getElementById('wallet-transactions-list');
+      if (!list) return;
+      list.replaceChildren();
+
+      if (!transactions.length) {
+        list.innerHTML = `<p class="text-center text-xs sm:text-sm text-gray-400 py-4">${t('noTransactions')}</p>`;
+        return;
+      }
+
+      transactions.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.style.animationDelay = `${idx * 45}ms`;
+        row.className = 'cascade-item grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-white/5 py-3 text-xs sm:text-sm text-gray-200 items-center hover:bg-white/[0.04] px-2 rounded-lg transition';
+        row.innerHTML = `
+          <span>${new Date(item.createdAt || Date.now()).toLocaleDateString(currentLang)}</span>
+          <span class="font-bold">${item.type === 'wallet_top_up' ? t('addFundsBtn') : (item.orderId || 'Escrow')}</span>
+          <span><span class="rounded-full bg-emeraldAccent/15 text-emeraldAccent px-2.5 py-0.5 text-xs font-bold">${item.status || 'completed'}</span></span>
+          <span class="text-end font-black">${dashboardMoney(item.amount, currency)}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    /* =========================================================================
+       11. PROFILE, IDENTITY (KYC) & OPTIONAL STUDENT VERIFICATION
+       ========================================================================= */
+    function toggleStudentFields(isStudent) {
+      const form = document.getElementById('student-verification-form');
+      const statusBox = document.getElementById('student-status-box');
+      if (form) form.classList.toggle('hidden', !isStudent);
+      if (statusBox) statusBox.classList.toggle('hidden', !isStudent);
+    }
+
+    function renderAccount(user) {
+      const info = user.personalInfo || {};
+      const initial = (info.fullName || info.username || 'U').trim().charAt(0).toUpperCase();
+
+      const headerAvatar = document.getElementById('header-user-avatar');
+      const bigAvatar = document.getElementById('profile-big-avatar');
+      const displayName = document.getElementById('profile-display-name');
+      if (headerAvatar) headerAvatar.textContent = initial;
+      if (bigAvatar) bigAvatar.textContent = initial;
+      if (displayName) displayName.textContent = info.fullName || info.username || 'RotaSmart User';
+
+      if (document.getElementById('prof-fullName')) document.getElementById('prof-fullName').value = info.fullName || '';
+      if (document.getElementById('prof-email')) document.getElementById('prof-email').value = info.email || '';
+      if (document.getElementById('prof-phone')) document.getElementById('prof-phone').value = info.phone || '';
+      if (document.getElementById('prof-country')) document.getElementById('prof-country').value = info.country || '';
+      if (document.getElementById('prof-city')) document.getElementById('prof-city').value = info.city || '';
+      if (document.getElementById('prof-preferredLang')) document.getElementById('prof-preferredLang').value = info.preferredLanguage || currentLang;
+      renderProfileLocationOptions();
+
+      renderVerificationBadges(user);
+    }
+
+    function renderVerificationBadges(user) {
+      const v = user.verification || {};
+
+      const kycStatus = v.identityStatus || v.kycStatus || (v.isVerifiedIdentity ? 'approved' : 'unverified');
+      const kycHeaderBadge = document.getElementById('badge-kyc-header');
+      const kycBox = document.getElementById('kyc-status-box');
+      const kycIcon = document.getElementById('kyc-status-icon');
+      const kycTitle = document.getElementById('kyc-status-title');
+      const kycSub = document.getElementById('kyc-status-sub');
+
+      if (v.identityInfo) {
+        if (document.getElementById('kyc-country')) document.getElementById('kyc-country').value = v.identityInfo.country || '';
+        if (document.getElementById('kyc-number')) document.getElementById('kyc-number').value = v.identityInfo.idNumber || '';
+      }
+
+      if (kycStatus === 'approved') {
+        kycHeaderBadge.className = 'inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold border border-emerald-400/40 bg-emerald-500/20 text-emerald-300';
+        kycHeaderBadge.innerHTML = `<i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ${t('kycVerifiedTitle')}`;
+        kycBox.className = 'rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 flex items-center gap-3';
+        kycIcon.className = 'w-10 h-10 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0';
+        kycIcon.innerHTML = '<i data-lucide="shield-check" class="w-5 h-5"></i>';
+        kycTitle.textContent = t('kycVerifiedTitle');
+        kycSub.textContent = t('kycVerifiedSub');
+      } else if (kycStatus === 'pending') {
+        kycHeaderBadge.className = 'inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold border border-amber-400/40 bg-amber-500/20 text-amber-200';
+        kycHeaderBadge.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> ${t('kycPendingTitle')}`;
+        kycBox.className = 'rounded-2xl p-4 border border-amber-400/40 bg-amber-500/15 text-amber-200 flex items-center gap-3';
+        kycIcon.className = 'w-10 h-10 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0';
+        kycIcon.innerHTML = '<i data-lucide="clock-3" class="w-5 h-5"></i>';
+        kycTitle.textContent = t('kycPendingTitle');
+        kycSub.textContent = t('kycPendingSub');
+      } else {
+        kycHeaderBadge.className = 'inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold border border-white/15 bg-white/5 text-gray-300';
+        kycHeaderBadge.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${t('kycUnverifiedTitle')}`;
+        kycBox.className = 'rounded-2xl p-4 border border-white/15 bg-white/5 text-gray-200 flex items-center gap-3';
+        kycIcon.className = 'w-10 h-10 rounded-xl bg-white/10 text-lavender flex items-center justify-center shrink-0';
+        kycIcon.innerHTML = '<i data-lucide="id-card" class="w-5 h-5"></i>';
+        kycTitle.textContent = kycStatus === 'rejected' ? t('kycRejectedTitle') : t('kycUnverifiedTitle');
+        kycSub.textContent = v.identityRejectionReason || v.kycRejectionReason || t('kycUnverifiedSub');
+      }
+
+      const stuStatus = v.studentStatus || (v.isVerifiedStudent ? 'approved' : 'unverified');
+      const isStudent = Boolean(v.isStudent || stuStatus !== 'unverified' || v.studentInfo?.university);
+      const toggle = document.getElementById('is-student-toggle');
+      if (toggle) toggle.checked = isStudent;
+      toggleStudentFields(isStudent);
+
+      if (v.studentInfo) {
+        if (document.getElementById('stu-university')) document.getElementById('stu-university').value = v.studentInfo.university || '';
+        if (document.getElementById('stu-department')) document.getElementById('stu-department').value = v.studentInfo.department || '';
+        if (document.getElementById('stu-email')) document.getElementById('stu-email').value = v.studentInfo.studentEmail || '';
+      }
+
+      const stuHeaderBadge = document.getElementById('badge-student-header');
+      const stuBox = document.getElementById('student-status-box');
+      const stuIcon = document.getElementById('student-status-icon');
+      const stuTitle = document.getElementById('student-status-title');
+      const stuSub = document.getElementById('student-status-sub');
+
+      if (stuStatus === 'approved') {
+        stuHeaderBadge.className = 'inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold border border-emerald-400/40 bg-emerald-500/20 text-emerald-300';
+        stuHeaderBadge.innerHTML = `<i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> ${t('stuVerifiedTitle')}`;
+        stuHeaderBadge.classList.remove('hidden');
+
+        stuBox.className = 'dropdown-pop rounded-2xl p-3.5 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 flex items-center gap-3';
+        stuIcon.className = 'w-9 h-9 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0';
+        stuIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i>';
+        stuTitle.textContent = t('stuVerifiedTitle');
+        stuSub.textContent = t('stuVerifiedSub');
+      } else if (stuStatus === 'pending') {
+        stuHeaderBadge.className = 'inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold border border-amber-400/40 bg-amber-500/20 text-amber-200';
+        stuHeaderBadge.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> ${t('stuPendingTitle')}`;
+        stuHeaderBadge.classList.remove('hidden');
+
+        stuBox.className = 'dropdown-pop rounded-2xl p-3.5 border border-amber-400/40 bg-amber-500/15 text-amber-200 flex items-center gap-3';
+        stuIcon.className = 'w-9 h-9 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0';
+        stuIcon.innerHTML = '<i data-lucide="clock" class="w-5 h-5"></i>';
+        stuTitle.textContent = t('stuPendingTitle');
+        stuSub.textContent = t('stuPendingSub');
+      } else {
+        stuHeaderBadge.classList.add('hidden');
+        stuBox.className = 'dropdown-pop rounded-2xl p-3.5 border border-white/15 bg-white/5 text-gray-200 flex items-center gap-3';
+        stuIcon.className = 'w-9 h-9 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center shrink-0';
+        stuIcon.innerHTML = '<i data-lucide="graduation-cap" class="w-5 h-5"></i>';
+        stuTitle.textContent = stuStatus === 'rejected' ? t('stuRejectedTitle') : t('stuUnverifiedTitle');
+        stuSub.textContent = v.rejectionReason || t('stuUnverifiedSub');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function saveAccountDetails(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const note = document.getElementById('profile-save-feedback');
+      const btn = document.getElementById('save-profile-btn');
+      btn.disabled = true;
+
+      try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const result = await dashboardApi('/api/auth/users/' + encodeURIComponent(currentDashboardUser.id), {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        keepDashboardUser(result.user);
+        if (payload.preferredLanguage && payload.preferredLanguage !== currentLang) {
+          setLanguage(payload.preferredLanguage);
+        } else {
+          renderAccount(result.user);
+        }
+        note.textContent = t('profileSaved');
+        note.classList.remove('hidden');
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitIdentityVerification(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const note = document.getElementById('kyc-feedback');
+      const file = form.elements.identityDocument.files[0];
+
+      try {
+        if (!file) throw new Error(t('kycFileRequired'));
+        if (file.size > 5 * 1024 * 1024) throw new Error(t('kycFileTooLarge'));
+        const upload = await RotaSmartApi.fetch('/api/verification/student-document', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/octet-stream', 'X-Document-Type': file.type, 'X-File-Name': encodeURIComponent(file.name) },
+          body: file
+        });
+        const uploadData = await upload.json().catch(() => ({}));
+        if (!upload.ok || !uploadData.success || !uploadData.documentId) {
+          throw new Error(uploadData.message || t('serverError'));
+        }
+        const result = await dashboardApi('/api/verification/identity', {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: currentDashboardUser.id,
+            country: form.elements.idCountry.value.trim(),
+            idNumber: form.elements.idNumber.value.trim(),
+            documentId: uploadData.documentId
+          })
+        });
+        keepDashboardUser(result.user);
+        renderAccount(result.user);
+        note.textContent = t('kycSent');
+        note.className = 'dropdown-pop text-xs font-bold text-center p-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-200';
+        note.classList.remove('hidden');
+      } catch (error) {
+        note.textContent = error.message;
+        note.className = 'dropdown-pop text-xs font-bold text-center p-2.5 rounded-xl border border-rose-400/30 bg-rose-500/15 text-rose-200';
+        note.classList.remove('hidden');
+      }
+    }
+
+    async function submitStudentVerification(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const note = document.getElementById('student-verification-feedback');
+      const file = form.elements.studentDocument.files[0];
+
+      try {
+        let documentId = currentDashboardUser.verification?.studentInfo?.documentId || '';
+        if (file) {
+          const upload = await RotaSmartApi.fetch('/api/verification/student-document', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/octet-stream', 'X-Document-Type': file.type, 'X-File-Name': encodeURIComponent(file.name) },
+            body: file
+          });
+          const uploadData = await upload.json().catch(() => ({}));
+          if (!upload.ok || !uploadData.success) throw new Error(t('serverError'));
+          documentId = uploadData.documentId;
+        }
+
+        const result = await dashboardApi('/api/verification/student-id', {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: currentDashboardUser.id,
+            university: form.elements.university.value.trim(),
+            department: form.elements.department.value.trim(),
+            studentEmail: form.elements.studentEmail.value.trim(),
+            documentId: documentId || 'student_doc'
+          })
+        });
+
+        keepDashboardUser(result.user);
+        renderVerificationBadges(result.user);
+        note.textContent = t('stuSent');
+        note.className = 'dropdown-pop text-xs font-bold text-center p-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-200';
+        note.classList.remove('hidden');
+      } catch (error) {
+        note.textContent = error.message;
+        note.className = 'dropdown-pop text-xs font-bold text-center p-2.5 rounded-xl border border-rose-400/30 bg-rose-500/15 text-rose-200';
+        note.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       12. NOTIFICATIONS & INITIALIZATION
+       ========================================================================= */
+    function renderNotifications(items) {
+      currentDashboardNotifications = items;
+      const list = document.getElementById('notif-list');
+      const badge = document.getElementById('notif-badge');
+      if (!list || !badge) return;
+
+      list.replaceChildren();
+      const unread = items.filter(item => !item.isRead);
+      badge.textContent = String(unread.length);
+      badge.classList.toggle('hidden', unread.length === 0);
+
+      if (!items.length) {
+        list.innerHTML = `<p class="text-center text-xs text-gray-400 py-3">${t('noNotifications')}</p>`;
+        return;
+      }
+
+      items.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach((item, idx) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.style.animationDelay = `${idx * 40}ms`;
+        row.className = 'cascade-item ripple-host block w-full rounded-xl border border-white/5 bg-white/5 p-3 text-start hover:bg-white/10 hover:-translate-y-0.5 active:scale-[0.98] transition';
+        const title = document.createElement('strong');
+        title.className = 'block text-xs text-white';
+        title.textContent = item.title || '';
+        const message = document.createElement('span');
+        message.className = 'mt-1 block text-[11px] text-gray-300';
+        message.textContent = item.message || '';
+        row.append(title, message);
+        row.onclick = async () => {
+          try {
+            if (!item.isRead) {
+              await dashboardApi('/api/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', body: '{}' });
+              item.isRead = true;
+              renderNotifications(items);
+            }
+            toggleNotificationsModal(false);
+            if (item.type === 'message' && item.chatId) {
+              activeDashboardChatId = item.chatId;
+              await loadChats();
+              switchTab('chat');
+            } else if (item.invoiceId) {
+              triggerPortalRedirect('paybook.html?invoice=' + encodeURIComponent(item.invoiceId), t('portalRedirectMsg'), row);
+            } else if (item.type === 'booking' && item.bookingId) {
+              switchTab('bookings');
+            } else if (item.type === 'payment' || item.type === 'wallet') {
+              switchTab('wallet');
+            } else if (item.type === 'verification') {
+              switchTab('profile');
+            }
+          } catch (error) { showToast(error.message); }
+        };
+        list.appendChild(row);
+      });
+    }
+
+    async function clearNotifications() {
+      const unread = currentDashboardNotifications.filter(item => !item.isRead);
+      try {
+        await Promise.all(unread.map(item => dashboardApi('/api/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', body: '{}' })));
+        currentDashboardNotifications.forEach(item => { item.isRead = true; });
+        renderNotifications(currentDashboardNotifications);
+      } catch (error) { showToast(error.message); }
+    }
+
+    function openWalletTopup(originEl) {
+      triggerPortalRedirect('wallet-topup.html', t('portalRedirectMsg'), originEl);
+    }
+
+    function toggleNotificationsModal(forceOpen) {
+      const popup = document.getElementById('notif-popup');
+      const bellBtn = document.getElementById('notifBellBtn');
+      if (!popup) return;
+      const isOpen = popup.classList.contains('menu-open');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+      popup.classList.toggle('menu-open', open);
+      bellBtn?.classList.toggle('menu-active', open);
+    }
+
+    async function logoutDashboard() {
+      const logoutBtn = document.getElementById('dashboard-logout');
+      try { await dashboardApi('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (error) { showToast(error.message); }
+      localStorage.removeItem('rotasmart_active_user');
+      sessionStorage.removeItem('rotasmart_active_user');
+      triggerPortalRedirect('login.html', t('portalRedirectMsg'), logoutBtn);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('global-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'toast-animate-in');
+      void toast.offsetWidth;
+      toast.classList.add('toast-animate-in');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function initPortalLinks() {
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('a.portal-trigger');
+        if (!trigger) return;
+        const href = trigger.getAttribute('href');
+        if (!href || href.startsWith('#')) return;
+        e.preventDefault();
+        triggerPortalRedirect(href, t('portalRedirectMsg'), trigger);
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          document.getElementById('portalCurtain')?.classList.remove('active');
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }
+      });
+    }
+
+    async function loadUserDashboard() {
+      currentDashboardUser = savedDashboardUser();
+      if (!currentDashboardUser) { window.location.replace('login.html'); return; }
+      if (currentDashboardUser.governance?.role === 'admin') { window.location.replace('admin-dashboard.html'); return; }
+      if (['seller', 'merchant'].includes(currentDashboardUser.governance?.role)) { window.location.replace('seller-dashboard.html'); return; }
+
+      renderAccount(currentDashboardUser);
+      renderChats();
+      renderNotifications([]);
+
+      try {
+        const profile = await dashboardApi('/api/auth/users/' + encodeURIComponent(currentDashboardUser.id));
+        keepDashboardUser(profile.user);
+        renderAccount(profile.user);
+
+        const [walletRes, notifRes] = await Promise.all([
+          dashboardApi('/api/wallet/' + encodeURIComponent(profile.user.id)),
+          dashboardApi('/api/notifications/' + encodeURIComponent(profile.user.id))
+        ]);
+        renderWallet(walletRes.financials, walletRes.transactions || []);
+        renderNotifications(notifRes.notifications || []);
+      } catch (error) {
+        if (error.status === 401) {
+          localStorage.removeItem('rotasmart_active_user');
+          sessionStorage.removeItem('rotasmart_active_user');
+          window.location.replace('login.html');
+          return;
+        }
+      }
+
+      try { await loadListings(); } catch (_) { renderLiveListings([]); }
+      try { await loadChats();       } catch (error) { showToast(error.message); }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initButtonRipples();
+      initInputMicroInteractions();
+      initPortalLinks();
+      initCursorLights();
+
+      await loadExternalCitiesJson();
+      setLanguage(currentLang);
+      document.getElementById('dashboard-logout')?.addEventListener('click', logoutDashboard);
+      document.getElementById('prof-country')?.addEventListener('input', renderProfileLocationOptions);
+      await loadUserDashboard();
+      renderFavorites();
+
+      restoreDashboardTab();
+      window.addEventListener('popstate', restoreDashboardTab);
+
+      window.addEventListener('resize', () => {
+        const activeBtn = document.querySelector('.tab-btn.active');
+        if (activeBtn) updateNavGlider(activeBtn);
+      });
+
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }, 120);
+      });
+    });
+  </script>
+  <script>RotaSmartApi.loadAsset('user-bookings.js');</script>
+</body>
+</html>

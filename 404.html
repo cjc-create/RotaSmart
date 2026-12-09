@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">404 - Sayfa Bulunamadı | RotaSmart</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND & AMBIENT ANIMATIONS (MATCHING ROTASMART PAGES)
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & COMPONENT ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.78));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 20px 60px rgba(8, 9, 18, 0.46),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.5);
+      background: rgba(24, 25, 38, 0.88);
+    }
+
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes iconPulseFloat {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 12px 28px rgba(121, 86, 216, 0.3); }
+      50% { transform: translateY(-6px) scale(1.04); box-shadow: 0 18px 36px rgba(151, 113, 240, 0.45); }
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .icon-float-pulse { animation: iconPulseFloat 3.6s ease-in-out infinite; }
+
+    .text-404-gradient {
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards; }
+    .stagger-4 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards; }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.45);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND SHADER LAYER (Matching RotaSmart Theme) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img id="bgImage" 
+         src="background2.jpg" 
+         onerror="this.onerror=null; this.src='./background.png';"
+         alt="RotaSmart Background" 
+         class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.52] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/50 to-ink/95"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[16%] left-[14%]" style="--dur: 8.5s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[28%] right-[16%]" style="--dur: 11s; --delay: 1.4s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[24%] left-[20%]" style="--dur: 9.5s; --delay: 0.7s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[18%] right-[18%]" style="--dur: 12s; --delay: 2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-emeraldAccent/20"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-5">
+
+    <!-- FLOATING HEADER / TOP NAVIGATION BAR -->
+    <header class="animate-header-enter ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base sm:text-2xl font-black tracking-tight text-white leading-none">
+            Rota<span class="text-lavender">Smart</span>
+          </span>
+          <span class="text-[10px] sm:text-xs font-bold text-lavender/90 uppercase tracking-wider mt-0.5" data-i18n="portalSubtitle">Küresel Seyahat & Yaşam Portalı</span>
+        </div>
+      </div>
+
+      <!-- Unified Language Selector Dropdown -->
+      <div id="languageControl" class="relative shrink-0">
+        <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" aria-controls="languageMenu" aria-label="Choose language" data-i18n-aria-label="languageLabel" class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+          <i data-lucide="languages" class="w-4 h-4 text-lavender flex-shrink-0"></i>
+          <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+          <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+        </button>
+        <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[80] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" role="group" aria-label="Language options" hidden>
+          <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+          <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+          <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BALANCED & RESPONSIVE 404 CARD -->
+    <main class="flex-1 flex items-center justify-center py-4">
+      <section class="ios-glass animate-pop-in w-full max-w-md p-6 sm:p-8 rounded-[2rem] text-center space-y-5 border border-purpleBright/40 shadow-2xl">
+
+        <!-- Status Badge -->
+        <div class="stagger-1 inline-flex items-center gap-1.5 rounded-full border border-purpleBright/35 bg-purpleAccent/20 px-3.5 py-1 text-[11px] font-extrabold text-lavender">
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-purpleBright"></i>
+          <span data-i18n="errorBadge">HATA 404 • ROTA BULUNAMADI</span>
+        </div>
+
+        <!-- Compact Icon & 404 Code -->
+        <div class="stagger-2 flex flex-col items-center gap-2.5 pt-0.5">
+          <div class="icon-float-pulse w-16 h-16 rounded-2xl bg-gradient-to-tr from-purpleAccent/40 to-purpleBright/25 border border-lavender/35 flex items-center justify-center text-white">
+            <i data-lucide="map-pin-off" class="w-8 h-8 text-lavender"></i>
+          </div>
+
+          <div class="text-404-gradient text-5xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent" dir="ltr">
+            404
+          </div>
+        </div>
+
+        <!-- Title & Description -->
+        <div class="stagger-3 space-y-1.5">
+          <h1 class="text-lg sm:text-2xl font-black text-white leading-snug" data-i18n="errTitle">
+            Aradığınız sayfa bulunamadı.
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="errDesc">
+            Ulaşmaya çalıştığınız bağlantı hatalı olabilir, taşınmış veya artık mevcut olmayabilir.
+          </p>
+        </div>
+
+        <!-- Requested Route Box -->
+        <div class="stagger-4 ios-input-field rounded-xl px-3.5 py-2.5 flex items-center justify-center gap-2 text-xs font-mono text-lavender/90" dir="ltr">
+          <i data-lucide="link-2-off" class="w-3.5 h-3.5 text-purpleBright shrink-0"></i>
+          <span id="invalidRoutePath" class="truncate">/404</span>
+        </div>
+
+        <!-- Single Smart Return Button -->
+        <div class="stagger-4 pt-1">
+          <button type="button" onclick="goBackSmart()" class="btn-cta-animated w-full sm:w-auto py-3.5 px-8 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg shadow-purpleAccent/40 inline-flex items-center justify-center gap-2 transition-all active:scale-95 group">
+            <i data-lucide="arrow-left" class="w-4 h-4 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+            <span data-i18n="backBtn">Geri Dön</span>
+          </button>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-300/80 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu</span>
+    </footer>
+  </div>
+
+  <!-- CLIENT SCRIPT LOGIC -->
+  <script>
+    const i18nData = {
+      tr: {
+        pageTitle: "404 - Sayfa Bulunamadı | RotaSmart",
+        languageLabel: "Dil seçin",
+        portalSubtitle: "Küresel Seyahat & Yaşam Portalı",
+        errorBadge: "HATA 404 • ROTA BULUNAMADI",
+        errTitle: "Aradığınız sayfa bulunamadı.",
+        errDesc: "Ulaşmaya çalıştığınız bağlantı hatalı olabilir, taşınmış veya artık mevcut olmayabilir.",
+        backBtn: "Geri Dön",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu"
+      },
+      ar: {
+        pageTitle: "404 - الصفحة غير موجودة | RotaSmart",
+        languageLabel: "اختر اللغة",
+        portalSubtitle: "بوابة السفر والحياة والخدمات العالمية",
+        errorBadge: "خطأ 404 • المسار غير موجود",
+        errTitle: "عذراً، هذه الصفحة غير موجودة.",
+        errDesc: "قد يكون الرابط الذي فتحته غير صحيح، أو تم نقل الصفحة أو حذفها.",
+        backBtn: "العودة للخلف",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية"
+      },
+      en: {
+        pageTitle: "404 - Page Not Found | RotaSmart",
+        languageLabel: "Choose language",
+        portalSubtitle: "Global Travel & Living Portal",
+        errorBadge: "ERROR 404 • ROUTE NOT FOUND",
+        errTitle: "The page you’re looking for wasn’t found.",
+        errDesc: "The link you followed may be broken, moved, or no longer available.",
+        backBtn: "Go Back",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Platform"
+      }
+    };
+
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+
+    function setLanguage(lang) {
+      currentLang = i18nData[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = i18nData[currentLang].pageTitle;
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18nData[currentLang][key]) {
+          el.textContent = i18nData[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        if (i18nData[currentLang][key]) {
+          el.setAttribute('aria-label', i18nData[currentLang][key]);
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const button = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    function goBackSmart() {
+      if (window.history.length > 1 && document.referrer) {
+        window.history.back();
+      } else {
+        window.location.href = 'Home.html';
+      }
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const pathEl = document.getElementById('invalidRoutePath');
+      if (pathEl && window.location.pathname) {
+        pathEl.textContent = window.location.pathname;
+      }
+      setLanguage(currentLang);
+    });
+  </script>
+</body>
+</html>

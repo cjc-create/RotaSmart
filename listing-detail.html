@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Hizmet ve İlan Detayları</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            ink: '#12131C',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND MATCHING MAIN HERO / DASHBOARD
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.74));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 20px 60px rgba(8, 9, 18, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 0.75rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Keystroke Impulse Animation while typing */
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.012) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, CARDS, BUTTONS & INTERACTIVE KEYFRAMES
+       ========================================================================= */
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardItemReveal {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.26) rotate(-8deg); }
+      75% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1.04) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlowEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-section-1 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards; }
+    .animate-section-2 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards; }
+    .animate-section-3 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
+    .animate-section-4 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.30s forwards; }
+    .animate-aside-1 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; }
+    .animate-aside-2 { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards; }
+    .animate-footer-enter { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-card-reveal { opacity: 0; animation: cardItemReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-spring { animation: iconSpring 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.54);
+    }
+
+    .spec-card-hover {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
+    }
+    .spec-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    [hidden] { display: none !important; }
+
+    .leaflet-container { background: #171522 !important; font-family: inherit !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER (Exact Match with Main Hero / Dashboard — Crisp, Vibrant, Animated) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.png';" alt="RotaSmart Background" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.62] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/35 to-ink/85"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[18%] left-[14%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[32%] right-[18%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[28%] left-[26%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[20%] right-[22%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-purpleBright/25"></div>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-6">
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="ios-glass animate-header-enter rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#12131c]/85 backdrop-blur-xl">
+      <div class="flex items-center gap-3">
+        <a href="dashboard.html" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center text-lavender hover:text-white transition-all group" title="Back">
+          <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        <a href="Home.html" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40 group-hover:scale-105 group-hover:rotate-6 transition-all duration-300">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-base sm:text-xl font-black tracking-tight text-white leading-none group-hover:text-lavender transition-colors">Rota<span class="text-lavender">Smart</span></span>
+            <span class="text-[10px] font-bold text-lavender/85 uppercase tracking-wider mt-0.5" data-i18n="portalSubtitle">Küresel Seyahat & Yaşam Portalı</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Language Selector -->
+      <div id="languageControl" class="relative z-[99]">
+        <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+          <i data-lucide="languages" class="w-4 h-4 text-lavender"></i>
+          <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+          <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+        </button>
+        <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+          <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition-all"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+          <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition-all"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+          <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition-all"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN STRUCTURED GRID -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =============================================================== -->
+      <!-- LEFT COLUMN (8 COLS): GALLERY, SPECS, COMPACT MAP, REVIEWS      -->
+      <!-- =============================================================== -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 1. HERO GALLERY & CORE HEADER -->
+        <section class="ios-glass animate-section-1 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="relative w-full h-64 sm:h-80 md:h-[400px] rounded-2xl overflow-hidden border border-white/15 group bg-black/40">
+            <img id="main-photo" src="" alt="Listing Photo" class="w-full h-full object-cover transition-all duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#12131C]/80 via-transparent to-black/25 pointer-events-none"></div>
+
+            <!-- Top Badges -->
+            <div class="absolute top-3.5 start-3.5 flex flex-wrap gap-2">
+              <span id="badge-category" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white bg-purpleAccent/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purpleBright/40 shadow-lg transition-transform hover:scale-105"></span>
+              <span id="badge-discount" class="hidden inline-flex items-center gap-1 text-xs font-extrabold text-pink-100 bg-pink-600/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-pink-300/40 shadow-lg transition-transform hover:scale-105">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                <span data-i18n="tagStudentDiscount">Öğrenci İndirimi</span>
+              </span>
+            </div>
+
+            <!-- Favorite Button -->
+            <button type="button" id="fav-toggle-btn" onclick="toggleListingFavorite()" class="absolute top-3.5 end-3.5 w-10 h-10 rounded-full bg-[#151423]/80 backdrop-blur-md border border-white/20 flex items-center justify-center text-pink-400 hover:scale-110 active:scale-90 transition-all shadow-lg">
+              <i data-lucide="heart" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Bottom Meta Overlay -->
+            <div class="absolute bottom-3.5 start-4 end-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-black/60 backdrop-blur-md px-3 py-1.5 font-bold text-gray-200 border border-white/10">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-lavender"></i>
+                <span id="listing-relative-date">—</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-black/60 backdrop-blur-md px-3 py-1.5 font-mono font-bold text-lavender border border-white/10" dir="ltr">
+                <span id="listing-ref-code">#RS-0000</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Gallery Thumbnails -->
+          <div id="gallery-thumbs" class="flex gap-2.5 overflow-x-auto no-scrollbar"></div>
+
+          <!-- Title, Rating & Address -->
+          <div class="pt-2 space-y-2 border-t border-white/10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h1 id="service-title" class="text-xl sm:text-3xl font-black text-white leading-tight"></h1>
+              <div class="inline-flex items-center gap-1.5 text-xs text-amber-300 font-extrabold bg-amber-500/20 px-3 py-1.5 rounded-full border border-amber-400/30 w-fit shrink-0 hover:scale-105 transition-transform">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300"></i>
+                <span id="header-rating-val">—</span>
+                <span id="header-reviews-count" class="text-white/75 font-semibold"></span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-lavender flex items-center gap-1.5 font-bold">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span id="service-location"></span>
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. STRUCTURED OFFER SPECIFICATIONS & CATEGORY-SPECIFIC DETAILS -->
+        <section class="ios-glass animate-section-2 p-5 sm:p-6 rounded-3xl space-y-5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <h2 class="text-base font-black text-white flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purpleBright"></i>
+              <span data-i18n="specsSectionTitle">İlan Teknik Özellikleri ve Detaylar</span>
+            </h2>
+            <span id="listing-status-badge" class="hidden text-[11px] font-bold text-emeraldAccent bg-emeraldAccent/15 px-2.5 py-0.5 rounded-full border border-emeraldAccent/30" style="animation: pulseGlowEmerald 3s infinite;" data-i18n="verifiedListingTag">Onaylı İlan</span>
+          </div>
+
+          <!-- Dynamic Category-Specific Cards -->
+          <div id="category-specific-details" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+          <!-- Rich Description -->
+          <div class="rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2 hover:border-white/20 transition-colors">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-lavender" data-i18n="descTitle">Detaylı Açıklama ve Koşullar</h3>
+            <p id="service-description" class="text-xs sm:text-sm text-gray-200 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <!-- Amenities & Included Features -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-lavender" data-i18n="amenitiesTitle">Dahil Olan Hizmetler ve Olanaklar</h3>
+            <div id="amenities-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 3. REDESIGNED LOCATION CARD: INFO ABOVE + COMPACT MINI MAP DIRECTLY BELOW -->
+        <section class="ios-glass animate-section-3 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <h2 class="text-base font-black text-white flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emeraldAccent"></i>
+              <span data-i18n="locationTitle">Konum ve Harita</span>
+            </h2>
+            <a id="map-external-link" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-purpleAccent/20 hover:bg-purpleAccent/35 hover:-translate-y-0.5 active:scale-95 border border-purpleBright/35 px-3 py-1.5 text-xs font-extrabold text-lavender hover:text-white transition-all">
+              <span data-i18n="openFullMap">Haritada Aç</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <!-- Top Info Bar (Directly Above the Mini Map) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="spec-card-hover rounded-2xl bg-black/25 border border-white/10 p-3.5 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-emeraldAccent/15 text-emeraldAccent flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold text-gray-400 uppercase" data-i18n="lblCityDistrict">Şehir / Bölge</span>
+                <span id="map-city-district" class="font-extrabold text-white mt-0.5 block truncate">—</span>
+              </div>
+            </div>
+
+            <div class="spec-card-hover rounded-2xl bg-black/25 border border-white/10 p-3.5 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-purpleAccent/20 text-lavender flex items-center justify-center shrink-0">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold text-gray-400 uppercase" data-i18n="lblAddressNote">Adres & Ulaşım</span>
+                <span id="map-address-note" class="font-semibold text-gray-200 mt-0.5 block leading-snug">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Mini Map Directly Below Info -->
+          <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-inner hover:border-purpleBright/40 transition-colors">
+            <div id="map" class="h-36 sm:h-40 w-full bg-[#171522] z-10"></div>
+          </div>
+        </section>
+
+        <!-- 4. CUSTOMER REVIEWS (LATEST 5 + SHOW MORE TOGGLE) -->
+        <section class="ios-glass animate-section-4 p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <h2 class="text-base font-black text-white flex items-center gap-2">
+              <i data-lucide="message-square-quote" class="w-4 h-4 text-purpleBright"></i>
+              <span data-i18n="reviewsTitle">Değerlendirmeler ve Yorumlar</span>
+            </h2>
+            <span id="reviewsSummaryBadge" class="text-xs font-extrabold text-amber-300 bg-amber-500/20 px-3 py-1 rounded-full border border-amber-400/30"></span>
+          </div>
+
+          <!-- Add Rating & Comment Box (With Live Typing FX) -->
+          <form onsubmit="submitReview(event)" class="input-anim-wrapper ios-input-field p-4 rounded-2xl space-y-3 field-group">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+              <span class="field-label-anim text-xs font-extrabold text-lavender" data-i18n="lblYourRating">Puanınız:</span>
+              <div class="flex items-center gap-2">
+                <div id="starRatingPicker" class="flex items-center gap-1" onmouseleave="previewStars(selectedRating)">
+                  <button type="button" data-star="1" onclick="setRating(1)" onmouseenter="previewStars(1)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="2" onclick="setRating(2)" onmouseenter="previewStars(2)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="3" onclick="setRating(3)" onmouseenter="previewStars(3)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="4" onclick="setRating(4)" onmouseenter="previewStars(4)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="5" onclick="setRating(5)" onmouseenter="previewStars(5)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="6" onclick="setRating(6)" onmouseenter="previewStars(6)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="7" onclick="setRating(7)" onmouseenter="previewStars(7)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="8" onclick="setRating(8)" onmouseenter="previewStars(8)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="9" onclick="setRating(9)" onmouseenter="previewStars(9)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                  <button type="button" data-star="10" onclick="setRating(10)" onmouseenter="previewStars(10)" class="star-btn text-lg text-amber-300 hover:scale-125 active:scale-90 transition-transform">★</button>
+                </div>
+                <span id="ratingValueLabel" class="text-[11px] font-black text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-400/25">10 / 10</span>
+              </div>
+            </div>
+
+            <textarea id="commentInput" rows="2" required oninput="triggerTypingFX(this, true)" data-i18n-placeholder="commentPlaceholder" placeholder="Deneyiminizi ve görüşlerinizi paylaşın..." class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none resize-none leading-relaxed"></textarea>
+
+            <div class="flex justify-end">
+              <button type="submit" class="btn-cta-animated px-4 py-2 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 active:scale-95 text-white font-extrabold text-xs shadow-lg transition-all flex items-center gap-1.5 group">
+                <i data-lucide="send" class="w-3.5 h-3.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform"></i>
+                <span data-i18n="btnPostComment">Yorumu Gönder</span>
+              </button>
+            </div>
+            <span class="typing-beam"></span>
+          </form>
+
+          <!-- Comments Feed (Latest 5 + Expand Button) -->
+          <div id="commentsList" class="space-y-3"></div>
+
+          <div id="reviewsToggleWrapper" class="hidden pt-1 text-center">
+            <button type="button" id="reviewsToggleBtn" onclick="toggleShowAllReviews()" class="inline-flex items-center gap-2 rounded-2xl border border-purpleBright/35 bg-purpleAccent/15 hover:bg-purpleAccent/30 hover:-translate-y-0.5 active:scale-95 px-5 py-2.5 text-xs font-extrabold text-lavender hover:text-white transition-all">
+              <span id="reviewsToggleText">—</span>
+              <i id="reviewsToggleIcon" data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- RIGHT COLUMN (4 COLS): BOOKING WIDGET (TO paybook.html) & SELLER -->
+      <!-- =============================================================== -->
+      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+
+        <!-- 1. CATEGORY-AWARE BOOKING WIDGET -->
+        <div class="ios-glass animate-aside-1 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleBright/40 shadow-2xl hover:border-purpleBright/70">
+          <div class="flex items-center justify-between gap-2">
+            <span id="autoCategoryBadge" class="inline-flex items-center gap-1.5 rounded-xl bg-purpleAccent/25 border border-purpleBright/35 px-3 py-1.5 text-xs font-extrabold text-lavender">
+              <i data-lucide="tag" class="w-3.5 h-3.5 text-purpleBright"></i>
+              <span id="autoCategoryText">—</span>
+            </span>
+            <span class="text-[11px] text-emeraldAccent font-extrabold bg-emeraldAccent/15 px-2.5 py-1 rounded-full border border-emeraldAccent/30" style="animation: pulseGlowEmerald 3s infinite;" data-i18n="escrowBadge">
+              ✓ Escrow Korumalı
+            </span>
+          </div>
+
+          <!-- Price Header -->
+          <div class="flex items-baseline justify-between border-b border-white/10 pb-3.5">
+            <div>
+              <span id="unitPriceDisplay" class="text-2xl sm:text-3xl font-black text-white"></span>
+              <span id="unitLabelDisplay" class="text-xs text-lavender font-bold ms-1"></span>
+            </div>
+            <span id="durationSummaryPill" class="hidden rounded-lg bg-emeraldAccent/20 border border-emeraldAccent/35 px-2.5 py-1 text-xs font-black text-emeraldAccent"></span>
+          </div>
+
+          <!-- DYNAMIC CATEGORY-SPECIFIC BOOKING INPUTS -->
+          <div id="dynamicBookingFields" class="space-y-3 text-xs"></div>
+
+          <!-- Automatic Student Detection Banner -->
+          <div id="autoStudentProfileNotice" class="hidden animate-card-reveal rounded-2xl border border-pink-400/35 bg-pink-500/15 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-pink-200 font-bold">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-pink-300 shrink-0"></i>
+            <span id="autoStudentProfileNoticeText" data-i18n="autoStudentAppliedText">Öğrenci indirimi otomatik uygulandı.</span>
+          </div>
+
+          <!-- Calculation Breakdown -->
+          <div class="ios-input-field p-4 rounded-2xl space-y-2 text-xs border border-white/10">
+            <div class="flex justify-between text-gray-300 font-bold">
+              <span id="calcFormulaLabel">—</span>
+              <span id="subtotal" class="transition-all duration-200">—</span>
+            </div>
+            <div class="flex justify-between text-pink-300 font-bold hidden" id="discountRow">
+              <span id="studentDiscountLabel" data-i18n="studentDiscountLabel">Öğrenci İndirimi</span>
+              <span id="discountVal">—</span>
+            </div>
+            <div class="flex justify-between text-emeraldAccent font-bold">
+              <span data-i18n="escrowFeeLabel">Escrow Güvence Ücreti</span>
+              <span data-i18n="freeLabel">ÜCRETSİZ</span>
+            </div>
+            <div class="border-t border-white/10 pt-2.5 flex justify-between font-black text-sm text-white">
+              <span data-i18n="totalPayable">Toplam Tutar</span>
+              <span id="totalPrice" class="text-purpleBright text-base transition-transform duration-200"></span>
+            </div>
+          </div>
+
+          <!-- Direct Redirect to paybook.html & Seller Chat -->
+          <div class="space-y-2.5 pt-1">
+            <button type="button" id="primaryActionBtn" onclick="proceedToPaybook()" class="btn-cta-animated w-full py-3.5 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 active:scale-95 text-white font-black text-xs sm:text-sm shadow-xl shadow-purpleAccent/30 transition-all flex items-center justify-center gap-2 group">
+              <i data-lucide="shield-check" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+              <span id="primaryActionLabel" data-i18n="btnBookEscrow">Rezervasyon ve Ödemeye Geç</span>
+            </button>
+
+            <button type="button" onclick="openDirectChatWithSeller()" class="w-full py-3 rounded-2xl ios-input-field hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 text-white font-extrabold text-xs transition-all flex items-center justify-center gap-2 group">
+              <i data-lucide="message-circle" class="w-4 h-4 text-lavender group-hover:scale-110 transition-transform"></i>
+              <span data-i18n="btnContactMerchant">Satıcıyla Sohbet Başlat</span>
+            </button>
+
+            <button type="button" onclick="openListingComplaint()" class="w-full py-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 active:scale-95 text-amber-100 font-extrabold text-xs transition-all flex items-center justify-center gap-2 group">
+              <i data-lucide="flag" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+              <span data-i18n="btnReportListing">تقديم شكوى بخصوص هذا العرض</span>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-center text-gray-300 leading-relaxed" data-i18n="escrowGuaranteeText">
+            🛡️ Ödemeniz hizmet teslim edilene kadar RotaSmart Escrow güvencesinde korunur.
+          </p>
+        </div>
+
+        <!-- 2. RICH MERCHANT / PROVIDER PROFILE CARD -->
+        <div class="ios-glass animate-aside-2 p-5 rounded-3xl space-y-4 border border-purpleBright/30 hover:border-purpleBright/60">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lavender" data-i18n="merchantCardTitle">Hizmet Sağlayıcı / Tüccar</span>
+            <span id="merchant-verified-badge" class="hidden inline-flex items-center gap-1 rounded-full bg-emeraldAccent/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emeraldAccent border border-emeraldAccent/30">
+              <i data-lucide="badge-check" class="w-3 h-3"></i>
+              <span data-i18n="kycVerifiedMerchant">Kimlik Doğrulanmış</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div id="merchant-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purpleAccent to-purpleBright border border-purpleBright/40 flex items-center justify-center text-white font-black text-xl shadow-lg shrink-0 hover:scale-105 transition-transform">RS</div>
+            <div class="min-w-0">
+              <h3 id="merchant-name" class="font-black text-white text-base truncate">—</h3>
+              <p id="merchant-role" class="text-xs text-lavender font-bold truncate mt-0.5">—</p>
+              <p id="merchant-joined" class="text-[11px] text-gray-400 mt-0.5">—</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-white/10 text-xs">
+            <div class="spec-card-hover rounded-xl bg-black/25 p-2.5 border border-white/5">
+              <span class="text-gray-400 block text-[10px] font-bold" data-i18n="trustScoreLabel">Güven Skoru</span>
+              <span id="merchant-trust" class="font-black text-emeraldAccent mt-0.5 block">—</span>
+            </div>
+            <div class="spec-card-hover rounded-xl bg-black/25 p-2.5 border border-white/5">
+              <span class="text-gray-400 block text-[10px] font-bold" data-i18n="bookingsLabel">Rezervasyonlar</span>
+              <span id="merchant-response" class="font-black text-white mt-0.5 block">—</span>
+            </div>
+            <div class="spec-card-hover rounded-xl bg-black/25 p-2.5 border border-white/5">
+              <span class="text-gray-400 block text-[10px] font-bold" data-i18n="publishedListingsLabel">Yayınlanan ilanlar</span>
+              <span id="merchant-langs" class="font-bold text-lavender mt-0.5 block">—</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="animate-footer-enter text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Portalı</span>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl bg-[#1a192b] text-lavender text-xs sm:text-sm font-bold shadow-2xl border border-purpleAccent/60 animate-card-reveal"></div>
+
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: "RotaSmart | Hizmet ve İlan Detayları",
+        portalSubtitle: "Küresel Seyahat & Yaşam Portalı",
+        tagStudentDiscount: "Öğrenci İndirimi %{percent}",
+        verifiedListingTag: "Onaylı İlan",
+        specsSectionTitle: "İlan Teknik Özellikleri ve Detaylar",
+        descTitle: "Detaylı Açıklama ve Koşullar",
+        amenitiesTitle: "Dahil Olan Hizmetler ve Olanaklar",
+        locationTitle: "Konum ve Harita",
+        openFullMap: "Haritada Aç",
+        lblCityDistrict: "Şehir / Bölge",
+        lblAddressNote: "Adres & Ulaşım",
+        reviewsTitle: "Değerlendirmeler ve Yorumlar",
+        lblYourRating: "Puanınız:",
+        commentPlaceholder: "Deneyiminizi ve görüşlerinizi paylaşın...",
+        btnPostComment: "Yorumu Gönder",
+        showMoreReviews: "Daha fazla yorum göster",
+        showLessReviews: "Daha az göster",
+        escrowBadge: "✓ Escrow Korumalı",
+        autoStudentAppliedText: "Öğrenci profiliniz algılandı — %{percent} öğrenci indirimi otomatik uygulandı.",
+        studentDiscountLabel: "Öğrenci İndirimi (%{percent})",
+        escrowFeeLabel: "Escrow Güvence Ücreti",
+        freeLabel: "ÜCRETSİZ",
+        totalPayable: "Toplam Tutar",
+        btnBookEscrow: "Rezervasyon ve Ödemeye Geç",
+        btnApplyEdu: "Üniversite Kaydı ve Ödemeye Geç",
+        btnApplyJob: "Başvuruyu Tamamla",
+        btnContactMerchant: "Satıcıyla Sohbet Başlat",
+        btnReportListing: "Bu ilan hakkında şikayet bildir",
+        escrowGuaranteeText: "🛡️ Ödemeniz hizmet teslim edilene kadar RotaSmart Escrow güvencesinde korunur.",
+        merchantCardTitle: "Hizmet Sağlayıcı / Tüccar",
+        kycVerifiedMerchant: "Kimlik Doğrulanmış",
+        merchantNotVerified: "Kimlik Doğrulanmamış",
+        trustScoreLabel: "Güven Skoru",
+        bookingsLabel: "Onaylanan Rezervasyon",
+        publishedListingsLabel: "Yayınlanan İlan",
+        noSpecsAvailable: "Bu ilan için ek teknik bilgi girilmemiş.",
+        noAmenitiesAvailable: "Ek hizmet bilgisi girilmemiş.",
+        locationUnavailable: "Konum bilgisi eklenmemiş.",
+        yesValue: "Evet",
+        noValue: "Hayır",
+        missingListingId: "İlan kimliği bulunamadı.",
+        listingLoadError: "İlan bilgileri yüklenemedi.",
+        relatedDataError: "Satıcı veya değerlendirme bilgileri yüklenemedi.",
+        reviewLoginRequired: "Değerlendirme yazmak için giriş yapın.",
+        chatUnavailable: "Bu ilan için satıcıya şu anda ulaşılamıyor.",
+        chatOpeningMessage: "Merhaba, bu ilanla ilgileniyorum:",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu",
+        // Categories
+        cat_konaklama: "Oteller & Konaklama",
+        cat_housing: "Kiralık Daire & Yurtlar",
+        cat_ulasim: "Ulaşım & Araç Kiralama",
+        cat_tourism: "Turizm & Gezi Turları",
+        cat_food: "Yeme & İçme",
+        cat_egitim: "Eğitim & Üniversiteler",
+        cat_is: "İş & Kariyer Fırsatları",
+        cat_consulting: "Hukuk & Danışmanlık",
+        cat_other: "Diğer Hizmetler",
+        // Category-specific dynamic fields
+        lblCheckIn: "Giriş Tarihi",
+        lblCheckOut: "Çıkış Tarihi",
+        lblGuests: "Kişi Sayısı",
+        unitNight: "/ gece",
+        nightsBadge: "gece",
+        lblStartDate: "Taşınma / Başlangıç Tarihi",
+        lblMonthsCount: "Kiralama Süresi (Ay)",
+        lblRoomType: "Oda / Daire Tipi",
+        unitMonth: "/ ay",
+        monthsBadge: "ay",
+        lblIntakeTerm: "Akademik Dönem Seçimi",
+        lblStudentPassport: "Pasaport / Kimlik No (Kayıt İçin)",
+        unitProgram: "/ dönem",
+        lblPickupDate: "Alış Tarihi",
+        lblReturnDate: "Teslim Tarihi",
+        lblPassengers: "Yolcu / Araç Adedi",
+        unitDay: "/ gün",
+        daysBadge: "gün",
+        lblTourDate: "Tur Tarihi",
+        lblParticipants: "Katılımcı Sayısı",
+        unitPerson: "/ kişi",
+        lblConsultDate: "Randevu / Başlangıç Tarihi",
+        lblSessionsOrQty: "Seans / Adet",
+        unitSession: "/ işlem",
+        // Category spec cards
+        specUnivName: "Üniversite / Kurum",
+        specFaculty: "Fakülte / Program",
+        specStudyLang: "Eğitim Dili",
+        specQuotaStatus: "Kayıt ve Kontenjan",
+        specLeaseMin: "Minimum Sözleşme",
+        specDeposit: "Depozito / Aidat",
+        specFurnished: "Eşya Durumu",
+        specCheckInOut: "Giriş / Çıkış Saati",
+        specCancellation: "İptal Politikası",
+        specInstantConfirm: "Onay Durumu",
+        reviewsWord: "değerlendirme",
+        publishedPrefix: "Yayınlandı:",
+        joinedPrefix: "Üyelik:",
+        noReviewsYet: "Henüz değerlendirme yapılmamış. İlk yorumu siz yazın!",
+        reviewAddedToast: "Değerlendirmeniz başarıyla eklendi.",
+        favAddedToast: "İlan favorilere eklendi.",
+        favRemovedToast: "İlan favorilerden çıkarıldı.",
+        askPrice: "Fiyat Sorunuz"
+      },
+      ar: {
+        pageTitle: "روتا سمارت | تفاصيل العرض والخدمة",
+        portalSubtitle: "بوابة السفر والحياة والخدمات العالمية",
+        tagStudentDiscount: "خصم الطلاب %{percent}",
+        verifiedListingTag: "عرض معتمد",
+        specsSectionTitle: "المواصفات الفنية وتفاصيل العرض",
+        descTitle: "الوصف التفصيلي والشروط",
+        amenitiesTitle: "المميزات والخدمات المشمولة",
+        locationTitle: "الموقع الجغرافي والخريطة",
+        openFullMap: "فتح في الخريطة",
+        lblCityDistrict: "المدينة / المنطقة",
+        lblAddressNote: "العنوان وسهولة الوصول",
+        reviewsTitle: "التقييمات وآراء العملاء",
+        lblYourRating: "تقييمك:",
+        commentPlaceholder: "شارك تجربتك ورأيك حول هذا العرض...",
+        btnPostComment: "نشر التقييم",
+        showMoreReviews: "عرض المزيد من التعليقات",
+        showLessReviews: "عرض تعليقات أقل",
+        escrowBadge: "✓ محمي بنظام Escrow",
+        autoStudentAppliedText: "تم التعرف على حسابك كطالب — تم تطبيق خصم الطلاب (%{percent}) تلقائياً.",
+        studentDiscountLabel: "خصم الطلاب (%{percent})",
+        escrowFeeLabel: "رسوم الحماية (Escrow)",
+        freeLabel: "مجاناً",
+        totalPayable: "المبلغ الإجمالي",
+        btnBookEscrow: "المتابعة لإتمام الحجز والدفع",
+        btnApplyEdu: "متابعة طلب القيد الجامعي والدفع",
+        btnApplyJob: "متابعة التقديم على الوظيفة",
+        btnContactMerchant: "مراسلة صاحب العرض مباشرة",
+        btnReportListing: "تقديم شكوى بخصوص هذا العرض",
+        escrowGuaranteeText: "🛡️ يُحفظ المبلغ بأمان في محفظة الضمان Escrow حتى استلام الخدمة بالكامل.",
+        merchantCardTitle: "مزوّد الخدمة / التاجر",
+        kycVerifiedMerchant: "هوية موثقة",
+        merchantNotVerified: "الهوية غير موثقة",
+        trustScoreLabel: "نسبة الثقة",
+        bookingsLabel: "الحجوزات المؤكدة",
+        publishedListingsLabel: "العروض المنشورة",
+        noSpecsAvailable: "لم تتم إضافة مواصفات فنية لهذا العرض.",
+        noAmenitiesAvailable: "لم تتم إضافة خدمات إضافية.",
+        locationUnavailable: "لم يتم إضافة موقع لهذا العرض.",
+        yesValue: "نعم",
+        noValue: "لا",
+        missingListingId: "معرّف العرض غير موجود.",
+        listingLoadError: "تعذر تحميل بيانات العرض.",
+        relatedDataError: "تعذر تحميل بيانات التاجر أو التقييمات.",
+        reviewLoginRequired: "سجّل الدخول لإضافة تقييم.",
+        chatUnavailable: "لا يمكن التواصل مع التاجر لهذا العرض حالياً.",
+        chatOpeningMessage: "مرحباً، أنا مهتم بهذا العرض:",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية",
+        // Categories
+        cat_konaklama: "الفنادق والإقامة الفندقية",
+        cat_housing: "الشقق والسكن الجامعي",
+        cat_ulasim: "المواصلات وتأجير السيارات",
+        cat_tourism: "السياحة والرحلات",
+        cat_food: "المطاعم والطعام",
+        cat_egitim: "التعليم والجامعات",
+        cat_is: "الوظائف وفرص العمل",
+        cat_consulting: "الاستشارات والخدمات القانونية",
+        cat_other: "خدمات أخرى",
+        // Category-specific dynamic fields
+        lblCheckIn: "تاريخ الوصول (الدخول)",
+        lblCheckOut: "تاريخ المغادرة (الخروج)",
+        lblGuests: "عدد الأشخاص / النزلاء",
+        unitNight: "/ ليلة",
+        nightsBadge: "ليالي",
+        lblStartDate: "تاريخ بدء السكن / العقد",
+        lblMonthsCount: "مدة الإيجار (بالأشهر)",
+        lblRoomType: "نوع الغرفة / السكن",
+        unitMonth: "/ شهر",
+        monthsBadge: "أشهر",
+        lblIntakeTerm: "الفصل الدراسي للتسجيل",
+        lblStudentPassport: "رقم جواز السفر / الهوية (للقيد)",
+        unitProgram: "/ فصل",
+        lblPickupDate: "تاريخ الاستلام",
+        lblReturnDate: "تاريخ التسليم",
+        lblPassengers: "عدد الركاب / السيارات",
+        unitDay: "/ يوم",
+        daysBadge: "أيام",
+        lblTourDate: "تاريخ الرحلة",
+        lblParticipants: "عدد المشاركين",
+        unitPerson: "/ شخص",
+        lblConsultDate: "تاريخ الموعد / المباشرة",
+        lblSessionsOrQty: "عدد الجلسات / الطلبات",
+        unitSession: "/ خدمة",
+        // Category spec cards
+        specUnivName: "الجامعة / المؤسسة التعليمية",
+        specFaculty: "الكلية / التخصص",
+        specStudyLang: "لغة الدراسة",
+        specQuotaStatus: "حالة القيد والمقاعد",
+        specLeaseMin: "الحد الأدنى للعقد",
+        specDeposit: "التأمين والفواتير",
+        specFurnished: "حالة الأثاث",
+        specCheckInOut: "مواعيد الدخول والخروج",
+        specCancellation: "سياسة الإلغاء",
+        specInstantConfirm: "حالة الحجز",
+        reviewsWord: "تقييم",
+        publishedPrefix: "نُشر",
+        joinedPrefix: "انضم",
+        noReviewsYet: "لا توجد تقييمات بعد. كن أول من يشارك تجربته!",
+        reviewAddedToast: "تم نشر تقييمك بنجاح.",
+        favAddedToast: "تمت إضافة العرض إلى المفضلة.",
+        favRemovedToast: "تمت إزالة العرض من المفضلة.",
+        askPrice: "السعر عند الطلب"
+      },
+      en: {
+        pageTitle: "RotaSmart | Service & Listing Details",
+        portalSubtitle: "Global Travel & Living Portal",
+        tagStudentDiscount: "Student Discount {percent}%",
+        verifiedListingTag: "Approved Listing",
+        specsSectionTitle: "Technical Specifications & Details",
+        descTitle: "Detailed Description & Terms",
+        amenitiesTitle: "Included Amenities & Features",
+        locationTitle: "Location & Map",
+        openFullMap: "Open Map",
+        lblCityDistrict: "City / District",
+        lblAddressNote: "Address & Access",
+        reviewsTitle: "Customer Reviews & Ratings",
+        lblYourRating: "Your Rating:",
+        commentPlaceholder: "Share your experience and feedback...",
+        btnPostComment: "Submit Review",
+        showMoreReviews: "Show more reviews",
+        showLessReviews: "Show fewer reviews",
+        escrowBadge: "✓ Escrow Protected",
+        autoStudentAppliedText: "Student status detected from your profile — {percent}% student discount applied automatically.",
+        studentDiscountLabel: "Student Discount ({percent}%)",
+        escrowFeeLabel: "Escrow Protection Fee",
+        freeLabel: "FREE",
+        totalPayable: "Total Payable",
+        btnBookEscrow: "Proceed to Booking & Payment",
+        btnApplyEdu: "Proceed to University Enrollment",
+        btnApplyJob: "Proceed with Application",
+        btnContactMerchant: "Message Provider Directly",
+        btnReportListing: "Report a problem with this listing",
+        escrowGuaranteeText: "🛡️ Your payment is safely held in RotaSmart Escrow until service delivery.",
+        merchantCardTitle: "Service Provider / Merchant",
+        kycVerifiedMerchant: "Identity Verified",
+        merchantNotVerified: "Identity Not Verified",
+        trustScoreLabel: "Trust Score",
+        bookingsLabel: "Confirmed Bookings",
+        publishedListingsLabel: "Published Listings",
+        noSpecsAvailable: "No technical specifications have been provided for this listing.",
+        noAmenitiesAvailable: "No additional service details have been provided.",
+        locationUnavailable: "No location has been provided for this listing.",
+        yesValue: "Yes",
+        noValue: "No",
+        missingListingId: "Listing ID is missing.",
+        listingLoadError: "Could not load listing details.",
+        relatedDataError: "Could not load merchant or review details.",
+        reviewLoginRequired: "Sign in to post a review.",
+        chatUnavailable: "The provider cannot be contacted for this listing right now.",
+        chatOpeningMessage: "Hello, I’m interested in this listing:",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Portal",
+        // Categories
+        cat_konaklama: "Hotels & Stays",
+        cat_housing: "Apartments & Student Housing",
+        cat_ulasim: "Transport & Car Rental",
+        cat_tourism: "Tourism & Guided Tours",
+        cat_food: "Food & Dining",
+        cat_egitim: "Education & Universities",
+        cat_is: "Jobs & Career Opportunities",
+        cat_consulting: "Legal & Consulting",
+        cat_other: "Other Services",
+        // Category-specific dynamic fields
+        lblCheckIn: "Check-in Date",
+        lblCheckOut: "Check-out Date",
+        lblGuests: "Number of Guests",
+        unitNight: "/ night",
+        nightsBadge: "nights",
+        lblStartDate: "Move-in / Start Date",
+        lblMonthsCount: "Lease Duration (Months)",
+        lblRoomType: "Room / Apartment Type",
+        unitMonth: "/ month",
+        monthsBadge: "months",
+        lblIntakeTerm: "Academic Intake Term",
+        lblStudentPassport: "Passport / ID No (For Registration)",
+        unitProgram: "/ term",
+        lblPickupDate: "Pickup Date",
+        lblReturnDate: "Drop-off Date",
+        lblPassengers: "Passengers / Vehicles",
+        unitDay: "/ day",
+        daysBadge: "days",
+        lblTourDate: "Tour Date",
+        lblParticipants: "Participants",
+        unitPerson: "/ person",
+        lblConsultDate: "Appointment / Start Date",
+        lblSessionsOrQty: "Sessions / Units",
+        unitSession: "/ service",
+        // Category spec cards
+        specUnivName: "University / Institution",
+        specFaculty: "Faculty / Department",
+        specStudyLang: "Language of Instruction",
+        specQuotaStatus: "Registration & Quota",
+        specLeaseMin: "Minimum Lease",
+        specDeposit: "Deposit & Bills",
+        specFurnished: "Furnishing Status",
+        specCheckInOut: "Check-in / Check-out",
+        specCancellation: "Cancellation Policy",
+        specInstantConfirm: "Confirmation",
+        reviewsWord: "reviews",
+        publishedPrefix: "Posted",
+        joinedPrefix: "Joined",
+        noReviewsYet: "No reviews yet. Be the first to share your experience!",
+        reviewAddedToast: "Your review has been posted.",
+        favAddedToast: "Added to favorites.",
+        favRemovedToast: "Removed from favorites.",
+        askPrice: "Ask for price"
+      }
+    };
+
+    /* =========================================================================
+       LIVE TYPING & NUMERIC ROLLING ANIMATION HELPERS
+       ========================================================================= */
+    function triggerTypingFX(inputEl, isParentBox = false) {
+      if (!inputEl) return;
+      const targetBox = isParentBox ? inputEl.closest('.input-anim-wrapper') : inputEl;
+      if (targetBox) {
+        targetBox.classList.remove('is-typing-active');
+        void targetBox.offsetWidth;
+        targetBox.classList.add('is-typing-active');
+      }
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+    }
+
+    let displayedTotalVal = 0;
+    function animateMoneyRoll(el, start, end, duration, curr) {
+      if (!el) return;
+      if (el.dataset.rollRaf) cancelAnimationFrame(Number(el.dataset.rollRaf));
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const val = start + (end - start) * easeOut;
+        el.textContent = formatMoney(val, curr);
+        if (progress < 1) {
+          el.dataset.rollRaf = String(requestAnimationFrame(step));
+        }
+      }
+      el.dataset.rollRaf = String(requestAnimationFrame(step));
+    }
+
+    /* =========================================================================
+       2. RELATIVE DATE FORMATTER
+       ========================================================================= */
+    function formatRelativeDate(dateInput) {
+      if (!dateInput) return '';
+      const target = new Date(dateInput);
+      if (Number.isNaN(target.getTime())) return String(dateInput);
+
+      const diffSeconds = Math.round((target.getTime() - Date.now()) / 1000);
+      const absSec = Math.abs(diffSeconds);
+      const rtf = new Intl.RelativeTimeFormat(currentLang || 'tr', { numeric: 'auto' });
+
+      if (absSec < 60) return rtf.format(diffSeconds, 'second');
+      const diffMinutes = Math.round(diffSeconds / 60);
+      if (Math.abs(diffMinutes) < 60) return rtf.format(diffMinutes, 'minute');
+      const diffHours = Math.round(diffMinutes / 60);
+      if (Math.abs(diffHours) < 24) return rtf.format(diffHours, 'hour');
+      const diffDays = Math.round(diffHours / 24);
+      if (Math.abs(diffDays) < 30) return rtf.format(diffDays, 'day');
+      const diffMonths = Math.round(diffDays / 30);
+      if (Math.abs(diffMonths) < 12) return rtf.format(diffMonths, 'month');
+      const diffYears = Math.round(diffMonths / 12);
+      return rtf.format(diffYears, 'year');
+    }
+
+    /* =========================================================================
+       3. STATE, AUTOMATIC STUDENT DETECTION & LANGUAGE CONTROLLER
+       ========================================================================= */
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    let currentListing = null;
+    let normalizedCat = 'konaklama';
+    let selectedRating = 10;
+    let listingReviews = [];
+    let showAllReviews = false;
+    let leafletMap = null;
+    let currentMerchant = null;
+    let reviewSummary = { average: null, count: 0 };
+    let reviewFeedFailed = false;
+    let activeUserProfile = null;
+    let isUserStudent = false;
+    let latestCalculation = { units: 1, subtotal: 0, discount: 0, finalTotal: 0, durationLabel: '' };
+
+    async function detectUserStudentStatus() {
+      try {
+        let u = JSON.parse(localStorage.getItem('rotasmart_active_user') || sessionStorage.getItem('rotasmart_active_user') || 'null');
+        activeUserProfile = u;
+        try {
+          const response = await RotaSmartApi.fetch('/api/auth/me');
+          const liveData = await response.json().catch(() => ({}));
+          if (response.ok && liveData.success !== false && liveData.user) {
+            activeUserProfile = liveData.user;
+            u = liveData.user;
+          }
+        } catch (_) {}
+        if (!u) {
+          isUserStudent = false;
+          return;
+        }
+        const v = u.verification || {};
+        isUserStudent = v.studentStatus === 'approved';
+      } catch (_) {
+        isUserStudent = false;
+      }
+    }
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.tr[key] || key;
+    }
+
+    async function fetchApiData(path, options) {
+      const response = await RotaSmartApi.fetch(path, options);
+      const data = await response.json();
+      if (!response.ok || data.success === false) {
+        const error = new Error(data.message || `Request failed (${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    async function loadListingReviews(listingId) {
+      const data = await fetchApiData(`/api/reviews/listing/${encodeURIComponent(listingId)}`);
+      listingReviews = Array.isArray(data.reviews) ? data.reviews : [];
+      reviewSummary = { average: data.average ?? null, count: Number(data.count) || 0 };
+      reviewFeedFailed = false;
+    }
+
+    function formatMoney(val, currency = 'TRY') {
+      try {
+        return new Intl.NumberFormat(currentLang || 'tr', { style: 'currency', currency }).format(Number(val) || 0);
+      } catch (_) {
+        return `${Number(val || 0).toFixed(2)} ${currency}`;
+      }
+    }
+
+    function mapCategory(raw) {
+      return ({
+        hotel: 'konaklama',
+        accommodation: 'konaklama',
+        konaklama: 'konaklama',
+        yurt: 'housing',
+        apartment: 'housing',
+        housing: 'housing',
+        flight: 'ulasim',
+        transport: 'ulasim',
+        ulasim: 'ulasim',
+        tour: 'tourism',
+        tourism: 'tourism',
+        restaurant: 'food',
+        food: 'food',
+        education: 'egitim',
+        university: 'egitim',
+        egitim: 'egitim',
+        job: 'is',
+        jobs: 'is',
+        is: 'is',
+        legal: 'consulting',
+        consulting: 'consulting'
+      })[(raw || '').toLowerCase()] || 'other';
+    }
+
+    function localizedListingItem(item, lang = currentLang) {
+      const translations = item.translations && typeof item.translations === 'object' ? item.translations : {};
+      const primaryLanguage = ['ar', 'tr', 'en'].includes(item.language) ? item.language : '';
+      const translation = translations[lang] || {};
+      const fallback = translations[primaryLanguage] || {};
+      return {
+        ...item,
+        title: translation.title || fallback.title || item.title || '',
+        description: translation.description || fallback.description || item.description || '',
+        fullAddress: translation.fullAddress || fallback.fullAddress || item.fullAddress || '',
+        amenities: Array.isArray(translation.amenities) ? translation.amenities
+          : Array.isArray(fallback.amenities) ? fallback.amenities : item.amenities || [],
+        city: item.cityNames?.[lang] || item.city || '',
+        country: item.countryNames?.[lang] || item.country || ''
+      };
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      document.getElementById('currentLanguageLabel').textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      if (currentListing) {
+        renderListingDetails(currentListing);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       4. CATEGORY-AWARE SPECS, BOOKING FIELDS & AUTOMATIC STUDENT DISCOUNT
+       ========================================================================= */
+    const categorySpecFields = {
+      housing: [
+        { key: 'housing_type', aliases: ['type'], label: { tr: 'Konaklama türü', ar: 'نوع السكن', en: 'Accommodation type' }, icon: 'building', values: {
+          hotel: { tr: 'Otel / rezidans', ar: 'فندق / سكن', en: 'Hotel / residence' },
+          dorm: { tr: 'Öğrenci yurdu', ar: 'سكن طلابي', en: 'Student dormitory' },
+          shared: { tr: 'Paylaşımlı daire', ar: 'شقة مشتركة', en: 'Shared apartment' },
+          flat: { tr: 'Eşyalı daire', ar: 'شقة مفروشة', en: 'Furnished apartment' }
+        } },
+        { key: 'housing_rooms', aliases: ['rooms'], label: { tr: 'Oda / yatak sayısı', ar: 'عدد الغرف / الأسرّة', en: 'Rooms / beds' }, icon: 'bed-double' },
+        { key: 'housing_available_date', aliases: ['availableDate'], label: { tr: 'Müsaitlik tarihi', ar: 'تاريخ التوفر', en: 'Availability date' }, icon: 'calendar-days' },
+        { key: 'housing_min_lease', aliases: ['minLease'], label: { tr: 'Minimum sözleşme', ar: 'الحد الأدنى للعقد', en: 'Minimum lease' }, icon: 'calendar-range' },
+        { key: 'housing_furnished', aliases: ['furnished'], label: { tr: 'Eşya durumu', ar: 'حالة الأثاث', en: 'Furnishing' }, icon: 'sofa' },
+        { key: 'housing_deposit', aliases: ['deposit'], label: { tr: 'Depozito / aidat', ar: 'التأمين / الرسوم', en: 'Deposit / bills' }, icon: 'shield' }
+      ],
+      egitim: [
+        { key: 'edu_university', aliases: ['university'], label: { tr: 'Üniversite / kurum', ar: 'الجامعة / المؤسسة', en: 'University / institution' }, icon: 'landmark' },
+        { key: 'edu_major', aliases: ['department'], label: { tr: 'Bölüm / uzmanlık', ar: 'القسم / التخصص', en: 'Department / major' }, icon: 'book-open' },
+        { key: 'edu_language', aliases: ['studyLanguage'], label: { tr: 'Eğitim dili', ar: 'لغة الدراسة', en: 'Language of instruction' }, icon: 'languages' }
+      ],
+      ulasim: [
+        { key: 'trans_vehicle', aliases: ['vehicle'], label: { tr: 'Araç modeli / türü', ar: 'طراز / نوع المركبة', en: 'Vehicle model / type' }, icon: 'car-front' },
+        { key: 'trans_seats', aliases: ['seats'], label: { tr: 'Koltuk kapasitesi', ar: 'سعة المقاعد', en: 'Seat capacity' }, icon: 'armchair' },
+        { key: 'trans_driver', aliases: ['driver'], label: { tr: 'Şoför durumu', ar: 'خدمة السائق', en: 'Driver option' }, icon: 'user-round', values: {
+          with_driver: { tr: 'Şoförlü', ar: 'مع سائق', en: 'With driver' },
+          self_drive: { tr: 'Şoförsüz', ar: 'بدون سائق', en: 'Self-drive' }
+        } }
+      ],
+      tourism: [
+        { key: 'tour_duration', aliases: ['duration'], label: { tr: 'Tur süresi', ar: 'مدة الجولة', en: 'Tour duration' }, icon: 'clock-3' },
+        { key: 'tour_guide', aliases: ['guide'], label: { tr: 'Rehber', ar: 'المرشد السياحي', en: 'Guide' }, icon: 'map' , values: {
+          yes: { tr: 'Dahil', ar: 'متوفر', en: 'Included' }, no: { tr: 'Hariç', ar: 'غير متوفر', en: 'Not included' }
+        } },
+        { key: 'tour_capacity', aliases: ['capacity'], label: { tr: 'Maksimum katılımcı', ar: 'الحد الأقصى للمشاركين', en: 'Maximum participants' }, icon: 'users-round' },
+        { key: 'tour_itinerary', aliases: ['itinerary'], label: { tr: 'Tur programı', ar: 'مسار الجولة', en: 'Tour itinerary' }, icon: 'route' }
+      ],
+      food: [
+        { key: 'food_hours', aliases: ['hours'], label: { tr: 'Çalışma saatleri', ar: 'ساعات العمل', en: 'Opening hours' }, icon: 'clock-3' },
+        { key: 'food_delivery', aliases: ['delivery'], label: { tr: 'Teslimat', ar: 'التوصيل', en: 'Delivery' }, icon: 'bike', values: {
+          yes: { tr: 'Teslimat var', ar: 'متاح', en: 'Available' }, no: { tr: 'Teslimat yok', ar: 'غير متاح', en: 'Unavailable' }
+        } }
+      ],
+      is: [
+        { key: 'job_type', aliases: ['type'], label: { tr: 'Çalışma türü', ar: 'نوع العمل', en: 'Employment type' }, icon: 'briefcase-business', values: {
+          part_time: { tr: 'Yarı zamanlı', ar: 'دوام جزئي', en: 'Part-time' },
+          full_time: { tr: 'Tam zamanlı', ar: 'دوام كامل', en: 'Full-time' },
+          remote: { tr: 'Uzaktan', ar: 'عن بُعد', en: 'Remote' }
+        } },
+        { key: 'job_salary', aliases: ['salary'], label: { tr: 'Maaş', ar: 'الراتب', en: 'Salary' }, icon: 'banknote' },
+        { key: 'job_deadline', aliases: ['deadline'], label: { tr: 'Son başvuru tarihi', ar: 'الموعد النهائي للتقديم', en: 'Application deadline' }, icon: 'calendar-days' }
+      ],
+      konaklama: [
+        { key: 'checkInOut', label: { tr: 'Giriş / çıkış saatleri', ar: 'مواعيد الدخول / الخروج', en: 'Check-in / check-out' }, icon: 'clock-3' },
+        { key: 'cancellation', aliases: ['cancellationPolicy'], label: { tr: 'İptal politikası', ar: 'سياسة الإلغاء', en: 'Cancellation policy' }, icon: 'rotate-ccw' }
+      ],
+      consulting: []
+    };
+
+    function localizedText(value) {
+      return value?.[currentLang] || value?.en || '';
+    }
+
+    function renderCategorySpecificCards(item) {
+      const container = document.getElementById('category-specific-details');
+      container.replaceChildren();
+      const attributes = item.attributes || item.metadata || item.details || {};
+      const fields = categorySpecFields[normalizedCat] || [];
+      const cards = fields.map(field => {
+        const key = [field.key, ...(field.aliases || [])].find(candidate => attributes[candidate] !== undefined && attributes[candidate] !== null && String(attributes[candidate]).trim() !== '');
+        if (!key) return null;
+        const rawValue = attributes[key];
+        const value = typeof rawValue === 'boolean'
+          ? (rawValue ? t('yesValue') : t('noValue'))
+          : localizedText(field.values?.[String(rawValue)]) || String(rawValue).trim();
+        return { icon: field.icon, label: localizedText(field.label), value };
+      }).filter(Boolean);
+
+      if (!cards.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-gray-400';
+        empty.textContent = t('noSpecsAvailable');
+        container.appendChild(empty);
+        return;
+      }
+
+      cards.forEach((card, idx) => {
+        const div = document.createElement('div');
+        div.style.animationDelay = `${idx * 0.05}s`;
+        div.className = 'animate-card-reveal spec-card-hover rounded-2xl bg-black/25 border border-white/10 p-3.5 flex items-start gap-3';
+        const iconBox = document.createElement('span');
+        iconBox.className = 'w-9 h-9 rounded-xl bg-purpleAccent/20 text-lavender flex items-center justify-center shrink-0';
+        const icon = document.createElement('i');
+        icon.dataset.lucide = card.icon;
+        icon.className = 'w-4 h-4';
+        iconBox.appendChild(icon);
+        const content = document.createElement('div');
+        content.className = 'min-w-0';
+        const label = document.createElement('span');
+        label.className = 'block text-[10px] font-bold text-gray-400 uppercase';
+        label.textContent = card.label;
+        const value = document.createElement('span');
+        value.className = 'block text-xs font-extrabold text-white mt-0.5 leading-snug';
+        value.textContent = card.value;
+        content.append(label, value);
+        div.append(iconBox, content);
+        container.appendChild(div);
+      });
+    }
+
+    function renderDynamicBookingInputs() {
+      const wrap = document.getElementById('dynamicBookingFields');
+      wrap.replaceChildren();
+
+      const today = new Date();
+      const tomorrow = new Date(today.getTime() + 86400000);
+      const dayAfter = new Date(today.getTime() + 86400000 * 3);
+      const isoToday = tomorrow.toISOString().split('T')[0];
+      const isoOut = dayAfter.toISOString().split('T')[0];
+
+      const primaryBtnLbl = document.getElementById('primaryActionLabel');
+      if (primaryBtnLbl) {
+        if (normalizedCat === 'egitim') primaryBtnLbl.textContent = t('btnApplyEdu');
+        else if (normalizedCat === 'is') primaryBtnLbl.textContent = t('btnApplyJob');
+        else primaryBtnLbl.textContent = t('btnBookEscrow');
+      }
+
+      if (normalizedCat === 'konaklama') {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateA" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblCheckIn')}</label>
+              <input type="date" id="dateA" value="${isoToday}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateB" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblCheckOut')}</label>
+              <input type="date" id="dateB" value="${isoOut}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label for="countVal" class="field-label-anim block font-bold text-gray-200">${t('lblGuests')}</label>
+            <div class="input-anim-wrapper">
+              <input type="number" id="countVal" value="1" min="1" max="12" oninput="triggerTypingFX(this); calculateTotal(true);" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (normalizedCat === 'housing') {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateA" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblStartDate')}</label>
+              <input type="date" id="dateA" value="${isoToday}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="monthsVal" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblMonthsCount')}</label>
+              <input type="number" id="monthsVal" value="1" min="1" max="24" oninput="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label for="roomTypeSelect" class="field-label-anim block font-bold text-gray-200">${t('lblRoomType')}</label>
+            <select id="roomTypeSelect" onchange="triggerTypingFX(this); calculateTotal(true);" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold cursor-pointer" style="color-scheme: dark">
+              <option value="1">1+1 / Standard Suite (1x)</option>
+              <option value="1.35">2+1 / Deluxe Apartment (1.35x)</option>
+            </select>
+          </div>
+        `;
+      } else if (normalizedCat === 'egitim') {
+        wrap.innerHTML = `
+          <div class="space-y-1.5 field-group">
+            <label for="intakeSelect" class="field-label-anim block font-bold text-gray-200">${t('lblIntakeTerm')}</label>
+            <select id="intakeSelect" onchange="triggerTypingFX(this); calculateTotal(true);" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold cursor-pointer" style="color-scheme: dark">
+              <option value="Fall 2026 / 2027">2026–2027 Güz / Fall Intake</option>
+              <option value="Spring 2027">2027 Bahar / Spring Intake</option>
+            </select>
+          </div>
+          <div class="space-y-1.5 field-group">
+            <label for="passportInput" class="field-label-anim block font-bold text-gray-200">${t('lblStudentPassport')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="passportInput" dir="ltr" oninput="triggerTypingFX(this)" placeholder="P12345678 / TC..." class="w-full ios-input-field rounded-xl p-2.5 text-white font-mono font-bold uppercase">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (normalizedCat === 'ulasim') {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateA" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblPickupDate')}</label>
+              <input type="date" id="dateA" value="${isoToday}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateB" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblReturnDate')}</label>
+              <input type="date" id="dateB" value="${isoOut}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1 field-group">
+            <label for="countVal" class="field-label-anim block font-bold text-gray-200">${t('lblPassengers')}</label>
+            <div class="input-anim-wrapper">
+              <input type="number" id="countVal" value="1" min="1" max="15" oninput="triggerTypingFX(this); calculateTotal(true);" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="dateA" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblConsultDate')}</label>
+              <input type="date" id="dateA" value="${isoToday}" min="${isoToday}" onchange="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white" style="color-scheme: dark">
+              <span class="typing-beam"></span>
+            </div>
+            <div class="input-anim-wrapper rounded-2xl ios-input-field p-3 field-group">
+              <label for="countVal" class="field-label-anim block text-[11px] font-extrabold text-lavender mb-1.5">${t('lblSessionsOrQty')}</label>
+              <input type="number" id="countVal" value="1" min="1" max="20" oninput="triggerTypingFX(this, true); calculateTotal(true);" class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function calculateTotal(smoothRoll = false) {
+      if (!currentListing) return;
+      const basePrice = Number(currentListing.price) || 0;
+      const currency = currentListing.currency || 'TRY';
+
+      let units = 1;
+      let unitWord = '';
+      let unitSuffix = t('unitSession');
+
+      if (normalizedCat === 'konaklama' || normalizedCat === 'ulasim') {
+        const dA = new Date(document.getElementById('dateA')?.value || Date.now());
+        const dB = new Date(document.getElementById('dateB')?.value || Date.now() + 86400000);
+        const diffDays = Math.max(1, Math.round((dB - dA) / 86400000));
+        const qty = Math.max(1, Number(document.getElementById('countVal')?.value) || 1);
+        units = diffDays * (normalizedCat === 'ulasim' ? qty : 1);
+        unitWord = `${diffDays} ${normalizedCat === 'konaklama' ? t('nightsBadge') : t('daysBadge')}`;
+        unitSuffix = normalizedCat === 'konaklama' ? t('unitNight') : t('unitDay');
+      } else if (normalizedCat === 'housing') {
+        const months = Math.max(1, Number(document.getElementById('monthsVal')?.value) || 1);
+        const mult = Number(document.getElementById('roomTypeSelect')?.value) || 1;
+        units = months * mult;
+        unitWord = `${months} ${t('monthsBadge')}`;
+        unitSuffix = t('unitMonth');
+      } else if (normalizedCat === 'egitim') {
+        units = 1;
+        unitWord = document.getElementById('intakeSelect')?.value || '1 Term';
+        unitSuffix = t('unitProgram');
+      } else {
+        const qty = Math.max(1, Number(document.getElementById('countVal')?.value) || 1);
+        units = qty;
+        unitWord = `${qty}x`;
+        unitSuffix = normalizedCat === 'tourism' ? t('unitPerson') : t('unitSession');
+      }
+
+      document.getElementById('unitPriceDisplay').textContent = basePrice > 0 ? formatMoney(basePrice, currency) : t('askPrice');
+      document.getElementById('unitLabelDisplay').textContent = basePrice > 0 ? unitSuffix : '';
+
+      const durPill = document.getElementById('durationSummaryPill');
+      if (durPill && unitWord) {
+        durPill.textContent = unitWord;
+        durPill.classList.remove('hidden');
+      }
+
+      // Automatic Student Discount based on User Profile
+      const subtotal = basePrice * units;
+      const discountPercent = Math.min(100, Math.max(0, Number(currentListing.studentDiscount) || 0));
+      const discount = isUserStudent && discountPercent > 0 ? subtotal * discountPercent / 100 : 0;
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      latestCalculation = { units, subtotal, discount, finalTotal, durationLabel: unitWord };
+
+      document.getElementById('autoStudentProfileNotice')?.classList.toggle('hidden', discount <= 0);
+      if (discount > 0) {
+        document.getElementById('autoStudentProfileNoticeText').textContent = t('autoStudentAppliedText').replace('{percent}', String(discountPercent));
+      }
+      document.getElementById('calcFormulaLabel').textContent = `${formatMoney(basePrice, currency)} × ${unitWord}`;
+      document.getElementById('subtotal').textContent = formatMoney(subtotal, currency);
+      document.getElementById('discountRow').classList.toggle('hidden', discount <= 0);
+      document.getElementById('studentDiscountLabel').textContent = t('studentDiscountLabel').replace('{percent}', String(discountPercent));
+      document.getElementById('discountVal').textContent = `- ${formatMoney(discount, currency)}`;
+
+      const totalEl = document.getElementById('totalPrice');
+      if (smoothRoll) {
+        animateMoneyRoll(totalEl, displayedTotalVal, finalTotal, 260, currency);
+        totalEl.style.transform = 'scale(1.08)';
+        setTimeout(() => { totalEl.style.transform = 'scale(1)'; }, 180);
+      } else {
+        totalEl.textContent = formatMoney(finalTotal, currency);
+      }
+      displayedTotalVal = finalTotal;
+    }
+
+    /* =========================================================================
+       5. RENDER FULL LISTING DETAILS, MINI MAP & LATEST 5 REVIEWS
+       ========================================================================= */
+    function renderListingDetails(item) {
+      currentListing = item;
+      const displayItem = localizedListingItem(item);
+      normalizedCat = mapCategory(displayItem.category);
+
+      const catLabel = t(`cat_${normalizedCat}`);
+      document.getElementById('badge-category').textContent = catLabel;
+      document.getElementById('autoCategoryText').textContent = catLabel;
+      const discountPercent = Math.min(100, Math.max(0, Number(item.studentDiscount) || 0));
+      const discountBadge = document.getElementById('badge-discount');
+      discountBadge.classList.toggle('hidden', discountPercent <= 0);
+      discountBadge.querySelector('[data-i18n="tagStudentDiscount"]').textContent = t('tagStudentDiscount').replace('{percent}', String(discountPercent));
+      document.getElementById('listing-status-badge').classList.toggle('hidden', item.status !== 'approved');
+
+      // Photos & Thumbnails
+      const photos = [
+        displayItem.photoUrl,
+        ...(Array.isArray(displayItem.galleryImages) ? displayItem.galleryImages : [])
+      ].filter(src => typeof src === 'string' && src.trim());
+
+      const mainImg = document.getElementById('main-photo');
+      mainImg.hidden = !photos.length;
+      if (photos.length) mainImg.src = photos[0];
+
+      const thumbs = document.getElementById('gallery-thumbs');
+      thumbs.replaceChildren();
+      photos.forEach((src, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.animationDelay = `${idx * 0.04}s`;
+        btn.className = `animate-card-reveal h-16 w-24 shrink-0 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 active:scale-95 ${idx === 0 ? 'border-purpleBright shadow-md shadow-purpleBright/30' : 'border-transparent opacity-75 hover:opacity-100'}`;
+        const image = document.createElement('img');
+        image.src = src;
+        image.alt = '';
+        image.className = 'w-full h-full object-cover';
+        btn.appendChild(image);
+        btn.onclick = () => {
+          mainImg.style.opacity = '0.6';
+          setTimeout(() => {
+            mainImg.src = src;
+            mainImg.style.opacity = '1';
+          }, 120);
+          thumbs.querySelectorAll('button').forEach(b => b.classList.remove('border-purpleBright', 'shadow-md', 'shadow-purpleBright/30'));
+          btn.classList.add('border-purpleBright', 'shadow-md', 'shadow-purpleBright/30');
+        };
+        thumbs.appendChild(btn);
+      });
+
+      document.getElementById('service-title').textContent = displayItem.title || '—';
+      const areaLocation = [displayItem.district, displayItem.city, displayItem.country].filter(Boolean).join(', ');
+      const mapLocation = [displayItem.fullAddress, displayItem.district, displayItem.city, displayItem.country].filter(Boolean).join(', ');
+      document.getElementById('service-location').textContent = displayItem.fullAddress || areaLocation || '—';
+      document.getElementById('listing-relative-date').textContent = displayItem.createdAt ? `${t('publishedPrefix')} ${formatRelativeDate(displayItem.createdAt)}` : '—';
+      document.getElementById('listing-ref-code').textContent = displayItem.id ? `#${String(displayItem.id).slice(-8).toUpperCase()}` : '—';
+
+      document.getElementById('service-description').textContent = displayItem.description || '—';
+
+      renderCategorySpecificCards(displayItem);
+
+      const amenitiesBox = document.getElementById('amenities-container');
+      amenitiesBox.replaceChildren();
+      const features = Array.isArray(displayItem.amenities) ? displayItem.amenities.filter(Boolean) : [];
+
+      if (!features.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-gray-400';
+        empty.textContent = t('noAmenitiesAvailable');
+        amenitiesBox.appendChild(empty);
+      }
+      features.forEach((feat, idx) => {
+        const row = document.createElement('div');
+        row.style.animationDelay = `${idx * 0.04}s`;
+        row.className = 'animate-card-reveal spec-card-hover flex items-center gap-2.5 rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-gray-200 font-semibold';
+        const icon = document.createElement('i');
+        icon.dataset.lucide = 'check-circle-2';
+        icon.className = 'w-4 h-4 text-emeraldAccent shrink-0';
+        const text = document.createElement('span');
+        text.textContent = feat;
+        row.append(icon, text);
+        amenitiesBox.appendChild(row);
+      });
+
+      // Merchant Card
+      const merchant = currentMerchant?.id === item.authorId ? currentMerchant : null;
+      const mName = merchant?.storeName || item.authorName || '—';
+      document.getElementById('merchant-avatar').textContent = mName.trim().slice(0, 2).toUpperCase();
+      document.getElementById('merchant-name').textContent = mName;
+      document.getElementById('merchant-role').textContent = merchant?.averageRating !== null && merchant?.averageRating !== undefined
+        ? `${catLabel} · ★ ${Number(merchant.averageRating).toFixed(1)}/10`
+        : catLabel;
+      document.getElementById('merchant-joined').textContent = merchant?.joinedAt
+        ? `${t('joinedPrefix')} ${formatRelativeDate(merchant.joinedAt)}`
+        : '—';
+      const verifiedBadge = document.getElementById('merchant-verified-badge');
+      verifiedBadge.classList.toggle('hidden', !merchant);
+      verifiedBadge.classList.toggle('bg-emeraldAccent/15', Boolean(merchant?.kycVerified));
+      verifiedBadge.classList.toggle('text-emeraldAccent', Boolean(merchant?.kycVerified));
+      verifiedBadge.classList.toggle('border-emeraldAccent/30', Boolean(merchant?.kycVerified));
+      verifiedBadge.classList.toggle('bg-gray-500/15', Boolean(merchant && !merchant.kycVerified));
+      verifiedBadge.classList.toggle('text-gray-300', Boolean(merchant && !merchant.kycVerified));
+      verifiedBadge.classList.toggle('border-gray-400/30', Boolean(merchant && !merchant.kycVerified));
+      verifiedBadge.querySelector('span').textContent = merchant?.kycVerified ? t('kycVerifiedMerchant') : t('merchantNotVerified');
+      document.getElementById('merchant-trust').textContent = merchant ? `${Number(merchant.trustPercent) || 0}%` : '—';
+      document.getElementById('merchant-response').textContent = merchant ? String(Number(merchant.confirmedBookings) || 0) : '—';
+      document.getElementById('merchant-langs').textContent = merchant ? String(Number(merchant.publishedListingCount) || 0) : '—';
+
+      // Location Info + Mini Map
+      initMiniMap(displayItem, mapLocation);
+
+      // Booking Inputs & Total
+      renderDynamicBookingInputs();
+      calculateTotal(false);
+
+      // Reviews (Latest 5)
+      renderReviewsFeed();
+      updateFavoriteIcon();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initMiniMap(item, locStr) {
+      if (leafletMap) {
+        leafletMap.remove();
+        leafletMap = null;
+      }
+      document.getElementById('map-city-district').textContent = [item.district, item.city, item.country].filter(Boolean).join(', ') || locStr || '—';
+      document.getElementById('map-address-note').textContent = item.fullAddress || locStr || t('locationUnavailable');
+      const map = document.getElementById('map');
+      const mapLink = document.getElementById('map-external-link');
+      const coordinates = item.locationCoordinates || {};
+      const lat = Number(coordinates.lat ?? coordinates.latitude);
+      const lng = Number(coordinates.lng ?? coordinates.longitude);
+      const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+      const hasLocation = hasCoordinates || Boolean(locStr);
+      mapLink.classList.toggle('pointer-events-none', !hasLocation);
+      mapLink.classList.toggle('opacity-50', !hasLocation);
+      mapLink.setAttribute('aria-disabled', String(!hasLocation));
+      map.className = 'h-36 sm:h-40 w-full bg-[#171522] z-10';
+      map.replaceChildren();
+
+      function renderMapFrame(src, title) {
+        const frame = document.createElement('iframe');
+        frame.src = src;
+        frame.title = title;
+        frame.loading = 'lazy';
+        frame.referrerPolicy = 'no-referrer-when-downgrade';
+        frame.className = 'w-full h-full border-0';
+        map.appendChild(frame);
+      }
+
+      function renderCoordinateFallback() {
+        const offsetLat = 0.025;
+        const offsetLng = 0.035;
+        const bounds = [lng - offsetLng, lat - offsetLat, lng + offsetLng, lat + offsetLat].join(',');
+        renderMapFrame(
+          `https://www.openstreetmap.org/export/embed.html?bbox=${bounds}&layer=mapnik&marker=${lat}%2C${lng}`,
+          `${lat}, ${lng}`
+        );
+      }
+
+      if (hasCoordinates) {
+        mapLink.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=14/${lat}/${lng}`;
+        if (window.L) {
+          try {
+            const activeMap = L.map(map, {
+              zoomControl: false,
+              attributionControl: true,
+              scrollWheelZoom: false
+            }).setView([lat, lng], 12);
+            leafletMap = activeMap;
+            const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(activeMap);
+            tiles.once('tileerror', () => {
+              if (leafletMap !== activeMap) return;
+              console.warn('Map tiles failed to load; switching to the OpenStreetMap embed.');
+              activeMap.remove();
+              leafletMap = null;
+              map.replaceChildren();
+              renderCoordinateFallback();
+            });
+            L.circleMarker([lat, lng], {
+              radius: 9,
+              color: '#D8CBFF',
+              weight: 2,
+              fillColor: '#10B981',
+              fillOpacity: 0.95
+            }).addTo(activeMap);
+            return;
+          } catch (error) {
+            console.error('Unable to initialize the listing map:', error);
+            if (leafletMap) {
+              leafletMap.remove();
+              leafletMap = null;
+            }
+            map.replaceChildren();
+          }
+        }
+      } else if (locStr) {
+        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locStr)}`;
+      } else {
+        mapLink.href = '#';
+      }
+
+      if (hasCoordinates) {
+        renderCoordinateFallback();
+      } else if (locStr) {
+        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locStr)}`;
+        renderMapFrame(`https://maps.google.com/maps?q=${encodeURIComponent(locStr)}&output=embed`, locStr);
+      } else {
+        map.className = 'h-36 sm:h-40 w-full bg-[#171522] z-10 flex items-center justify-center text-xs text-gray-400';
+        map.textContent = t('locationUnavailable');
+      }
+    }
+
+    /* =========================================================================
+       6. REVIEWS: SHOW LATEST 5 ONLY + EXPAND / COLLAPSE BUTTON
+       ========================================================================= */
+    function setRating(val) {
+      selectedRating = val;
+      const lbl = document.getElementById('ratingValueLabel');
+      lbl.textContent = `${val} / 10`;
+      lbl.classList.remove('animate-spring');
+      void lbl.offsetWidth;
+      lbl.classList.add('animate-spring');
+      previewStars(val);
+    }
+
+    function previewStars(count) {
+      document.querySelectorAll('#starRatingPicker .star-btn').forEach(btn => {
+        const starVal = Number(btn.dataset.star);
+        btn.classList.toggle('text-amber-300', starVal <= count);
+        btn.classList.toggle('text-gray-600', starVal > count);
+      });
+    }
+
+    function toggleShowAllReviews() {
+      showAllReviews = !showAllReviews;
+      renderReviewsFeed();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReviewsFeed() {
+      const list = document.getElementById('commentsList');
+      const badge = document.getElementById('reviewsSummaryBadge');
+      const hdrCount = document.getElementById('header-reviews-count');
+      const hdrRating = document.getElementById('header-rating-val');
+      const toggleWrap = document.getElementById('reviewsToggleWrapper');
+      const toggleText = document.getElementById('reviewsToggleText');
+      const toggleIcon = document.getElementById('reviewsToggleIcon');
+
+      list.replaceChildren();
+
+      // Sort newest first
+      const sortedReviews = [...listingReviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const totalCount = Number(reviewSummary.count) || sortedReviews.length;
+      const calculatedAverage = sortedReviews.length
+        ? sortedReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / sortedReviews.length
+        : null;
+      const average = reviewSummary.average ?? calculatedAverage;
+      const avg = average === null || average === undefined ? '—' : Number(average).toFixed(1);
+
+      if (badge) badge.textContent = `★ ${avg} (${totalCount} ${t('reviewsWord')})`;
+      if (hdrRating) hdrRating.textContent = avg;
+      if (hdrCount) hdrCount.textContent = `(${totalCount} ${t('reviewsWord')})`;
+
+      if (!sortedReviews.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-center text-xs text-gray-400 py-4';
+        empty.textContent = reviewFeedFailed ? t('relatedDataError') : t('noReviewsYet');
+        list.appendChild(empty);
+        toggleWrap?.classList.add('hidden');
+        return;
+      }
+
+      const visibleSlice = showAllReviews ? sortedReviews : sortedReviews.slice(0, 5);
+
+      visibleSlice.forEach((rev, idx) => {
+        const card = document.createElement('article');
+        card.style.animationDelay = `${idx * 0.05}s`;
+        card.className = 'animate-card-reveal spec-card-hover rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2';
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2';
+        const authorWrap = document.createElement('div');
+        authorWrap.className = 'flex items-center gap-2.5';
+        const avatar = document.createElement('span');
+        avatar.className = 'w-8 h-8 rounded-xl bg-purpleAccent/30 text-lavender font-black text-xs flex items-center justify-center';
+        const author = rev.userName || rev.author || 'U';
+        avatar.textContent = author.slice(0, 2).toUpperCase();
+        const authorInfo = document.createElement('div');
+        const name = document.createElement('h4');
+        name.className = 'text-xs font-extrabold text-white';
+        name.textContent = author;
+        const date = document.createElement('span');
+        date.className = 'text-[11px] text-gray-400';
+        date.textContent = formatRelativeDate(rev.createdAt);
+        authorInfo.append(name, date);
+        authorWrap.append(avatar, authorInfo);
+        const rating = document.createElement('span');
+        rating.className = 'rounded-lg bg-amber-500/20 border border-amber-400/30 px-2.5 py-0.5 text-[11px] font-black text-amber-300';
+        rating.textContent = `★ ${Number(rev.rating)}/10`;
+        header.append(authorWrap, rating);
+        const comment = document.createElement('p');
+        comment.className = 'text-xs sm:text-sm text-gray-200 leading-relaxed';
+        comment.textContent = rev.commentText || rev.text || '';
+        card.append(header, comment);
+        list.appendChild(card);
+      });
+
+      if (sortedReviews.length > 5) {
+        toggleWrap?.classList.remove('hidden');
+        const hiddenCount = sortedReviews.length - 5;
+        toggleText.textContent = showAllReviews
+          ? t('showLessReviews')
+          : `${t('showMoreReviews')} (+${hiddenCount})`;
+        if (toggleIcon) toggleIcon.setAttribute('data-lucide', showAllReviews ? 'chevron-up' : 'chevron-down');
+      } else {
+        toggleWrap?.classList.add('hidden');
+      }
+    }
+
+    async function submitReview(event) {
+      event.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text || !currentListing?.id) return;
+
+      try {
+        await fetchApiData('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            listingId: currentListing.id,
+            rating: selectedRating,
+            commentText: text
+          })
+        });
+        await loadListingReviews(currentListing.id);
+        input.value = '';
+        renderReviewsFeed();
+        if (window.lucide) lucide.createIcons();
+        showToast(t('reviewAddedToast'));
+      } catch (error) {
+        console.error('Unable to submit listing review:', error);
+        if (error.status === 401) {
+          showToast(t('reviewLoginRequired'));
+        } else {
+          showToast(error.message || t('relatedDataError'));
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. DIRECT REDIRECT TO paybook.html WITH BOOKING PAYLOAD
+       ========================================================================= */
+    function proceedToPaybook() {
+      if (!currentListing) return;
+
+      const dateStart = document.getElementById('dateA')?.value || '';
+      const dateEnd = document.getElementById('dateB')?.value || '';
+      const guestsOrQty = document.getElementById('countVal')?.value || document.getElementById('monthsVal')?.value || '1';
+      const intakeTerm = document.getElementById('intakeSelect')?.value || '';
+      const passportNo = document.getElementById('passportInput')?.value || '';
+
+      const bookingPayload = {
+        listingId: currentListing.id,
+        title: currentListing.title || '',
+        category: normalizedCat,
+        city: currentListing.city || '',
+        country: currentListing.country || '',
+        photoUrl: currentListing.photoUrl || '',
+        merchantId: currentListing.authorId || '',
+        merchantName: currentListing.authorName || '',
+        unitPrice: Number(currentListing.price) || 0,
+        currency: currentListing.currency || 'TRY',
+        units: latestCalculation.units,
+        durationLabel: latestCalculation.durationLabel,
+        subtotal: latestCalculation.subtotal,
+        isStudent: isUserStudent,
+        discount: latestCalculation.discount,
+        totalPayable: latestCalculation.finalTotal,
+        dateStart,
+        dateEnd,
+        quantity: Number(guestsOrQty) || 1,
+        intakeTerm,
+        passportNo
+      };
+
+      sessionStorage.setItem('rotasmart_pending_booking', JSON.stringify(bookingPayload));
+
+      const params = new URLSearchParams({
+        id: String(currentListing.id || ''),
+        category: normalizedCat,
+        total: String(latestCalculation.finalTotal),
+        currency: currentListing.currency || 'TRY',
+        duration: latestCalculation.durationLabel
+      });
+
+      window.location.href = `paybook.html?${params.toString()}`;
+    }
+
+    /* =========================================================================
+       8. FAVORITES & SELLER CHAT
+       ========================================================================= */
+    function getFavoriteIds() {
+      try {
+        return JSON.parse(localStorage.getItem('rotasmart-favorite-listings') || '[]');
+      } catch (_) { return []; }
+    }
+
+    function toggleListingFavorite() {
+      if (!currentListing) return;
+      const id = String(currentListing.id);
+      const ids = getFavoriteIds();
+      const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id];
+      localStorage.setItem('rotasmart-favorite-listings', JSON.stringify(next));
+      updateFavoriteIcon();
+      const btn = document.getElementById('fav-toggle-btn');
+      if (btn) {
+        btn.classList.remove('animate-spring');
+        void btn.offsetWidth;
+        btn.classList.add('animate-spring');
+      }
+      showToast(next.includes(id) ? t('favAddedToast') : t('favRemovedToast'));
+    }
+
+    function updateFavoriteIcon() {
+      if (!currentListing) return;
+      const saved = getFavoriteIds().includes(String(currentListing.id));
+      const icon = document.querySelector('#fav-toggle-btn [data-lucide="heart"]');
+      if (icon) icon.classList.toggle('fill-pink-400', saved);
+    }
+
+    async function openDirectChatWithSeller() {
+      if (!currentListing?.authorId) {
+        showToast(t('chatUnavailable'));
+        return;
+      }
+      if (!activeUserProfile?.id) {
+        window.location.href = `login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
+        return;
+      }
+      if (String(activeUserProfile.id) === String(currentListing.authorId)) {
+        showToast(t('chatUnavailable'));
+        return;
+      }
+
+      try {
+        const conversations = await fetchApiData(`/api/chats/${encodeURIComponent(activeUserProfile.id)}`);
+        const existingChat = (conversations.chats || []).find(chat =>
+          chat.postId === currentListing.id &&
+          chat.participants?.includes(activeUserProfile.id) &&
+          chat.participants?.includes(currentListing.authorId)
+        );
+        let chatId = existingChat?.chatId;
+
+        if (!chatId) {
+          const result = await fetchApiData('/api/chats/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              senderId: activeUserProfile.id,
+              receiverId: currentListing.authorId,
+              postId: currentListing.id,
+              messageText: `${t('chatOpeningMessage')} ${localizedListingItem(currentListing).title || ''}`
+            })
+          });
+          chatId = result.chat?.chatId;
+        }
+
+        if (!chatId) throw new Error(t('chatUnavailable'));
+        const params = new URLSearchParams({ tab: 'chat', chat: chatId });
+        window.location.href = `dashboard.html?${params.toString()}`;
+      } catch (error) {
+        console.error('Unable to open listing chat:', error);
+        if (error.status === 401) {
+          window.location.href = `login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
+          return;
+        }
+        showToast(error.message || t('chatUnavailable'));
+      }
+    }
+
+    function openListingComplaint() {
+      if (!currentListing?.id) {
+        showToast(t('listingLoadError'));
+        return;
+      }
+      const params = new URLSearchParams({
+        type: 'against_merchant',
+        listingId: String(currentListing.id)
+      });
+      window.location.href = `submit-complaint.html?${params.toString()}`;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    /* =========================================================================
+       9. INITIALIZE PAGE
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', async () => {
+      await detectUserStudentStatus();
+      setLanguage(currentLang);
+      const id = new URLSearchParams(window.location.search).get('id');
+
+      if (!id) {
+        document.getElementById('service-title').textContent = t('missingListingId');
+        showToast(t('missingListingId'));
+        return;
+      }
+
+      try {
+        const data = await fetchApiData(`/api/listings/${encodeURIComponent(id)}`);
+        if (!data.listing) throw new Error(t('listingLoadError'));
+        const listing = data.listing;
+        currentMerchant = null;
+        listingReviews = [];
+        reviewSummary = {
+          average: data.socialProof?.ratingAverage ?? null,
+          count: Number(data.socialProof?.reviewCount) || 0
+        };
+        reviewFeedFailed = false;
+
+        const relatedRequests = [
+          listing.authorId
+            ? fetchApiData(`/api/merchants/${encodeURIComponent(listing.authorId)}`).then(result => {
+              currentMerchant = result.profile || null;
+            })
+            : Promise.resolve(),
+          loadListingReviews(listing.id)
+        ];
+        const relatedResults = await Promise.allSettled(relatedRequests);
+        let relatedDataFailed = false;
+        relatedResults.forEach((result, index) => {
+          if (result.status !== 'rejected') return;
+          relatedDataFailed = true;
+          if (index === 1) reviewFeedFailed = true;
+          console.error(index === 0 ? 'Unable to load listing merchant:' : 'Unable to load listing reviews:', result.reason);
+        });
+
+        renderListingDetails(listing);
+        if (relatedDataFailed) showToast(t('relatedDataError'));
+      } catch (error) {
+        console.error('Unable to load listing:', error);
+        document.getElementById('service-title').textContent = t('listingLoadError');
+        document.getElementById('service-description').textContent = error.message || t('listingLoadError');
+        showToast(error.message || t('listingLoadError'));
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0D0E17">
+  <title data-i18n="pageTitle">RotaSmart | Ana Yönetici Kontrol Merkezi</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans for EN/TR, Cairo for AR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0D0E17',
+            inkCard: '#161826',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0D0E17;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================
+       1. SEAMLESS ENTRY UNVEIL & PORTAL EXIT TRANSITION
+       ========================================================= */
+    #entryVeil {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    #entryVeil.unveiled {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+    }
+
+    #portalCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #portalCurtain.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    #portalCircle {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 60px rgba(151, 113, 240, 0.65);
+    }
+
+    #portalCurtain.active #portalCircle {
+      transform: translate(-50%, -50%) scale(160);
+    }
+
+    #portalContent {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      transition: opacity 0.32s ease 0.14s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.14s;
+    }
+
+    #portalCurtain.active #portalContent {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes logoPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .portal-logo-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 1.65rem;
+      border: 2px solid rgba(216, 203, 255, 0.65);
+      animation: logoPulseRing 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* =========================================================
+       2. AURORA BACKGROUND + CURSOR LIGHT (60FPS)
+       ========================================================= */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #1c1836 0%, #0D0E17 72%);
+    }
+
+    #cursorSpotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 580px;
+      height: 580px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.15) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .aurora-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 82%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 680px;
+      height: 680px;
+      top: -220px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(121, 86, 216, 0.34) 0%, rgba(121, 86, 216, 0) 70%);
+      animation: orbitFloat1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      top: 38%;
+      left: -180px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+      animation: orbitFloat2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 550px;
+      height: 550px;
+      bottom: -160px;
+      right: 12%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.24) 0%, rgba(151, 113, 240, 0) 70%);
+      animation: orbitFloat3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbitFloat1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-90px, 70px, 0) scale(1.12); }
+    }
+    @keyframes orbitFloat2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(110px, -60px, 0) scale(1.15); }
+    }
+    @keyframes orbitFloat3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-70px, -80px, 0) scale(1.08); }
+    }
+
+    /* =========================================================
+       3. GLASS SURFACES, CARD SPOTLIGHT & STAGGER REVEAL
+       ========================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(34, 32, 49, 0.65), rgba(49, 38, 76, 0.45) 50%, rgba(22, 23, 34, 0.78));
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Mouse-tracking Spotlight Card Effect */
+    .spotlight-card {
+      position: relative;
+      --spot-x: 50%;
+      --spot-y: 50%;
+    }
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(360px circle at var(--spot-x) var(--spot-y), rgba(216, 203, 255, 0.13), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .stat-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 16px 36px rgba(6, 7, 15, 0.5), 0 0 22px rgba(121, 86, 216, 0.22);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    @keyframes cardCascadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .cascade-item {
+      opacity: 0;
+      animation: cardCascadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sectionReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.988); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .section-enter {
+      animation: sectionReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================================
+       4. LIVE TYPING, DELETING & UNIVERSAL INPUT ANIMATIONS
+       ========================================================= */
+    .ios-input-field {
+      position: relative;
+      background: rgba(18, 19, 30, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: border-color 0.24s ease,
+                  box-shadow 0.24s ease,
+                  background-color 0.24s ease,
+                  transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.42);
+      background: rgba(20, 21, 34, 0.88);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(20, 21, 34, 0.96);
+      border-color: rgba(151, 113, 240, 0.9);
+      box-shadow: 0 0 0 3.5px rgba(121, 86, 216, 0.28), 0 10px 26px rgba(121, 86, 216, 0.22);
+      transform: translateY(-1.5px);
+    }
+
+    .ios-input-field::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #7956D8, #D8CBFF, #10B981);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .ios-input-field:focus-within::after,
+    .ios-input-field:focus::after {
+      transform: scaleX(1);
+    }
+
+    @keyframes keystrokeInsert {
+      0% { transform: translateY(-1.5px) scale(1); }
+      45% { transform: translateY(-2px) scale(1.008); border-color: rgba(16, 185, 129, 0.85); box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.2); }
+      100% { transform: translateY(-1.5px) scale(1); }
+    }
+
+    .ios-input-field.is-typing {
+      animation: keystrokeInsert 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes keystrokeDelete {
+      0% { transform: translateX(0) translateY(-1.5px); }
+      30% { transform: translateX(-2.5px) translateY(-1.5px); border-color: rgba(244, 63, 94, 0.78); box-shadow: 0 0 0 3.5px rgba(244, 63, 94, 0.18); }
+      70% { transform: translateX(2px) translateY(-1.5px); }
+      100% { transform: translateX(0) translateY(-1.5px); }
+    }
+
+    .ios-input-field.is-deleting {
+      animation: keystrokeDelete 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       5. CINEMATIC CLICK RIPPLES, LUXE BUTTONS & DROPDOWNS
+       ========================================================= */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .click-ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.62) 0%, rgba(216, 203, 255, 0.26) 55%, transparent 75%);
+      transform: scale(0);
+      animation: cinemaRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes cinemaRipple {
+      0% { transform: scale(0); opacity: 0.92; }
+      100% { transform: scale(3.3); opacity: 0; }
+    }
+
+    .btn-luxe {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6E48D3 0%, #8E65F2 50%, #7956D8 100%);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 26px rgba(121, 86, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-position 0.4s ease;
+      will-change: transform;
+    }
+
+    .btn-luxe::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-luxe:hover:not(:disabled) {
+      background-position: 100% 50%;
+      transform: translateY(-2.5px) scale(1.015);
+      box-shadow: 0 16px 34px rgba(138, 99, 242, 0.6), 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-luxe:hover:not(:disabled)::before {
+      transform: translateX(130%);
+    }
+
+    .btn-luxe:active:not(:disabled) {
+      transform: translateY(0) scale(0.95);
+    }
+
+    .btn-luxe:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-luxe i {
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-luxe:hover:not(:disabled) i {
+      transform: scale(1.16) rotate(-4deg);
+    }
+
+    .btn-glass-pill {
+      position: relative;
+      overflow: hidden;
+      background: rgba(28, 27, 43, 0.72);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-glass-pill:hover {
+      background: rgba(121, 86, 216, 0.24);
+      border-color: rgba(216, 203, 255, 0.52);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(121, 86, 216, 0.28);
+    }
+    .btn-glass-pill:active,
+    .btn-glass-pill.menu-active {
+      transform: scale(0.95);
+      border-color: #9771F0;
+      background: rgba(121, 86, 216, 0.3);
+    }
+
+    /* Animated Language Popup */
+    #languageMenu {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.94);
+      transform-origin: top right;
+      pointer-events: none;
+      background: rgba(20, 19, 34, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.8), 0 0 26px rgba(121, 86, 216, 0.25);
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[dir="rtl"] #languageMenu {
+      transform-origin: top left;
+    }
+    #languageMenu.menu-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 999px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+      background-color: #7956D8;
+      border-color: #9771F0;
+    }
+
+    input:checked + .toggle-slider.emerald-toggle {
+      background-color: #10B981;
+      border-color: #34D399;
+    }
+
+    input:checked + .toggle-slider.danger-toggle {
+      background-color: #EF4444;
+      border-color: #F87171;
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Animated Toast Entrance */
+    @keyframes toastPopIn {
+      0% { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-animate-in {
+      animation: toastPopIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .lang-fade [data-i18n] {
+      opacity: 0.25;
+      transition: opacity 0.12s ease;
+    }
+    [data-i18n] {
+      transition: opacity 0.2s ease;
+    }
+
+    :focus-visible { outline: 2px solid #d8cbff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      #entryVeil, #cursorSpotlight { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- SEAMLESS ENTRY UNVEIL -->
+  <div id="entryVeil" aria-hidden="true">
+    <div class="text-center">
+      <div class="relative mx-auto mb-4 w-16 h-16 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <div class="text-2xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARIO PORTAL TRANSITION WITH OFFICIAL ROTASMART LOGO -->
+  <div id="portalCurtain" aria-hidden="true">
+    <div id="portalCircle"></div>
+    <div id="portalContent" class="px-6">
+      <div class="relative mx-auto mb-5 w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8 sm:w-10 sm:h-10 animate-spin" style="animation-duration: 5s;"></i>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+      <p id="portalMessage" class="mt-2.5 text-xs sm:text-sm font-semibold text-lavender/90">
+        Yönlendiriliyor...
+      </p>
+    </div>
+  </div>
+
+  <!-- AMBIENT MOUSE CURSOR LIGHT -->
+  <div id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- LIGHTWEIGHT ANIMATED AURORA BACKGROUND -->
+  <div class="aurora-bg">
+    <div class="aurora-grid"></div>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#0f101a]/85">
+      <a href="admin-dashboard.html" class="portal-trigger flex items-center gap-3 group min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purpleAccent via-purpleBright to-indigo-600 flex items-center justify-center shadow-lg shadow-purpleAccent/35 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200 ring-1 ring-white/20 shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-xl font-black tracking-tight text-white">
+              Rota<span class="text-lavender">Smart</span>
+            </span>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-purpleAccent/30 text-lavender border border-purpleBright/40">ADMIN</span>
+          </div>
+          <span class="text-[11px] font-bold text-gray-300 truncate" data-i18n="adminPortal">Ana Yönetici Kontrol Merkezi</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+     
+        <!-- Refresh Button -->
+        <button type="button" onclick="refreshDashboard()" class="btn-glass-pill ripple-host p-2 sm:px-3.5 sm:py-2 rounded-xl flex items-center gap-1.5 text-xs text-lavender hover:text-white active:scale-95 transition-all">
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4 text-purpleBright"></i>
+          <span class="hidden sm:inline font-extrabold" data-i18n="btnRefresh">Yenile</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" aria-controls="languageMenu" class="btn-glass-pill ripple-host rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender">
+            <i id="langGlobeIcon" data-lucide="globe" class="w-4 h-4 text-purpleBright shrink-0 transition-transform duration-300"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i id="langChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl border border-purpleBright/50 p-1.5" role="group">
+            <button type="button" onclick="selectLanguage('tr')" class="ripple-host flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="ripple-host mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="ripple-host mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 active:scale-95"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purpleAccent to-indigo-600 border border-purpleBright/50 flex items-center justify-center text-white font-black text-xs shadow-md hover:scale-105 hover:rotate-3 transition-transform" title="Super Admin">
+          SA
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. COMPREHENSIVE KPI ANALYTICS GRID (WITH PERCENTAGES) -->
+    <section aria-label="Platform Statistics" class="space-y-4 section-enter">
+
+      <!-- Row 1: Users (Total, Regular, Merchants), Orders & Services, Invoices -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <!-- Card 1: Total Users + Regular Users + Merchants -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex flex-col justify-between gap-4 border border-purpleBright/35" style="animation-delay: 40ms;">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-lavender/85" data-i18n="statTotalUsers">Toplam Kullanıcı Sayısı</p>
+              <h3 id="statTotalUsersVal" class="text-2xl sm:text-3xl font-black text-white mt-1">—</h3>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statRegularUsers">Normal Kullanıcılar (Öğrenci)</span>
+              <span class="font-extrabold text-white"><span id="statRegularUsersVal">—</span> <span id="statRegularUsersPct" class="text-[11px] font-black text-emeraldAccent ms-1"></span></span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statMerchants">Satıcılar / Tacirler</span>
+              <span class="font-extrabold text-white"><span id="statMerchantsVal">—</span> <span id="statMerchantsPct" class="text-[11px] font-black text-purpleBright ms-1"></span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+              <div id="usersBarRegular" class="bg-emeraldAccent h-full transition-all duration-700" style="width: 90.8%"></div>
+              <div id="usersBarMerchant" class="bg-purpleBright h-full transition-all duration-700" style="width: 9.2%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Total Orders & Services -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex flex-col justify-between gap-4 border border-indigo-400/35" style="animation-delay: 90ms;">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-indigo-200/90" data-i18n="statOrders">Toplam Sipariş & Hizmet</p>
+              <h3 id="statOrdersVal" class="text-2xl sm:text-3xl font-black text-white mt-1">—</h3>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-500/25 border border-indigo-400/35 flex items-center justify-center text-indigo-300 shrink-0">
+              <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statCompletedOrders">Tamamlanan Siparişler</span>
+              <span class="font-extrabold text-white"><span id="statCompletedOrdersVal">—</span> <span id="statOrdersPct" class="text-[11px] font-black text-emeraldAccent ms-1"></span></span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statActiveListings">Yayındaki Hizmet İlanları</span>
+              <span class="font-extrabold text-indigo-300"><span id="statActiveListingsVal">—</span> <span id="statListingsPct" class="text-[11px] font-black text-indigo-300 ms-1"></span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-emeraldAccent pt-0.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              <span id="statOrdersGrowth">—</span>
+              <span class="text-gray-400 font-medium" data-i18n="vsLastMonth">geçen aya göre</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Total Invoices -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex flex-col justify-between gap-4 border border-cyan-400/35" style="animation-delay: 140ms;">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-cyan-200/90" data-i18n="statInvoices">Toplam Fatura Sayısı</p>
+              <h3 id="statInvoicesVal" class="text-2xl sm:text-3xl font-black text-white mt-1">—</h3>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shrink-0">
+              <i data-lucide="receipt" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statPaidInvoices">Ödenmiş Faturalar</span>
+              <span class="font-extrabold text-white"><span id="statPaidInvoicesVal">—</span> <span id="statPaidInvoicesPct" class="text-[11px] font-black text-emeraldAccent ms-1"></span></span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statPendingInvoices">Bekleyen Faturalar</span>
+              <span class="font-extrabold text-amber-300"><span id="statPendingInvoicesVal">—</span> <span id="statPendingInvoicesPct" class="text-[11px] font-black text-amber-300 ms-1"></span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-cyan-300 pt-0.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span id="statInvoicesGrowth">—</span>
+              <span class="text-gray-400 font-medium" data-i18n="billingRate">tahsilat oranı</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: KYC Identity Verification (Total, Regular Users, Merchants) -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex flex-col justify-between gap-4 border border-amber-400/35" style="animation-delay: 190ms;">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-amber-200/90" data-i18n="statKycTotal">Toplam KYC Doğrulama Talebi</p>
+              <h3 id="statKycTotalVal" class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">—</h3>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statKycRegular">Normal Kullanıcı KYC</span>
+              <span class="font-extrabold text-white"><span id="statKycRegularVal">—</span> <span id="statKycRegularPct" class="text-[11px] font-black text-amber-300 ms-1"></span></span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-300 font-semibold" data-i18n="statKycMerchant">Satıcı / Tacir KYC</span>
+              <span class="font-extrabold text-white"><span id="statKycMerchantVal">—</span> <span id="statKycMerchantPct" class="text-[11px] font-black text-purpleBright ms-1"></span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+              <div id="kycBarRegular" class="bg-amber-400 h-full transition-all duration-700" style="width: 68.8%"></div>
+              <div id="kycBarMerchant" class="bg-purpleBright h-full transition-all duration-700" style="width: 31.2%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Financial Balances (Total Platform Balance, Withdrawn Balance, Held/Escrow Balance) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Total Platform Balance -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex items-center justify-between gap-4 border border-emeraldAccent/40" style="animation-delay: 240ms;">
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold text-emerald-200/90" data-i18n="statBalanceTotal">Platformdaki Toplam Bakiye</p>
+            <h3 id="statBalanceTotalVal" class="text-lg sm:text-xl font-black text-white">—</h3>
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold text-emeraldAccent">
+              <span id="statBalanceTotalTryVal">≈ —</span>
+              <span class="text-gray-500">·</span>
+              <span id="statBalanceTotalEurVal">≈ —</span>
+            </div>
+            <p class="text-[10px] text-gray-400" data-i18n="statBalanceTotalSub">USD equivalent of wallet and escrow balances</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/40 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <!-- Withdrawn Balance -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex items-center justify-between gap-4 border border-sky-400/35" style="animation-delay: 290ms;">
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold text-sky-200/90" data-i18n="statBalanceWithdrawn">Platformdan Çekilen Bakiye</p>
+            <h3 id="statBalanceWithdrawnVal" class="text-lg sm:text-xl font-black text-sky-300">—</h3>
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold text-sky-300">
+              <span id="statBalanceWithdrawnTryVal">≈ —</span>
+              <span class="text-gray-500">·</span>
+              <span id="statBalanceWithdrawnEurVal">≈ —</span>
+            </div>
+            <p class="text-[10px] text-gray-400" data-i18n="statBalanceWithdrawnSub">Completed withdrawals · USD equivalent</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="arrow-up-right-from-circle" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <!-- Held / Escrow Balance -->
+        <div class="stat-card spotlight-card cascade-item ios-glass p-5 rounded-3xl flex items-center justify-between gap-4 border border-purpleBright/40" style="animation-delay: 340ms;">
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold text-lavender" data-i18n="statBalanceHeld">Bloke / Escrow Bakiyesi</p>
+            <h3 id="statBalanceHeldVal" class="text-lg sm:text-xl font-black text-lavender">—</h3>
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold text-purpleBright">
+              <span id="statBalanceHeldTryVal">≈ —</span>
+              <span class="text-gray-500">·</span>
+              <span id="statBalanceHeldEurVal">≈ —</span>
+            </div>
+            <p class="text-[10px] text-gray-400" data-i18n="statBalanceHeldSub">Active escrow · USD equivalent</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-purpleAccent/25 border border-purpleBright/40 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. MAIN WORKSPACE GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 section-enter" style="animation-delay: 120ms;">
+
+      <!-- LEFT & CENTER COLUMN (8 Cols): Core Management Sections -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- A. Latest 3 Users & Merchants -> Manage All (users.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleBright/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-white" data-i18n="secUsersTitle">Kullanıcılar & Satıcılar (Son 3 Kayıt)</h2>
+                <p class="text-[11px] text-gray-300" data-i18n="secUsersSub">Platforma en son katılan 3 hesap: İsim, Ülke ve Hesap Türü</p>
+              </div>
+            </div>
+            <a href="users.html" class="portal-trigger btn-luxe ripple-host px-4 py-2.5 rounded-xl text-white flex items-center gap-1.5 text-xs font-extrabold">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <!-- Latest 3 Registered Users Container -->
+          <div id="latestUsersList" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- B. Latest Orders & Bookings -> Manage All (orders.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-emeraldAccent/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-white" data-i18n="secOrdersTitle">Son Siparişler & Rezervasyonlar</h2>
+                <p class="text-[11px] text-gray-300" data-i18n="secOrdersSub">Güncel rezervasyon hareketleri ve ödeme durumları</p>
+              </div>
+            </div>
+            <a href="orders.html" class="portal-trigger ripple-host px-4 py-2.5 rounded-xl bg-emeraldAccent/20 hover:bg-emeraldAccent text-emeraldAccent hover:text-ink border border-emeraldAccent/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-extrabold">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <div id="latestOrdersList" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- C. Complaints & Disputes Center -> Manage All (disputes.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-rose-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+                <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-white" data-i18n="secSupportTitle">Şikayet Merkezi & Anlaşmazlıklar</h2>
+                <p class="text-[11px] text-gray-300" data-i18n="secSupportSub">Çözüm bekleyen müşteri ve satıcı şikayetleri</p>
+              </div>
+            </div>
+            <a href="disputes.html" class="portal-trigger ripple-host px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-400/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-extrabold">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <div id="latestDisputesList" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- D. Services & Listings Moderation -> Manage All (post.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-indigo-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center text-indigo-300 shrink-0">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-white" data-i18n="secListingsTitle">Hizmet Denetimi & İlanlar</h2>
+                <p class="text-[11px] text-gray-300" data-i18n="secListingsSub">Onay bekleyen yeni hizmetler ve yayındaki ilanlar</p>
+              </div>
+            </div>
+            <a href="post.html" class="portal-trigger ripple-host px-4 py-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500 text-indigo-200 hover:text-white border border-indigo-400/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-extrabold">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center text-xs">
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-emeraldAccent font-bold block" data-i18n="lblApproved">Yayında</span>
+              <strong id="modApprovedCount" class="text-xl font-black text-white mt-0.5 block">—</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-amber-300 font-bold block" data-i18n="lblPending">İncelemede</span>
+              <strong id="modPendingCount" class="text-xl font-black text-amber-300 mt-0.5 block">—</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-rose-400 font-bold block" data-i18n="lblReported">Raporlanan</span>
+              <strong id="modReportedCount" class="text-xl font-black text-rose-400 mt-0.5 block">—</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (4 Cols): Quick Platform Controls, KYC, Notifications & Ads -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- 1. Quick Platform Controls -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleBright/35">
+          <div class="flex items-center gap-2.5 border-b border-white/10 pb-3.5">
+            <div class="w-9 h-9 rounded-xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-white" data-i18n="ctrlTitle">Hızlı Platform Kontrolü</h2>
+              <p class="text-[11px] text-gray-300" data-i18n="ctrlSub">Temel sistem ve finansal ayarlar</p>
+            </div>
+          </div>
+
+          <form id="quickSettingsForm" onsubmit="saveQuickSettings(event)" class="space-y-3.5 text-xs">
+            <!-- Commission Percentage -->
+            <div class="space-y-1.5">
+              <label for="feeInput" class="font-extrabold text-white flex items-center justify-between">
+                <span data-i18n="lblFee">Platform Komisyon Oranı (%)</span>
+                <span class="text-[10px] font-bold text-lavender bg-purpleAccent/25 px-2 py-0.5 rounded-md">Escrow</span>
+              </label>
+              <div class="relative ios-input-field rounded-xl">
+                <input type="number" id="feeInput" value="" min="0" max="100" step="0.5" dir="ltr" disabled class="w-full bg-transparent rounded-xl p-3 pe-10 text-white font-mono font-black text-sm focus:outline-none">
+                <span class="absolute end-3.5 top-1/2 -translate-y-1/2 text-lavender font-black">%</span>
+              </div>
+            </div>
+
+            <!-- Maintenance Mode -->
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between gap-3">
+              <div>
+                <span class="font-extrabold text-white block" data-i18n="lblMaint">Bakım Modu (Geçici Kapat)</span>
+                <span class="text-[10px] text-gray-400" data-i18n="lblMaintSub">Platform erişimini geçici durdur</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="maintCheck" disabled>
+                <span class="toggle-slider danger-toggle"></span>
+              </label>
+            </div>
+
+            <!-- Disable New Registrations -->
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between gap-3">
+              <div>
+                <span class="font-extrabold text-white block" data-i18n="lblRegStop">Yeni Kayıtları Durdur</span>
+                <span class="text-[10px] text-gray-400" data-i18n="lblRegStopSub">Yeni üyelik alımını kapat</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="regCheck" disabled>
+                <span class="toggle-slider danger-toggle"></span>
+              </label>
+            </div>
+
+            <!-- Allow Withdrawals -->
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between gap-3">
+              <div>
+                <span class="font-extrabold text-white block" data-i18n="lblAllowWithdraw">Para Çekmeye İzin Ver</span>
+                <span class="text-[10px] text-gray-400" data-i18n="lblAllowWithdrawSub">Satıcı ve kullanıcı çekim talepleri</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="withdrawCheck" disabled>
+                <span class="toggle-slider emerald-toggle"></span>
+              </label>
+            </div>
+
+            <!-- Allow Deposits -->
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between gap-3">
+              <div>
+                <span class="font-extrabold text-white block" data-i18n="lblAllowDeposit">Para Yatırmaya İzin Ver</span>
+                <span class="text-[10px] text-gray-400" data-i18n="lblAllowDepositSub">Cüzdan bakiye yükleme işlemleri</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="depositCheck" disabled>
+                <span class="toggle-slider emerald-toggle"></span>
+              </label>
+            </div>
+
+            <button type="submit" id="btnSaveSettings" disabled class="btn-luxe ripple-host w-full py-3 rounded-2xl font-black text-white gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span data-i18n="btnSaveCtrl">Ayarları Kaydet</span>
+            </button>
+            <p id="settingsAccessNote" class="text-[11px] text-amber-300" data-i18n="settingsAdminOnly"></p>
+          </form>
+        </div>
+
+        <!-- 2. KYC Identity Verification Card -> Manage All (kyc.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-amber-400/35">
+          <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300">
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white" data-i18n="kycBoxTitle">KYC Kimlik Doğrulama</h3>
+                <p class="text-[10px] text-gray-300" data-i18n="kycBoxSub">Belge inceleme ve onay merkezi</p>
+              </div>
+            </div>
+            <a href="kyc.html" class="portal-trigger ripple-host px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-ink border border-amber-400/40 hover:-translate-y-0.5 active:scale-95 text-xs font-extrabold transition-all flex items-center gap-1 shrink-0">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between">
+              <span class="font-bold text-gray-200" data-i18n="kycPendingRegular">Bekleyen Kullanıcı Belgeleri</span>
+              <span id="kycBoxRegular" class="font-black text-amber-300">—</span>
+            </div>
+            <div class="ios-input-field p-3 rounded-2xl flex items-center justify-between">
+              <span class="font-bold text-gray-200" data-i18n="kycPendingMerchant">Bekleyen Satıcı Belgeleri</span>
+              <span id="kycBoxMerchant" class="font-black text-purpleBright">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Notifications & Announcements Card -> Manage All (notifications.html) -->
+        <div class="ios-glass spotlight-card p-5 sm:p-6 rounded-3xl space-y-4 border border-pink-400/35">
+          <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/35 flex items-center justify-center text-pink-300">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white" data-i18n="notifBoxTitle">Bildirimler & Duyurular</h3>
+                <p class="text-[10px] text-gray-300" data-i18n="notifBoxSub">Toplu bildirim ve kampanya yönetimi</p>
+              </div>
+            </div>
+            <a href="notifications.html" class="portal-trigger ripple-host px-3.5 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500 text-pink-300 hover:text-white border border-pink-400/40 hover:-translate-y-0.5 active:scale-95 text-xs font-extrabold transition-all flex items-center gap-1 shrink-0">
+              <span data-i18n="btnManageAll">Tümünü Yönet</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rtl:rotate-270"></i>
+            </a>
+          </div>
+
+          <p class="text-xs text-gray-300 leading-relaxed" data-i18n="notifBoxDesc">
+            Öğrencilere, satıcılara veya belirli şehirlere toplu bildirim ve ana sayfa bannerı gönderin.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Ana Yönetici Kontrol Merkezi</span>
+    </footer>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/60 bg-[#1a192b]/95 backdrop-blur-xl text-lavender text-xs sm:text-sm font-bold shadow-2xl max-w-md text-center"></div>
+
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Ana Yönetici Kontrol Merkezi',
+        adminPortal: 'Ana Yönetici Kontrol Merkezi',
+        portalRedirectMsg: 'Sayfa açılıyor...',
+        btnSupportMsgs: 'Destek Mesajları',
+        btnRefresh: 'Yenile',
+        // KPI Stats
+        statTotalUsers: 'Toplam Kullanıcı Sayısı',
+        statRegularUsers: 'Normal Kullanıcılar',
+        statMerchants: 'Satıcılar / Tacirler',
+        statOrders: 'Toplam Sipariş & Hizmet',
+        statCompletedOrders: 'Tamamlanan Siparişler',
+        statActiveListings: 'Yayındaki Hizmetler',
+        vsLastMonth: 'geçen aya göre',
+        statInvoices: 'Toplam Fatura Sayısı',
+        statPaidInvoices: 'Ödenmiş Faturalar',
+        statPendingInvoices: 'Bekleyen Faturalar',
+        billingRate: 'tahsilat oranı',
+        statKycTotal: 'Toplam KYC Doğrulama Talebi',
+        statKycRegular: 'Normal Kullanıcı KYC',
+        statKycMerchant: 'Satıcı / Tacir KYC',
+        statBalanceTotal: 'Platformdaki Toplam Bakiye',
+        statBalanceTotalSub: 'Cüzdan + escrow bakiyelerinin USD karşılığı',
+        statBalanceWithdrawn: 'Platformdan Çekilen Bakiye',
+        statBalanceWithdrawnSub: 'Başarıyla tamamlanan çekimlerin USD karşılığı',
+        statBalanceHeld: 'Bloke / Escrow Bakiyesi',
+        statBalanceHeldSub: 'Aktif escrow bakiyesinin USD karşılığı',
+        // Sections
+        secUsersTitle: 'Kullanıcılar & Satıcılar (Son 3 Kayıt)',
+        secUsersSub: 'Platforma en son katılan 3 hesap: İsim, Ülke ve Hesap Türü',
+        btnManageAll: 'Tümünü Yönet',
+        roleMerchant: 'Satıcı / Tacir',
+        roleUser: 'Normal Kullanıcı',
+        badgeActive: 'Aktif',
+        badgePending: 'KYC Bekliyor',
+        badgeBanned: 'Engellendi',
+        userAccount: 'Kullanıcı hesabı',
+        merchantAccount: 'Satıcı hesabı',
+        statusPending: 'Beklemede',
+        statusRequested: 'Onay bekliyor',
+        statusAccepted: 'Kabul edildi',
+        statusCompletionPending: 'Tamamlanma bekliyor',
+        statusRejected: 'Reddedildi',
+        statusCancelled: 'İptal edildi',
+        statusDisputed: 'İtiraz edildi',
+        statusPaid: 'Ödendi',
+        statusRefunded: 'İade edildi',
+        statusOpen: 'Açık',
+        statusResolved: 'Çözüldü',
+        bookingRecord: 'Rezervasyon kaydı',
+        customerReport: 'Müşteri bildirimi',
+        customerComplaint: 'Şikayet',
+        noRecentData: 'Gösterilecek kayıt yok.',
+        settingsAdminOnly: 'Ayarları doğrudan değiştirmek için paneli sunucunun çalıştığı bilgisayarda açın.',
+        overviewError: 'Yönetici verileri sunucudan alınamadı.',
+        settingsError: 'Ayarlar kaydedilemedi.',
+        secOrdersTitle: 'Son Siparişler & Rezervasyonlar',
+        secOrdersSub: 'Güncel rezervasyon hareketleri ve ödeme durumları',
+        escrowHeld: 'Escrow Korumalı',
+        statusDelayed: 'Gecikmiş',
+        statusCompleted: 'Tamamlandı',
+        secSupportTitle: 'Şikayet Merkezi & Anlaşmazlıklar',
+        secSupportSub: 'Çözüm bekleyen müşteri ve satıcı şikayetleri',
+        disputeOpen: 'Açık Şikayet',
+        disputeReview: 'İnceleniyor',
+        secListingsTitle: 'Hizmet Denetimi & İlanlar',
+        secListingsSub: 'Onay bekleyen yeni hizmetler ve yayındaki ilanlar',
+        lblApproved: 'Yayında',
+        lblPending: 'İncelemede',
+        lblReported: 'Raporlanan',
+        // Quick Controls
+        ctrlTitle: 'Hızlı Platform Kontrolü',
+        ctrlSub: 'Temel sistem ve finansal ayarlar',
+        lblFee: 'Platform Komisyon Oranı (%)',
+        lblMaint: 'Bakım Modu (Geçici Kapat)',
+        lblMaintSub: 'Platform erişimini geçici durdur',
+        lblRegStop: 'Yeni Kayıtları Durdur',
+        lblRegStopSub: 'Yeni üyelik alımını kapat',
+        lblAllowWithdraw: 'Para Çekmeye İzin Ver',
+        lblAllowWithdrawSub: 'Satıcı ve kullanıcı çekim talepleri',
+        lblAllowDeposit: 'Para Yatırmaya İzin Ver',
+        lblAllowDepositSub: 'Cüzdan bakiye yükleme işlemleri',
+        btnSaveCtrl: 'Ayarları Kaydet',
+        // Right Boxes
+        kycBoxTitle: 'KYC Kimlik Doğrulama',
+        kycBoxSub: 'Belge inceleme ve onay merkezi',
+        kycPendingRegular: 'Bekleyen Kullanıcı Belgeleri',
+        kycPendingMerchant: 'Bekleyen Satıcı Belgeleri',
+        notifBoxTitle: 'Bildirimler & Duyurular',
+        notifBoxSub: 'Toplu bildirim ve kampanya yönetimi',
+        notifBoxDesc: 'Öğrencilere, satıcılara veya belirli şehirlere toplu bildirim ve ana sayfa bannerı gönderin.',
+        footerText: '© 2026 RotaSmart — Ana Yönetici Kontrol Merkezi',
+        toastSaved: 'Platform ayarları başarıyla kaydedildi!',
+        toastRefreshed: 'Veriler ve istatistikler güncellendi.'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | لوحة تحكم الأدمن الرئيسية',
+        adminPortal: 'مركز الإدارة والتحكم الرئيسي',
+        portalRedirectMsg: 'جارٍ الانتقال...',
+        btnSupportMsgs: 'رسائل الدعم',
+        btnRefresh: 'تحديث',
+        // KPI Stats
+        statTotalUsers: 'إجمالي عدد المستخدمين',
+        statRegularUsers: 'المستخدمون العاديون',
+        statMerchants: 'التجار ومزودو الخدمات',
+        statOrders: 'إجمالي الطلبات والخدمات',
+        statCompletedOrders: 'الطلبات المكتملة',
+        statActiveListings: 'الخدمات المنشورة',
+        vsLastMonth: 'مقارنة بالشهر الماضي',
+        statInvoices: 'إجمالي الفواتير',
+        statPaidInvoices: 'الفواتير المدفوعة',
+        statPendingInvoices: 'فواتير قيد الانتظار',
+        billingRate: 'نسبة التحصيل',
+        statKycTotal: 'إجمالي طلبات تأكيد الهوية (KYC)',
+        statKycRegular: 'تأكيد هوية المستخدمين العاديين',
+        statKycMerchant: 'تأكيد هوية التجار',
+        statBalanceTotal: 'الرصيد الكلي في المنصة',
+        statBalanceTotalSub: 'مكافئ الدولار لأرصدة المحافظ والمبالغ المحجوزة',
+        statBalanceWithdrawn: 'الرصيد المسحوب من المنصة',
+        statBalanceWithdrawnSub: 'السحوبات المكتملة بنجاح · مكافئ الدولار',
+        statBalanceHeld: 'الرصيد المحجوز (Escrow)',
+        statBalanceHeldSub: 'أرصدة escrow النشطة · مكافئ الدولار',
+        // Sections
+        secUsersTitle: 'المستخدمون والتجار (أحدث 3 مسجلين)',
+        secUsersSub: 'أحدث 3 حسابات انضمت للمنصة: الاسم، الدولة، ونوع الحساب',
+        btnManageAll: 'إدارة الكل',
+        roleMerchant: 'تاجر',
+        roleUser: 'مستخدم عادي',
+        badgeActive: 'نشط',
+        badgePending: 'بانتظار التوثيق',
+        badgeBanned: 'محظور',
+        userAccount: 'حساب مستخدم',
+        merchantAccount: 'حساب تاجر',
+        statusPending: 'قيد الانتظار',
+        statusRequested: 'بانتظار الموافقة',
+        statusAccepted: 'مقبول',
+        statusCompletionPending: 'بانتظار الإكمال',
+        statusRejected: 'مرفوض',
+        statusCancelled: 'ملغي',
+        statusDisputed: 'متنازع عليه',
+        statusPaid: 'مدفوع',
+        statusRefunded: 'مسترد',
+        statusOpen: 'مفتوحة',
+        statusResolved: 'تم حلها',
+        bookingRecord: 'سجل حجز',
+        customerReport: 'بلاغ عميل',
+        customerComplaint: 'شكوى',
+        noRecentData: 'لا توجد سجلات لعرضها.',
+        settingsAdminOnly: 'للتعديل المباشر، افتح اللوحة على نفس جهاز تشغيل الخادم.',
+        overviewError: 'تعذر تحميل بيانات لوحة الإدارة من الخادم.',
+        settingsError: 'تعذر حفظ الإعدادات.',
+        secOrdersTitle: 'أحدث الطلبات والحجوزات',
+        secOrdersSub: 'حركة الحجوزات الحالية وحالة المدفوعات',
+        escrowHeld: 'محمي بالضمان',
+        statusDelayed: 'متأخر',
+        statusCompleted: 'مكتمل',
+        secSupportTitle: 'مركز الشكاوى والنزاعات',
+        secSupportSub: 'بلاغات العملاء والتجار التي تنتظر المراجعة',
+        disputeOpen: 'شكوى مفتوحة',
+        disputeReview: 'قيد المراجعة',
+        secListingsTitle: 'مراقبة الخدمات والإعلانات',
+        secListingsSub: 'الخدمات قيد المراجعة والإعلانات المنشورة',
+        lblApproved: 'منشورة',
+        lblPending: 'قيد المراجعة',
+        lblReported: 'مُبلّغ عنها',
+        // Quick Controls
+        ctrlTitle: 'التحكم السريع بالمنصة',
+        ctrlSub: 'الإعدادات الأساسية والمالية للنظام',
+        lblFee: 'نسبة عمولة المنصة (%)',
+        lblMaint: 'وضع الصيانة (إغلاق مؤقت)',
+        lblMaintSub: 'إيقاف دخول المستخدمين مؤقتاً',
+        lblRegStop: 'إيقاف التسجيل الجديد',
+        lblRegStopSub: 'منع إنشاء حسابات جديدة حالياً',
+        lblAllowWithdraw: 'السماح بالسحب',
+        lblAllowWithdrawSub: 'تفعيل طلبات سحب الأرباح والرصيد',
+        lblAllowDeposit: 'السماح بالإيداع',
+        lblAllowDepositSub: 'تفعيل شحن المحافظ والإيداع المالي',
+        btnSaveCtrl: 'حفظ الإعدادات',
+        // Right Boxes
+        kycBoxTitle: 'توثيق الهوية KYC',
+        kycBoxSub: 'مركز مراجعة واعتماد الوثائق',
+        kycPendingRegular: 'طلبات توثيق المستخدمين العاديين',
+        kycPendingMerchant: 'طلبات توثيق التجار',
+        notifBoxTitle: 'الإشعارات والإعلانات',
+        notifBoxSub: 'إرسال التنبيهات الجماعية وإدارة البنرات',
+        notifBoxDesc: 'أرسل إشعارات فورية للمستخدمين أو التجار أو حسب المدينة وأدر إعلانات المنصة.',
+        footerText: '© 2026 RotaSmart — لوحة تحكم الأدمن الرئيسية',
+        toastSaved: 'تم حفظ إعدادات المنصة بنجاح!',
+        toastRefreshed: 'تم تحديث البيانات والإحصائيات.'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Master Admin Control Center',
+        adminPortal: 'Master Admin Control Center',
+        portalRedirectMsg: 'Opening page...',
+        btnSupportMsgs: 'Support Messages',
+        btnRefresh: 'Refresh',
+        // KPI Stats
+        statTotalUsers: 'Total Registered Users',
+        statRegularUsers: 'Regular Users',
+        statMerchants: 'Merchants / Sellers',
+        statOrders: 'Total Orders & Services',
+        statCompletedOrders: 'Completed Orders',
+        statActiveListings: 'Published Services',
+        vsLastMonth: 'vs last month',
+        statInvoices: 'Total Invoices',
+        statPaidInvoices: 'Paid Invoices',
+        statPendingInvoices: 'Pending Invoices',
+        billingRate: 'collection rate',
+        statKycTotal: 'Total KYC Verification Requests',
+        statKycRegular: 'Regular Users KYC',
+        statKycMerchant: 'Merchants KYC',
+        statBalanceTotal: 'Total Platform Balance',
+        statBalanceTotalSub: 'USD equivalent of wallet and escrow balances',
+        statBalanceWithdrawn: 'Withdrawn Balance',
+        statBalanceWithdrawnSub: 'Completed withdrawals · USD equivalent',
+        statBalanceHeld: 'Held / Escrow Balance',
+        statBalanceHeldSub: 'Active escrow · USD equivalent',
+        // Sections
+        secUsersTitle: 'Users & Merchants (Latest 3)',
+        secUsersSub: 'Most recent 3 accounts: Name, Country & Account Type',
+        btnManageAll: 'Manage All',
+        roleMerchant: 'Merchant',
+        roleUser: 'Regular User',
+        badgeActive: 'Active',
+        badgePending: 'Pending KYC',
+        badgeBanned: 'Banned',
+        userAccount: 'User account',
+        merchantAccount: 'Merchant account',
+        statusPending: 'Pending',
+        statusRequested: 'Awaiting approval',
+        statusAccepted: 'Accepted',
+        statusCompletionPending: 'Awaiting completion',
+        statusRejected: 'Rejected',
+        statusCancelled: 'Cancelled',
+        statusDisputed: 'Disputed',
+        statusPaid: 'Paid',
+        statusRefunded: 'Refunded',
+        statusOpen: 'Open',
+        statusResolved: 'Resolved',
+        bookingRecord: 'Booking record',
+        customerReport: 'Customer report',
+        customerComplaint: 'Complaint',
+        noRecentData: 'No records to display.',
+        settingsAdminOnly: 'Open this dashboard on the computer running the server to edit settings directly.',
+        overviewError: 'Could not load admin data from the server.',
+        settingsError: 'Could not save settings.',
+        secOrdersTitle: 'Recent Orders & Bookings',
+        secOrdersSub: 'Latest booking activity and payment statuses',
+        escrowHeld: 'Escrow Protected',
+        statusDelayed: 'Delayed',
+        statusCompleted: 'Completed',
+        secSupportTitle: 'Complaints & Disputes Center',
+        secSupportSub: 'Customer and merchant disputes awaiting resolution',
+        disputeOpen: 'Open Dispute',
+        disputeReview: 'Under Review',
+        secListingsTitle: 'Services & Listings Audit',
+        secListingsSub: 'Pending service approvals and active listings',
+        lblApproved: 'Published',
+        lblPending: 'Pending',
+        lblReported: 'Reported',
+        // Quick Controls
+        ctrlTitle: 'Quick Platform Controls',
+        ctrlSub: 'Core system & financial settings',
+        lblFee: 'Platform Commission Rate (%)',
+        lblMaint: 'Maintenance Mode (Temp Close)',
+        lblMaintSub: 'Temporarily pause platform access',
+        lblRegStop: 'Disable New Registrations',
+        lblRegStopSub: 'Pause new account sign-ups',
+        lblAllowWithdraw: 'Allow Withdrawals',
+        lblAllowWithdrawSub: 'Enable payout & withdrawal requests',
+        lblAllowDeposit: 'Allow Deposits',
+        lblAllowDepositSub: 'Enable wallet top-ups & deposits',
+        btnSaveCtrl: 'Save Settings',
+        // Right Boxes
+        kycBoxTitle: 'KYC Identity Verification',
+        kycBoxSub: 'Document review & approval center',
+        kycPendingRegular: 'Pending Regular User Docs',
+        kycPendingMerchant: 'Pending Merchant Docs',
+        notifBoxTitle: 'Notifications & Announcements',
+        notifBoxSub: 'Broadcast alerts & banner management',
+        notifBoxDesc: 'Send targeted notifications to users, merchants, or specific cities and manage homepage banners.',
+        footerText: '© 2026 RotaSmart — Master Admin Control Center',
+        toastSaved: 'Platform settings saved successfully!',
+        toastRefreshed: 'Data and analytics refreshed.'
+      }
+    };
+
+    /* =========================================================================
+       2. CINEMATIC MOTION & INTERACTION ENGINES (MATCHING USER DASHBOARD)
+       ========================================================================= */
+    function initButtonRipples() {
+      document.addEventListener('pointerdown', (e) => {
+        const host = e.target.closest('.ripple-host, button, a.btn-luxe, a.portal-trigger');
+        if (!host || host.disabled) return;
+
+        host.classList.add('ripple-host');
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple-wave';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+        host.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
+      }, { passive: true });
+    }
+
+    function initInputMicroInteractions() {
+      document.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target.matches('input, select, textarea')) return;
+
+        const wrapper = target.closest('.ios-input-field') || (target.classList.contains('ios-input-field') ? target : null);
+        if (!wrapper) return;
+
+        const isDelete = e.inputType && e.inputType.startsWith('delete');
+        wrapper.classList.remove('is-typing', 'is-deleting');
+        void wrapper.offsetWidth;
+        wrapper.classList.add(isDelete ? 'is-deleting' : 'is-typing');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        if (!target.matches('input, textarea')) return;
+        if ((e.key === 'Backspace' || e.key === 'Delete') && !target.value) {
+          const wrapper = target.closest('.ios-input-field') || (target.classList.contains('ios-input-field') ? target : null);
+          if (!wrapper) return;
+          wrapper.classList.remove('is-typing', 'is-deleting');
+          void wrapper.offsetWidth;
+          wrapper.classList.add('is-deleting');
+        }
+      });
+    }
+
+    function triggerPortalRedirect(targetUrl, messageText, originEl) {
+      const curtain = document.getElementById('portalCurtain');
+      const circle = document.getElementById('portalCircle');
+      const msgEl = document.getElementById('portalMessage');
+
+      if (!curtain || !circle) {
+        window.location.href = targetUrl;
+        return;
+      }
+
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      circle.style.left = `${rect.left + rect.width / 2}px`;
+      circle.style.top = `${rect.top + rect.height / 2}px`;
+
+      if (msgEl) msgEl.textContent = messageText || t('portalRedirectMsg');
+      curtain.classList.add('active');
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 520);
+    }
+
+    function initPortalLinks() {
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('a.portal-trigger');
+        if (!trigger) return;
+        const href = trigger.getAttribute('href');
+        if (!href || href.startsWith('#')) return;
+        e.preventDefault();
+        triggerPortalRedirect(href, t('portalRedirectMsg'), trigger);
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          document.getElementById('portalCurtain')?.classList.remove('active');
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }
+      });
+    }
+
+    function initCursorLights() {
+      const spotlight = document.getElementById('cursorSpotlight');
+      let mouseX = -999, mouseY = -999, rafPending = false;
+
+      if (window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+
+          const spotCard = e.target.closest('.spotlight-card');
+          if (spotCard) {
+            const rect = spotCard.getBoundingClientRect();
+            spotCard.style.setProperty('--spot-x', `${mouseX - rect.left}px`);
+            spotCard.style.setProperty('--spot-y', `${mouseY - rect.top}px`);
+          }
+
+          if (spotlight && !rafPending) {
+            requestAnimationFrame(() => {
+              spotlight.style.opacity = '1';
+              spotlight.style.transform = `translate3d(${mouseX - 290}px, ${mouseY - 290}px, 0)`;
+              rafPending = false;
+            });
+            rafPending = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          if (spotlight) spotlight.style.opacity = '0';
+        });
+      }
+    }
+
+    /* =========================================================================
+       3. STATE & DATA INITIALIZATION
+       ========================================================================= */
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+
+    let dashboardState = {
+      loaded: false,
+      stats: {
+        totalUsers: 0,
+        regularUsers: 0,
+        merchants: 0,
+        totalOrdersAndServices: 0,
+        completedOrders: 0,
+        activeListings: 0,
+        pendingListings: 0,
+        reportedListings: 0,
+        totalInvoices: 0,
+        paidInvoices: 0,
+        pendingInvoices: 0,
+        balanceTotal: {},
+        balanceWithdrawn: {},
+        balanceHeld: {},
+        kycTotal: 0,
+        kycRegular: 0,
+        kycMerchant: 0,
+        kycPendingRegular: 0,
+        kycPendingMerchant: 0,
+        monthlyBookingGrowthPercent: null,
+        invoiceCollectionRate: 0
+      },
+      latestUsers: [],
+      latestOrders: [],
+      latestDisputes: [],
+      settings: null,
+      canManageSettings: false
+    };
+
+    /* =========================================================================
+       4. LANGUAGE SWITCHING ENGINE
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+      renderDashboardData();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chevron = document.getElementById('langChevron');
+      const globe = document.getElementById('langGlobeIcon');
+      const isCurrentlyOpen = menu.classList.contains('menu-open');
+      const open = typeof force === 'boolean' ? force : !isCurrentlyOpen;
+
+      menu.classList.toggle('menu-open', open);
+      btn?.classList.toggle('menu-active', open);
+      btn?.setAttribute('aria-expanded', String(open));
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (globe) globe.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      toggleLanguageMenu(false);
+      if (currentLang === lang) return;
+      document.body.classList.add('lang-fade');
+      setTimeout(() => {
+        setLanguage(lang);
+        document.body.classList.remove('lang-fade');
+      }, 110);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       5. RENDER ANALYTICS & DYNAMIC CARDS
+       ========================================================================= */
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function formatNum(num) {
+      return new Intl.NumberFormat(currentLang === 'ar' ? 'en-US' : currentLang).format(Number(num) || 0);
+    }
+
+    function formatCurrency(amount, currency = 'TRY') {
+      try {
+        return new Intl.NumberFormat(currentLang, { style: 'currency', currency }).format(Number(amount) || 0);
+      } catch (_) {
+        return `${formatNum(amount)} ${currency}`;
+      }
+    }
+
+    function animateNumber(element, target, formatter = formatNum) {
+      if (!element) return;
+      if (element.dataset.counterFrame) {
+        cancelAnimationFrame(Number(element.dataset.counterFrame));
+        delete element.dataset.counterFrame;
+      }
+      const value = Number(target);
+      if (!Number.isFinite(value)) {
+        element.textContent = '—';
+        return;
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        element.textContent = formatter(value);
+        return;
+      }
+      let startTime;
+      const duration = 850;
+      const update = timestamp => {
+        if (startTime === undefined) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = formatter(value * eased);
+        if (progress < 1) {
+          element.dataset.counterFrame = String(requestAnimationFrame(update));
+        } else {
+          delete element.dataset.counterFrame;
+        }
+      };
+      element.dataset.counterFrame = String(requestAnimationFrame(update));
+    }
+
+    function renderMetric(id, value, formatter = formatNum) {
+      const element = document.getElementById(id);
+      if (!element) return;
+      if (!dashboardState.loaded) {
+        if (element.dataset.counterFrame) cancelAnimationFrame(Number(element.dataset.counterFrame));
+        delete element.dataset.counterFrame;
+        element.textContent = '—';
+        return;
+      }
+      animateNumber(element, value, formatter);
+    }
+
+    function renderBalance(prefix, values) {
+      const amounts = values || {};
+      renderMetric(`statBalance${prefix}Val`, amounts.USD, value => formatCurrency(value, 'USD'));
+      renderMetric(`statBalance${prefix}TryVal`, amounts.TRY, value => `≈ ${formatCurrency(value, 'TRY')}`);
+      renderMetric(`statBalance${prefix}EurVal`, amounts.EUR, value => `≈ ${formatCurrency(value, 'EUR')}`);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function appendEmptyState(container) {
+      const empty = document.createElement('p');
+      empty.className = 'text-center text-xs text-gray-400 py-3';
+      empty.textContent = t('noRecentData');
+      container.appendChild(empty);
+    }
+
+    function statusText(status) {
+      const key = `status${String(status || '').replace(/(^|[_-])([a-z])/g, (_, separator, letter) => letter.toUpperCase())}`;
+      return t(key);
+    }
+
+    function renderDashboardData() {
+      const s = dashboardState.stats;
+
+      // 1. Users Stats + Percentages
+      renderMetric('statTotalUsersVal', s.totalUsers);
+      renderMetric('statRegularUsersVal', s.regularUsers);
+      renderMetric('statMerchantsVal', s.merchants);
+
+      const regPct = calcPct(s.regularUsers, s.totalUsers);
+      const merPct = calcPct(s.merchants, s.totalUsers);
+      document.getElementById('statRegularUsersPct').textContent = dashboardState.loaded ? `(${regPct})` : '';
+      document.getElementById('statMerchantsPct').textContent = dashboardState.loaded ? `(${merPct})` : '';
+      document.getElementById('usersBarRegular').style.width = dashboardState.loaded ? regPct : '0%';
+      document.getElementById('usersBarMerchant').style.width = dashboardState.loaded ? merPct : '0%';
+
+      // 2. Orders & Services + Percentages
+      renderMetric('statOrdersVal', s.totalOrdersAndServices);
+      renderMetric('statCompletedOrdersVal', s.completedOrders);
+      renderMetric('statActiveListingsVal', s.activeListings);
+      document.getElementById('statOrdersPct').textContent = dashboardState.loaded ? `(${calcPct(s.completedOrders, s.totalBookings)})` : '';
+      document.getElementById('statListingsPct').textContent = dashboardState.loaded ? `(${calcPct(s.activeListings, s.totalListings)})` : '';
+
+      renderMetric('modApprovedCount', s.activeListings);
+      renderMetric('modPendingCount', s.pendingListings);
+      renderMetric('modReportedCount', s.reportedListings);
+      const ordersGrowth = s.monthlyBookingGrowthPercent;
+      document.getElementById('statOrdersGrowth').textContent = dashboardState.loaded
+        ? ordersGrowth === null ? '—' : `${ordersGrowth > 0 ? '+' : ''}${formatNum(ordersGrowth)}%`
+        : '—';
+
+      // 3. Invoices + Percentages
+      renderMetric('statInvoicesVal', s.totalInvoices);
+      renderMetric('statPaidInvoicesVal', s.paidInvoices);
+      renderMetric('statPendingInvoicesVal', s.pendingInvoices);
+      document.getElementById('statPaidInvoicesPct').textContent = dashboardState.loaded ? `(${calcPct(s.paidInvoices, s.totalInvoices)})` : '';
+      document.getElementById('statPendingInvoicesPct').textContent = dashboardState.loaded ? `(${calcPct(s.pendingInvoices, s.totalInvoices)})` : '';
+      document.getElementById('statInvoicesGrowth').textContent = dashboardState.loaded
+        ? `${formatNum(s.invoiceCollectionRate)}%`
+        : '—';
+
+      // 4. Financial Balances + Percentages
+      renderBalance('Total', s.balanceTotalApprox);
+      renderBalance('Withdrawn', s.balanceWithdrawnApprox);
+      renderBalance('Held', s.balanceHeldApprox);
+
+      // 5. KYC Verification + Percentages
+      renderMetric('statKycTotalVal', s.kycTotal);
+      renderMetric('statKycRegularVal', s.kycRegular);
+      renderMetric('statKycMerchantVal', s.kycMerchant);
+      const kycRegPct = calcPct(s.kycRegular, s.kycTotal);
+      const kycMerPct = calcPct(s.kycMerchant, s.kycTotal);
+      document.getElementById('statKycRegularPct').textContent = dashboardState.loaded ? `(${kycRegPct})` : '';
+      document.getElementById('statKycMerchantPct').textContent = dashboardState.loaded ? `(${kycMerPct})` : '';
+      document.getElementById('kycBarRegular').style.width = dashboardState.loaded ? kycRegPct : '0%';
+      document.getElementById('kycBarMerchant').style.width = dashboardState.loaded ? kycMerPct : '0%';
+      renderMetric('kycBoxRegular', s.kycPendingRegular);
+      renderMetric('kycBoxMerchant', s.kycPendingMerchant);
+
+      // 6. Latest 3 Users & Merchants
+      const usersContainer = document.getElementById('latestUsersList');
+      usersContainer.replaceChildren();
+      if (dashboardState.loaded && !dashboardState.latestUsers.length) appendEmptyState(usersContainer);
+      dashboardState.latestUsers.slice(0, 3).forEach((u, idx) => {
+        const isMerchant = ['merchant', 'seller'].includes(String(u.role || '').toLowerCase());
+        const initials = isMerchant ? 'M' : 'U';
+        const name = escapeHtml(t(isMerchant ? 'merchantAccount' : 'userAccount'));
+        const country = escapeHtml(u.country || '—');
+        const isBanned = u.status === 'banned';
+        const badgeKey = isBanned ? 'badgeBanned' : u.status === 'pending' ? 'badgePending' : 'badgeActive';
+
+        const row = document.createElement('div');
+        row.style.animationDelay = `${idx * 55}ms`;
+        row.className = 'cascade-item ios-input-field p-3.5 rounded-2xl flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${isMerchant ? 'bg-purpleAccent/30 text-lavender border-purpleBright/40' : 'bg-emeraldAccent/20 text-emeraldAccent border-emeraldAccent/35'} border flex items-center justify-center font-black text-xs shrink-0">
+              ${initials}
+            </div>
+            <div class="min-w-0">
+              <span class="font-extrabold text-white block truncate">${name}</span>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-300 mt-0.5">
+                <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-lavender"></i>${country}</span>
+                <span>•</span>
+                <span class="font-bold ${isMerchant ? 'text-purpleBright' : 'text-emeraldAccent'}">${isMerchant ? t('roleMerchant') : t('roleUser')}</span>
+              </div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${isBanned ? 'bg-rose-500/20 text-rose-300 border border-rose-400/35' : u.status === 'pending' ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30' : 'bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/35'}">
+            ${t(badgeKey)}
+          </span>
+        `;
+        usersContainer.appendChild(row);
+      });
+
+      // 7. Latest Orders & Bookings
+      const ordersContainer = document.getElementById('latestOrdersList');
+      ordersContainer.replaceChildren();
+      if (dashboardState.loaded && !dashboardState.latestOrders.length) appendEmptyState(ordersContainer);
+      dashboardState.latestOrders.slice(0, 3).forEach((ord, idx) => {
+        const isAlert = ['delayed', 'disputed', 'rejected'].includes(ord.status);
+        const row = document.createElement('div');
+        row.style.animationDelay = `${idx * 55}ms`;
+        row.className = `cascade-item ios-input-field p-3.5 rounded-2xl flex items-center justify-between gap-3 ${isAlert ? 'border-s-2 border-s-rose-400' : ''}`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <span class="font-extrabold text-white block truncate">#${escapeHtml(ord.id)} — ${escapeHtml(ord.title)}</span>
+            <span class="text-[11px] text-gray-300 block truncate mt-0.5">${t('bookingRecord')}</span>
+          </div>
+          <div class="text-end shrink-0">
+            <span class="font-black text-emeraldAccent block">${formatCurrency(ord.amount, ord.currency)}</span>
+            <span class="text-[10px] font-extrabold ${isAlert ? 'text-rose-400' : 'text-lavender'}">
+              ${statusText(ord.status || 'requested')}
+            </span>
+          </div>
+        `;
+        ordersContainer.appendChild(row);
+      });
+
+      // 8. Latest Disputes / Complaints
+      const disputesContainer = document.getElementById('latestDisputesList');
+      disputesContainer.replaceChildren();
+      if (dashboardState.loaded && !dashboardState.latestDisputes.length) appendEmptyState(disputesContainer);
+      dashboardState.latestDisputes.slice(0, 3).forEach((dsp, idx) => {
+        const resolved = dsp.status === 'resolved';
+        const typeLabel = t(dsp.type === 'complaint' ? 'customerComplaint' : 'customerReport');
+        const senderLabel = dsp.user ? ` · ${escapeHtml(dsp.user)}` : '';
+        const amountLabel = dsp.amount == null ? '' : ` · ${formatCurrency(dsp.amount, dsp.currency)}`;
+        const row = document.createElement('div');
+        row.style.animationDelay = `${idx * 55}ms`;
+        row.className = 'cascade-item ios-input-field p-3.5 rounded-2xl flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <span class="font-extrabold text-white block truncate">#${escapeHtml(dsp.id)} — ${escapeHtml(dsp.title)}</span>
+            <span class="text-[11px] text-gray-300 block mt-0.5">${typeLabel}${senderLabel}${amountLabel}</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${resolved ? 'bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/35'}">
+            ${resolved ? t('statusResolved') : t('statusOpen')}
+          </span>
+        `;
+        disputesContainer.appendChild(row);
+      });
+
+      // 9. Quick Controls Values
+      if (dashboardState.settings) {
+        document.getElementById('feeInput').value = dashboardState.settings.commissionPercent;
+        document.getElementById('maintCheck').checked = Boolean(dashboardState.settings.maintenanceMode);
+        document.getElementById('regCheck').checked = Boolean(dashboardState.settings.disableRegistrations);
+        document.getElementById('withdrawCheck').checked = Boolean(dashboardState.settings.allowWithdrawals);
+        document.getElementById('depositCheck').checked = Boolean(dashboardState.settings.allowDeposits);
+      }
+      document.querySelectorAll('#feeInput, #maintCheck, #regCheck, #withdrawCheck, #depositCheck, #btnSaveSettings').forEach(control => {
+        control.disabled = !dashboardState.canManageSettings;
+      });
+      const settingsNote = document.getElementById('settingsAccessNote');
+      if (settingsNote) {
+        settingsNote.textContent = dashboardState.canManageSettings ? '' : t('settingsAdminOnly');
+        settingsNote.classList.toggle('hidden', dashboardState.canManageSettings);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================================
+       6. API SYNC & QUICK SETTINGS HANDLERS
+       ========================================================================= */
+    async function loadLiveAdminData() {
+      if (typeof RotaSmartApi === 'undefined') throw new Error(t('overviewError'));
+      const response = await RotaSmartApi.fetch('/api/admin/overview');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false || !data.stats) {
+        throw new Error(data.message || t('overviewError'));
+      }
+      dashboardState.stats = data.stats;
+      dashboardState.latestUsers = Array.isArray(data.latestUsers) ? data.latestUsers : [];
+      dashboardState.latestOrders = Array.isArray(data.latestOrders) ? data.latestOrders : [];
+      dashboardState.latestDisputes = Array.isArray(data.latestDisputes) ? data.latestDisputes : [];
+      dashboardState.settings = data.settings || null;
+      dashboardState.canManageSettings = data.canManageSettings === true;
+      dashboardState.loaded = true;
+      renderDashboardData();
+    }
+
+    async function saveQuickSettings(event) {
+      event.preventDefault();
+      if (!dashboardState.canManageSettings) {
+        showToast(t('settingsAdminOnly'));
+        return;
+      }
+      const payload = {
+        commissionPercent: Number(document.getElementById('feeInput').value),
+        maintenanceMode: document.getElementById('maintCheck').checked,
+        disableRegistrations: document.getElementById('regCheck').checked,
+        allowWithdrawals: document.getElementById('withdrawCheck').checked,
+        allowDeposits: document.getElementById('depositCheck').checked
+      };
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === false) {
+          if (response.status === 401 || response.status === 403) {
+            dashboardState.canManageSettings = false;
+            renderDashboardData();
+            showToast(t('settingsAdminOnly'));
+            return;
+          }
+          throw new Error(data.message || t('settingsError'));
+        }
+        dashboardState.settings = data.settings;
+        renderDashboardData();
+        showToast(t('toastSaved'));
+      } catch (error) {
+        console.error('Unable to save admin settings:', error);
+        showToast(error.message || t('settingsError'));
+      }
+    }
+
+    async function refreshDashboard() {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        await loadLiveAdminData();
+        showToast(t('toastRefreshed'));
+      } catch (error) {
+        console.error('Unable to refresh admin dashboard:', error);
+        showToast(error.message || t('overviewError'));
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden', 'toast-animate-in');
+      void toast.offsetWidth;
+      toast.classList.add('toast-animate-in');
+      clearTimeout(window.adminToastTimer);
+      window.adminToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initButtonRipples();
+      initInputMicroInteractions();
+      initPortalLinks();
+      initCursorLights();
+
+      setLanguage(currentLang);
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }, 120);
+      });
+
+      try {
+        await loadLiveAdminData();
+      } catch (error) {
+        console.error('Unable to load admin dashboard:', error);
+        showToast(error.message || t('overviewError'));
+      }
+    });
+  </script>
+</body>
+</html>

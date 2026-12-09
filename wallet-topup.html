@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Cüzdana Para Yatır</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND MATCHING MAIN DASHBOARD / HERO
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.74));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        0 20px 60px rgba(8, 9, 18, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 1rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Keystroke Impulse Animation while typing */
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.012) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    @keyframes badgeTypingHop {
+      0% { transform: translateY(-50%) scale(1); }
+      45% { transform: translateY(-62%) scale(1.24) rotate(-6deg); color: #10B981; }
+      100% { transform: translateY(-50%) scale(1); }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .badge-hop {
+      animation: badgeTypingHop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Field Label float-glow on focus */
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, CARDS, QR & INTERACTIVE KEYFRAMES
+       ========================================================================= */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideInSide {
+      0% { opacity: 0; transform: translateX(18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes cardItemReveal {
+      0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(-8deg); }
+      75% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes qrScanLine {
+      0%, 100% { top: 8%; opacity: 0.35; }
+      50% { top: 88%; opacity: 0.95; }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes pulseGlowEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animation Utility Classes */
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-section-left { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+    .animate-section-right { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .animate-footer-enter { opacity: 0; animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; }
+    .animate-pop-in { animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-field-swap { animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards; }
+    .stagger-4 { opacity: 0; animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.30s forwards; }
+
+    /* Ambient Glow Blobs */
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* Payment Method Cards */
+    .method-card {
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: cardItemReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .method-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .method-card:hover {
+      transform: translateY(-3px) scale(1.018);
+      border-color: rgba(216, 203, 255, 0.58);
+      box-shadow: 0 12px 26px rgba(121, 86, 216, 0.25);
+    }
+
+    .method-card:hover::after {
+      animation: shimmerSweep 0.85s ease forwards;
+    }
+
+    .method-card:active {
+      transform: scale(0.96);
+    }
+
+    .method-card.active {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.44), rgba(16, 185, 129, 0.18));
+      border-color: #9771F0;
+      box-shadow: 0 12px 30px rgba(121, 86, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .method-card.active .method-icon-wrap {
+      animation: iconSpring 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      background: rgba(151, 113, 240, 0.3);
+      box-shadow: 0 0 16px rgba(151, 113, 240, 0.38);
+    }
+
+    /* Preset Amount Chips */
+    .preset-chip {
+      opacity: 0;
+      animation: cardItemReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .preset-chip:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 16px rgba(121, 86, 216, 0.3);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.92);
+    }
+
+    .preset-chip.selected-chip {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.48), rgba(151, 113, 240, 0.32));
+      border-color: #9771F0;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(121, 86, 216, 0.38);
+    }
+
+    /* QR Scanner Laser Effect */
+    .qr-wrapper {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .qr-wrapper:hover {
+      transform: scale(1.04) rotate(1deg);
+    }
+
+    .qr-laser {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #10B981, #D8CBFF, #10B981, transparent);
+      box-shadow: 0 0 8px #10B981;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: qrScanLine 2.8s ease-in-out infinite;
+    }
+
+    /* Glass Sheen on Balance Card */
+    .balance-card-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .balance-card-sheen::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+      transform: translateX(-180%) skewX(-22deg);
+      animation: shimmerSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(121, 86, 216, 0.54);
+    }
+
+    /* Invoice Staggered Rows */
+    .invoice-row-anim {
+      opacity: 0;
+      animation: fadeSlideInSide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Print Styling for Official Invoice */
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      .no-print { display: none !important; }
+      #receipt-screen {
+        display: block !important;
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        max-width: 100% !important;
+        animation: none !important;
+      }
+      #receipt-screen * { color: #111827 !important; border-color: #e5e7eb !important; animation: none !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER (Exact Match with Main Hero / Dashboard — Crisp, Vibrant, Animated) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden no-print">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.png';" alt="RotaSmart Background" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.62] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/35 to-ink/85"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[18%] left-[14%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[32%] right-[18%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[28%] left-[26%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[20%] right-[22%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0 no-print">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-purpleBright/25"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER (Exact Match with Dashboard) -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-6">
+
+    <!-- FLOATING HEADER / TOP NAVIGATION BAR -->
+    <header class="ios-glass animate-header-enter rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#12131c]/85 backdrop-blur-xl no-print">
+      <a href="wallet-topup.html" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40 group-hover:scale-105 group-hover:rotate-6 transition-all duration-300">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base sm:text-2xl font-black tracking-tight text-white leading-none group-hover:text-lavender transition-colors">
+            Rota<span class="text-lavender">Smart</span>
+          </span>
+          <span class="hidden sm:block text-[10px] sm:text-xs font-bold text-lavender/90 uppercase tracking-wider mt-0.5" data-i18n="portalSubtitle">Küresel Seyahat & Yaşam Portalı</span>
+        </div>
+      </a>
+
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <!-- Back to Wallet Button -->
+        <a href="dashboard.html?tab=wallet" class="ios-glass rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-lavender hover:text-white hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 transition-all group">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-lavender rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+          <span data-i18n="backToWallet">Cüzdana Dön</span>
+        </a>
+
+        <!-- Language Selector (Exact Match with Dashboard) -->
+        <div id="languageControl" class="relative">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender flex-shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-bold text-white">TR</span>
+            <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+          </button>
+          <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[80] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/40 p-1.5 shadow-2xl" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10 hover:translate-x-1"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DEPOSIT WORKSPACE -->
+    <main id="deposit-workspace" class="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (7 COLS): DEPOSIT METHODS & DESTINATION ACCOUNTS -->
+      <section class="lg:col-span-7 ios-glass animate-section-left rounded-[2rem] p-5 sm:p-7 border border-purpleAccent/40 space-y-6">
+        <div class="border-b border-white/10 pb-4 stagger-1">
+          <div class="inline-flex items-center gap-2 rounded-full bg-emeraldAccent/15 border border-emeraldAccent/30 px-3.5 py-1 text-[11px] font-extrabold text-emeraldAccent mb-2" style="animation: pulseGlowEmerald 3s infinite;">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span data-i18n="sslBadge">Resmi RotaSmart Yatırım Kanalları</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white" data-i18n="headingTitle">Cüzdana Para Yatır</h1>
+          <p class="mt-1 text-xs sm:text-sm text-gray-300" data-i18n="headingSubtitle">Yatırım yöntemini seçin, gösterilen resmi RotaSmart hesabına tutarı gönderin ve işlem numarasını onaylayın.</p>
+        </div>
+
+        <!-- STEP 1: CURRENCY & CUSTOM AMOUNT -->
+        <div class="space-y-3 stagger-2 field-group">
+          <div class="flex items-center justify-between">
+            <label for="deposit-amount" class="field-label-anim text-xs sm:text-sm font-extrabold text-lavender" data-i18n="step1Label">1. Yatırılacak Tutar ve Para Birimi</label>
+            <span id="min-deposit-hint" class="text-[11px] font-bold text-emeraldAccent transition-all duration-300">Min: 50 TRY</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5">
+            <div class="col-span-4 sm:col-span-3">
+              <select id="deposit-currency" onchange="handleCurrencyChange()" class="ios-input-field w-full h-14 rounded-2xl px-3 text-sm font-black text-white cursor-pointer" style="color-scheme: dark">
+                <option value="TRY">TRY (₺)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+
+            <div class="col-span-8 sm:col-span-9 input-anim-wrapper group">
+              <input type="number" id="deposit-amount" step="any" min="1" value="250" oninput="triggerTypingFX(this, 'currency-symbol-badge'); updateLiveSummary(true); highlightMatchingPreset();" placeholder="0.00" class="ios-input-field w-full h-14 rounded-2xl px-4 text-lg sm:text-xl font-black text-white" dir="ltr">
+              <span id="currency-symbol-badge" class="absolute right-4 rtl:right-auto rtl:left-4 top-1/2 -translate-y-1/2 text-sm font-black text-lavender transition-colors duration-200 pointer-events-none">₺</span>
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+
+          <div id="preset-amounts-row" class="flex flex-wrap items-center gap-2 pt-1"></div>
+        </div>
+
+        <!-- STEP 2: POPULAR DEPOSIT METHODS -->
+        <div class="space-y-3 stagger-3">
+          <span class="block text-xs sm:text-sm font-extrabold text-lavender" data-i18n="step2Label">2. Yatırım Yöntemini Seçin</span>
+          <div id="payment-methods-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- STEP 3: OFFICIAL DESTINATION ACCOUNT + USER TRANSACTION CONFIRMATION -->
+        <form id="topup-form" onsubmit="processDeposit(event)" class="space-y-4 pt-2 border-t border-white/10 stagger-4">
+          <div id="method-fields-container" class="space-y-4"></div>
+
+          <div id="form-error-box" class="hidden rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs sm:text-sm font-bold text-rose-200 flex items-center gap-2" role="alert">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="form-error-text"></span>
+          </div>
+
+          <button type="submit" id="submit-deposit-btn" class="btn-cta-animated w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white font-black text-sm sm:text-base shadow-lg shadow-purpleAccent/40 flex items-center justify-center gap-2.5 active:scale-95 group">
+            <i data-lucide="check-circle" id="submit-btn-icon" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+            <span id="submit-btn-label" data-i18n="btnConfirmDeposit">Ödemeyi Yaptım, Bakiyeyi Onayla</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN (5 COLS): LIVE RECEIVING ACCOUNT CARD & SUMMARY -->
+      <aside class="lg:col-span-5 space-y-5 animate-section-right">
+        <!-- Wallet Balance & Receiving Account Card -->
+        <div class="ios-glass balance-card-sheen rounded-[2rem] p-6 bg-gradient-to-br from-[#2b1f4e]/80 via-[#1d1a33]/80 to-[#122629]/80 border border-purpleBright/40 shadow-2xl relative overflow-hidden hover:border-purpleBright/70 hover:-translate-y-0.5">
+          <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-purpleBright/25 blur-2xl animate-pulse"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-lavender/85" data-i18n="currentWalletLbl">Mevcut Cüzdan Bakiyesi</span>
+            <div class="w-9 h-9 rounded-xl bg-emeraldAccent/15 border border-emeraldAccent/30 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5 text-emeraldAccent"></i>
+            </div>
+          </div>
+          <p id="summary-current-balance" class="mt-2 text-2xl sm:text-3xl font-black text-white tracking-tight">—</p>
+
+          <!-- Official Receiving Account Preview -->
+          <div id="right-preview-box" class="mt-5 rounded-2xl bg-black/35 border border-white/10 p-4 space-y-2.5 transition-all duration-300">
+            <div class="flex items-center justify-between text-xs text-gray-300">
+              <span id="preview-method-name" class="font-extrabold text-white">PayPal</span>
+              <span id="preview-method-badge" class="rounded-md bg-emeraldAccent/20 text-emeraldAccent px-2 py-0.5 text-[10px] font-black">OFFICIAL</span>
+            </div>
+            <p class="text-[11px] text-gray-400" data-i18n="sendToLabel">Alıcı Hesap / Cüzdan:</p>
+            <div class="flex items-center justify-between gap-2 bg-white/[0.04] rounded-xl px-3 py-2 border border-white/10 hover:border-lavender/40 transition-colors">
+              <p id="preview-account-line" class="font-mono text-xs sm:text-sm font-bold text-lavender truncate" dir="ltr">payments@rotasmart.com</p>
+              <button type="button" onclick="copyCurrentDestination(this)" class="text-[11px] font-extrabold text-emeraldAccent hover:underline active:scale-95 transition-transform shrink-0" data-i18n="copyBtn">Kopyala</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-gray-400 pt-1">
+              <span id="preview-holder-line">RotaSmart Finance</span>
+              <span id="preview-extra-line" class="text-emeraldAccent/90 font-bold">0% FEE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Breakdown Summary -->
+        <div class="ios-glass rounded-[2rem] p-5 sm:p-6 border border-purpleAccent/35 space-y-3.5 text-xs sm:text-sm hover:border-purpleAccent/60 hover:-translate-y-0.5">
+          <h3 class="font-black text-white text-sm sm:text-base border-b border-white/10 pb-2.5" data-i18n="summaryTitle">Yatırım Özeti</h3>
+
+          <div class="flex items-center justify-between text-gray-300">
+            <span data-i18n="sumMethod">Yatırım Yöntemi</span>
+            <span id="sum-method-val" class="font-extrabold text-white transition-all duration-200">—</span>
+          </div>
+
+          <div class="flex items-center justify-between text-gray-300">
+            <span data-i18n="sumEntered">Gönderilen Tutar</span>
+            <span id="sum-entered-val" class="font-extrabold text-white transition-all duration-200">—</span>
+          </div>
+
+          <div class="flex items-center justify-between text-gray-300">
+            <span data-i18n="sumFee">Yatırım Komisyonu</span>
+            <span class="font-extrabold text-emeraldAccent" data-i18n="sumZeroFee">0.00 (Ücretsiz)</span>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="font-extrabold text-lavender" data-i18n="sumCredited">Cüzdana Eklenecek Net Tutar</span>
+            <span id="sum-credited-val" class="text-base sm:text-lg font-black text-emeraldAccent transition-transform duration-200">—</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- OFFICIAL TRILINGUAL DEPOSIT INVOICE / RECEIPT SCREEN                  -->
+    <!-- ===================================================================== -->
+    <section id="receipt-screen" class="hidden max-w-2xl mx-auto w-full ios-glass rounded-[2rem] p-6 sm:p-9 border border-emeraldAccent/45 space-y-6 animate-pop-in">
+      <!-- Invoice Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emeraldAccent to-teal-400 text-ink flex items-center justify-center shadow-lg" style="animation: iconSpring 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+            <i data-lucide="file-check-2" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <span class="inline-block rounded-full bg-emeraldAccent/20 border border-emeraldAccent/40 px-2.5 py-0.5 text-[10px] font-black text-emeraldAccent uppercase" data-i18n="receiptBadge">Onaylı Yatırım Faturası</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5" data-i18n="receiptTitle">Para Yatırma Makbuzu</h2>
+          </div>
+        </div>
+        <div class="text-start sm:text-end">
+          <span class="block text-xs font-black text-lavender">RotaSmart</span>
+          <span id="rec-date" class="block text-[11px] text-gray-400 mt-0.5" dir="ltr">—</span>
+        </div>
+      </div>
+
+      <!-- Invoice Details Table -->
+      <div class="rounded-2xl bg-black/30 border border-white/10 divide-y divide-white/10 text-xs sm:text-sm overflow-hidden">
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3" style="animation-delay: 0.05s;">
+          <span class="text-gray-400" data-i18n="recInvoiceNo">Fatura / Referans No</span>
+          <span id="rec-tx-id" class="font-mono font-bold text-lavender" dir="ltr">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3" style="animation-delay: 0.1s;">
+          <span class="text-gray-400" data-i18n="recCustomer">Hesap Sahibi</span>
+          <span id="rec-customer-name" class="font-extrabold text-white">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3" style="animation-delay: 0.15s;">
+          <span class="text-gray-400" data-i18n="recMethod">Yatırım Yöntemi</span>
+          <span id="rec-method" class="font-extrabold text-white">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3" style="animation-delay: 0.2s;">
+          <span class="text-gray-400" data-i18n="recDestAccount">Alıcı Hesap</span>
+          <span id="rec-dest-account" class="font-mono text-xs font-bold text-gray-200" dir="ltr">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3" style="animation-delay: 0.25s;">
+          <span class="text-gray-400" data-i18n="recSenderRef">Gönderici / İşlem Kodu</span>
+          <span id="rec-sender-ref" class="font-mono text-xs font-bold text-gray-200" dir="ltr">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3.5 bg-emeraldAccent/10" style="animation-delay: 0.3s;">
+          <span class="font-extrabold text-emeraldAccent" data-i18n="recAdded">Yatırılan Net Tutar</span>
+          <span id="rec-added" class="text-base font-black text-emeraldAccent">—</span>
+        </div>
+        <div class="invoice-row-anim flex items-center justify-between px-4 py-3.5" style="animation-delay: 0.35s;">
+          <span class="font-extrabold text-gray-200" data-i18n="recNewBalance">Güncel Cüzdan Bakiyesi</span>
+          <span id="rec-new-balance" class="text-base sm:text-lg font-black text-white">—</span>
+        </div>
+      </div>
+
+      <p id="receipt-subtitle" class="text-center text-xs text-gray-300 invoice-row-anim" style="animation-delay: 0.4s;"></p>
+
+      <!-- Invoice Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1 no-print invoice-row-anim" style="animation-delay: 0.45s;">
+        <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl border border-lavender/35 bg-purpleAccent/20 hover:bg-purpleAccent/35 hover:-translate-y-0.5 active:scale-95 text-lavender text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span data-i18n="btnPrintInvoice">Faturayı Yazdır / PDF</span>
+        </button>
+
+        <button type="button" onclick="downloadInvoiceFile()" class="px-5 py-3 rounded-2xl border border-emeraldAccent/35 bg-emeraldAccent/15 hover:bg-emeraldAccent/25 hover:-translate-y-0.5 active:scale-95 text-emeraldAccent text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="btnDownloadInvoice">Faturayı İndir</span>
+        </button>
+
+        <a href="dashboard.html?tab=wallet" class="btn-cta-animated px-6 py-3 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-purpleAccent/40 transition-all flex items-center gap-2">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span data-i18n="btnGoWallet">Cüzdanıma Git</span>
+        </a>
+
+        <button type="button" onclick="resetDepositForm()" class="px-5 py-3 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 text-white text-xs sm:text-sm font-extrabold transition-all">
+          <span data-i18n="btnNewDeposit">Yeni Yatırım Yap</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- FOOTER (Exact Match with Dashboard) -->
+    <footer class="animate-footer-enter text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto no-print">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu</span>
+    </footer>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: "RotaSmart | Cüzdana Para Yatır",
+        portalSubtitle: "Küresel Seyahat & Yaşam Portalı",
+        backToWallet: "Cüzdana Dön",
+        sslBadge: "Resmi RotaSmart Yatırım Kanalları",
+        headingTitle: "Cüzdana Para Yatır",
+        headingSubtitle: "Yatırım yöntemini seçin, gösterilen resmi RotaSmart hesabına tutarı gönderin ve işlem numarasını onaylayın.",
+        step1Label: "1. Yatırılacak Tutar ve Para Birimi",
+        step2Label: "2. Yatırım Yöntemini Seçin",
+        btnConfirmDeposit: "Ödemeyi Yaptım, Bakiyeyi Onayla",
+        processingBtn: "İşlem Doğrulanıyor...",
+        currentWalletLbl: "Mevcut Cüzdan Bakiyesi",
+        sendToLabel: "Para Gönderilecek Resmi Hesap:",
+        summaryTitle: "Yatırım Özeti",
+        sumMethod: "Yatırım Yöntemi",
+        sumEntered: "Gönderilen Tutar",
+        sumFee: "Yatırım Komisyonu",
+        sumZeroFee: "0.00 (Ücretsiz)",
+        sumCredited: "Cüzdana Eklenecek Net Tutar",
+        receiptBadge: "Onaylı Yatırım Faturası",
+        receiptTitle: "Para Yatırma Makbuzu",
+        receiptSubText: "Bu fatura RotaSmart sisteminde kayıtlıdır. Bakiyeniz anında kullanıma açılmıştır.",
+        recInvoiceNo: "Fatura / Referans No",
+        recCustomer: "Hesap Sahibi",
+        recMethod: "Yatırım Yöntemi",
+        recDestAccount: "Yatırılan Platform Hesabı",
+        recSenderRef: "Gönderici / İşlem No",
+        recAdded: "Yatırılan Net Tutar",
+        recNewBalance: "Güncel Cüzdan Bakiyesi",
+        btnPrintInvoice: "Faturayı Yazdır / PDF",
+        btnDownloadInvoice: "Faturayı İndir",
+        btnGoWallet: "Cüzdanıma Git",
+        btnNewDeposit: "Yeni Yatırım Yap",
+        minHintPrefix: "En az yatırım:",
+        errMinAmount: "Minimum yatırım tutarı:",
+        errSignIn: "Devam etmek için lütfen giriş yapın.",
+        errServer: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+        copiedText: "Kopyalandı!",
+        copyBtn: "Kopyala",
+        scanQrHint: "Hızlı transfer için QR kodu okutun veya hesabı kopyalayın",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu",
+        m_paypal: "PayPal",
+        m_payeer: "Payeer",
+        m_webmoney: "WebMoney",
+        m_crypto: "Kripto (USDT / BTC)",
+        m_bank: "Banka Havalesi / IBAN",
+        m_card: "Hızlı Kart Ödemesi",
+        destPaypalLbl: "RotaSmart Resmi PayPal Hesabı",
+        senderPaypalLbl: "Gönderen PayPal E-postası veya İşlem ID",
+        destPayeerLbl: "RotaSmart Resmi Payeer Cüzdanı",
+        senderPayeerLbl: "Payeer İşlem Numarası (Operation ID) veya Cüzdanınız",
+        destWmLbl: "RotaSmart Resmi WebMoney Cüzdanı",
+        senderWmLbl: "WebMoney Cüzdan Kodunuz (Z...) veya İşlem No",
+        selectCryptoNetLbl: "Kripto Para ve Ağ Seçin",
+        destCryptoLbl: "RotaSmart Yatırım Cüzdan Adresi",
+        senderCryptoLbl: "Transfer İşlem Kodu (TxID / Hash)",
+        destBankLbl: "RotaSmart Resmi IBAN (Alıcı: RotaSmart Teknoloji A.Ş.)",
+        bankMemoLbl: "Açıklama Kısmına Yazılacak Kodunuz",
+        senderBankLbl: "Gönderici Ad Soyad",
+        cardHolderLbl: "Kart Üzerindeki İsim",
+        cardNumberLbl: "Kart Numarası",
+        cardExpLbl: "Son Kullanma (AA/YY)",
+        cardCvvLbl: "CVV"
+      },
+      ar: {
+        pageTitle: "روتا سمارت | إيداع رصيد في المحفظة",
+        portalSubtitle: "بوابة السفر والحياة والخدمات العالمية",
+        backToWallet: "العودة إلى المحفظة",
+        sslBadge: "قنوات الإيداع الرسمية المعتمدة لـ RotaSmart",
+        headingTitle: "إيداع رصيد في المحفظة",
+        headingSubtitle: "اختر وسيلة الإيداع، حوّل المبلغ إلى حساب المنصة الرسمي الظاهر أدناه، ثم أدخل رقم العملية أو اسمك لتأكيد الإيداع.",
+        step1Label: "1. المبلغ المراد إيداعه والعملة",
+        step2Label: "2. اختر وسيلة الإيداع",
+        btnConfirmDeposit: "تم التحويل، تأكيد وإضافة الرصيد",
+        processingBtn: "جارٍ تأكيد الإيداع...",
+        currentWalletLbl: "رصيد المحفظة الحالي",
+        sendToLabel: "حساب المنصة الرسمي لاستلام الإيداع:",
+        summaryTitle: "ملخص عملية الإيداع",
+        sumMethod: "وسيلة الإيداع",
+        sumEntered: "المبلغ المرسل",
+        sumFee: "عمولة الإيداع",
+        sumZeroFee: "0.00 (مجاناً بدون رسوم)",
+        sumCredited: "صافي المبلغ المضاف للمحفظة",
+        receiptBadge: "فاتورة إيداع معتمدة",
+        receiptTitle: "إيصال وفاتورة إيداع رصيد",
+        receiptSubText: "تم توثيق هذه الفاتورة في نظام RotaSmart وأصبح الرصيد متاحاً للاستخدام فوراً.",
+        recInvoiceNo: "رقم الفاتورة / المرجع",
+        recCustomer: "اسم صاحب الحساب",
+        recMethod: "وسيلة الإيداع",
+        recDestAccount: "حساب المنصة المستلم",
+        recSenderRef: "بيانات المرسل / رقم العملية",
+        recAdded: "صافي المبلغ المودع",
+        recNewBalance: "الرصيد الجديد في المحفظة",
+        btnPrintInvoice: "طباعة الفاتورة / PDF",
+        btnDownloadInvoice: "تحميل الفاتورة",
+        btnGoWallet: "الذهاب إلى محفظتي",
+        btnNewDeposit: "إجراء إيداع جديد",
+        minHintPrefix: "الحد الأدنى للإيداع:",
+        errMinAmount: "الحد الأدنى للإيداع لهذه العملة هو:",
+        errSignIn: "يرجى تسجيل الدخول للمتابعة.",
+        errServer: "تعذر إتمام العملية، يرجى المحاولة مرة أخرى.",
+        copiedText: "تم النسخ!",
+        copyBtn: "نسخ",
+        scanQrHint: "امسح رمز QR للتحويل السريع أو انسخ عنوان الحساب أدناه",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية",
+        m_paypal: "بايبال PayPal",
+        m_payeer: "بايير Payeer",
+        m_webmoney: "ويب موني WebMoney",
+        m_crypto: "عملات رقمية (USDT / BTC)",
+        m_bank: "تحويل بنكي IBAN",
+        m_card: "دفع فوري بالبطاقة",
+        destPaypalLbl: "حساب PayPal الرسمي للمنصة (أرسل المبلغ إليه)",
+        senderPaypalLbl: "بريدك في PayPal أو رقم المعاملة",
+        destPayeerLbl: "محفظة Payeer الرسمية للمنصة (أرسل المبلغ إليها)",
+        senderPayeerLbl: "رقم عملية التحويل (Operation ID) أو رقم محفظتك",
+        destWmLbl: "محفظة WebMoney الرسمية للمنصة (أرسل المبلغ إليها)",
+        senderWmLbl: "رقم محفظتك (Z...) أو رقم عملية التحويل",
+        selectCryptoNetLbl: "اختر العملة الرقمية والشبكة",
+        destCryptoLbl: "عنوان محفظة المنصة لاستلام العملات الرقمية",
+        senderCryptoLbl: "رمز تأكيد المعاملة على الشبكة (TxID)",
+        destBankLbl: "رقم الآيبان الرسمي (المستفيد: RotaSmart Teknoloji A.Ş.)",
+        bankMemoLbl: "كود المرجع (اكتبه في وصف الحوالة البنكية)",
+        senderBankLbl: "اسم المرسل الكامل",
+        cardHolderLbl: "الاسم على البطاقة",
+        cardNumberLbl: "رقم البطاقة",
+        cardExpLbl: "تاريخ الانتهاء (MM/YY)",
+        cardCvvLbl: "رمز CVV"
+      },
+      en: {
+        pageTitle: "RotaSmart | Deposit Funds to Wallet",
+        portalSubtitle: "Global Travel & Living Portal",
+        backToWallet: "Back to Wallet",
+        sslBadge: "Official RotaSmart Deposit Channels",
+        headingTitle: "Deposit Funds to Wallet",
+        headingSubtitle: "Select a deposit method, send the amount to the official RotaSmart account shown below, and confirm your transaction ID.",
+        step1Label: "1. Deposit Amount & Currency",
+        step2Label: "2. Select Deposit Method",
+        btnConfirmDeposit: "I Have Sent Funds, Confirm Deposit",
+        processingBtn: "Verifying Deposit...",
+        currentWalletLbl: "Current Wallet Balance",
+        sendToLabel: "Official Receiving Account:",
+        summaryTitle: "Deposit Summary",
+        sumMethod: "Deposit Method",
+        sumEntered: "Amount Sent",
+        sumFee: "Deposit Fee",
+        sumZeroFee: "0.00 (Free)",
+        sumCredited: "Net Amount Credited",
+        receiptBadge: "Official Deposit Invoice",
+        receiptTitle: "Deposit Receipt & Invoice",
+        receiptSubText: "This invoice is recorded in RotaSmart. Your balance is ready to use immediately.",
+        recInvoiceNo: "Invoice / Reference No",
+        recCustomer: "Account Holder",
+        recMethod: "Deposit Method",
+        recDestAccount: "Receiving Platform Account",
+        recSenderRef: "Sender / Transaction ID",
+        recAdded: "Net Amount Deposited",
+        recNewBalance: "Updated Wallet Balance",
+        btnPrintInvoice: "Print Invoice / PDF",
+        btnDownloadInvoice: "Download Invoice",
+        btnGoWallet: "Go to My Wallet",
+        btnNewDeposit: "Make Another Deposit",
+        minHintPrefix: "Minimum deposit:",
+        errMinAmount: "Minimum deposit amount is:",
+        errSignIn: "Please sign in to continue.",
+        errServer: "Could not complete deposit. Please try again.",
+        copiedText: "Copied!",
+        copyBtn: "Copy",
+        scanQrHint: "Scan QR code for quick transfer or copy the account address below",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Platform",
+        m_paypal: "PayPal",
+        m_payeer: "Payeer",
+        m_webmoney: "WebMoney",
+        m_crypto: "Crypto (USDT / BTC)",
+        m_bank: "Bank Transfer / IBAN",
+        m_card: "Instant Card Checkout",
+        destPaypalLbl: "Official RotaSmart PayPal Account (Send funds here)",
+        senderPaypalLbl: "Your PayPal Email or Transaction ID",
+        destPayeerLbl: "Official RotaSmart Payeer Wallet (Send funds here)",
+        senderPayeerLbl: "Payeer Operation ID or Your Wallet Number",
+        destWmLbl: "Official RotaSmart WebMoney Purse (Send funds here)",
+        senderWmLbl: "Your WebMoney Purse (Z...) or Transaction ID",
+        selectCryptoNetLbl: "Select Cryptocurrency & Network",
+        destCryptoLbl: "Official RotaSmart Crypto Deposit Address",
+        senderCryptoLbl: "Blockchain Transaction Hash (TxID)",
+        destBankLbl: "Official IBAN (Beneficiary: RotaSmart Teknoloji A.Ş.)",
+        bankMemoLbl: "Reference Code (Include in transfer note)",
+        senderBankLbl: "Sender Full Name",
+        cardHolderLbl: "Cardholder Name",
+        cardNumberLbl: "Card Number",
+        cardExpLbl: "Expiry Date (MM/YY)",
+        cardCvvLbl: "CVV"
+      }
+    };
+
+    /* =========================================================================
+       2. DEPOSIT METHODS & OFFICIAL PLATFORM RECEIVING ACCOUNTS
+       ========================================================================= */
+    const depositMethods = [
+      { id: 'paypal', key: 'm_paypal', icon: 'globe', badge: 'INSTANT', color: 'text-sky-400', account: 'payments@rotasmart.com', holder: 'RotaSmart Global Payments' },
+      { id: 'payeer', key: 'm_payeer', icon: 'wallet', badge: '0% FEE', color: 'text-cyan-400', account: 'P1094827150', holder: 'RotaSmart Payeer Merchant' },
+      { id: 'webmoney', key: 'm_webmoney', icon: 'shield-check', badge: 'WMZ / WME', color: 'text-blue-400', account: 'Z482910485721', holder: 'RotaSmart WebMoney Purse' },
+      { id: 'crypto', key: 'm_crypto', icon: 'coins', badge: 'USDT / BTC', color: 'text-emeraldAccent', account: 'TX9rK8pL2vM4nQ7wZ5yB3cF6hJ1dS9aE4u', holder: 'USDT (TRC20) Network' },
+      { id: 'bank', key: 'm_bank', icon: 'landmark', badge: 'FAST / IBAN', color: 'text-amber-400', account: 'TR33 0006 1005 1978 6457 8413 26', holder: 'RotaSmart Teknoloji A.Ş.' },
+      { id: 'card', key: 'm_card', icon: 'credit-card', badge: 'VISA / MC', color: 'text-purpleBright', account: 'RotaSmart 3D-Secure Gateway', holder: 'Instant Card Deposit' }
+    ];
+
+    const cryptoNetworks = {
+      'USDT (TRC20)': 'TX9rK8pL2vM4nQ7wZ5yB3cF6hJ1dS9aE4u',
+      'USDT (BEP20)': '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+      'BTC (Bitcoin)': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+      'TON (Toncoin)': 'UQBx9K8pL2vM4nQ7wZ5yB3cF6hJ1dS9aE4uRotaSmart'
+    };
+
+    const currencyConfig = {
+      TRY: { symbol: '₺', min: 50, rateToTry: 1, presets: [50, 250, 500, 1000, 2500] },
+      USD: { symbol: '$', min: 1, rateToTry: 34.5, presets: [1, 10, 25, 50, 100] },
+      EUR: { symbol: '€', min: 1, rateToTry: 37.2, presets: [1, 10, 25, 50, 100] }
+    };
+
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    let selectedMethod = 'paypal';
+    let selectedCurrency = 'TRY';
+    let activeUser = null;
+    let walletCurrency = 'TRY';
+    let lastInvoiceData = null;
+    let displayedBalance = 0;
+    let displayedCredited = 250;
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.tr[key] || key;
+    }
+
+    function formatCurrency(val, curr) {
+      try {
+        return new Intl.NumberFormat(currentLang || 'tr', { style: 'currency', currency: curr }).format(Number(val) || 0);
+      } catch (_) {
+        return `${Number(val || 0).toFixed(2)} ${curr}`;
+      }
+    }
+
+    /* =========================================================================
+       LIVE TYPING ANIMATION ENGINE (Keystroke Pulse + Light Beam + Badge Hop)
+       ========================================================================= */
+    function triggerTypingFX(inputEl, badgeId = null) {
+      if (!inputEl) return;
+      inputEl.classList.remove('is-typing-active');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('is-typing-active');
+
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+
+      if (badgeId) {
+        const badge = document.getElementById(badgeId);
+        if (badge) {
+          badge.classList.remove('badge-hop');
+          void badge.offsetWidth;
+          badge.classList.add('badge-hop');
+        }
+      }
+    }
+
+    function animateValue(el, start, end, duration, curr, animIdKey = null) {
+      if (!el) return;
+      if (animIdKey && el.dataset[animIdKey]) {
+        cancelAnimationFrame(Number(el.dataset[animIdKey]));
+      }
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = start + (end - start) * easeOut;
+        el.textContent = formatCurrency(current, curr);
+        if (progress < 1) {
+          const id = requestAnimationFrame(update);
+          if (animIdKey) el.dataset[animIdKey] = String(id);
+        }
+      }
+      const id = requestAnimationFrame(update);
+      if (animIdKey) el.dataset[animIdKey] = String(id);
+    }
+
+    function buildQrUrl(text) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=140x140&bgcolor=151423&color=D8CBFF&data=${encodeURIComponent(text)}`;
+    }
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHING
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      document.getElementById('currentLanguageLabel').textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      renderPaymentMethodsGrid();
+      renderMethodFields();
+      handleCurrencyChange(false);
+      if (lastInvoiceData) renderInvoiceView(lastInvoiceData);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       4. CURRENCY, PRESETS & OFFICIAL RECEIVING ACCOUNTS UI
+       ========================================================================= */
+    function handleCurrencyChange(resetValue = true) {
+      selectedCurrency = document.getElementById('deposit-currency').value || 'TRY';
+      const cfg = currencyConfig[selectedCurrency];
+      const input = document.getElementById('deposit-amount');
+
+      input.min = cfg.min;
+      if (resetValue) input.value = cfg.presets[1];
+      document.getElementById('currency-symbol-badge').textContent = cfg.symbol;
+      document.getElementById('min-deposit-hint').textContent = `${t('minHintPrefix')} ${cfg.min} ${cfg.symbol}`;
+
+      const row = document.getElementById('preset-amounts-row');
+      row.replaceChildren();
+      cfg.presets.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.presetVal = val;
+        btn.style.animationDelay = `${idx * 0.045}s`;
+        btn.className = 'preset-chip rounded-xl border border-white/10 bg-white/5 hover:bg-purpleAccent/25 hover:border-purpleBright/50 px-3.5 py-1.5 text-xs font-extrabold text-gray-200';
+        btn.textContent = `${cfg.symbol}${val}`;
+        btn.onclick = () => {
+          input.value = val;
+          triggerTypingFX(input, 'currency-symbol-badge');
+          highlightMatchingPreset();
+          updateLiveSummary(true);
+        };
+        row.appendChild(btn);
+      });
+
+      highlightMatchingPreset();
+      updateLiveSummary(true);
+    }
+
+    function highlightMatchingPreset() {
+      const currentVal = parseFloat(document.getElementById('deposit-amount')?.value);
+      document.querySelectorAll('#preset-amounts-row .preset-chip').forEach(btn => {
+        if (parseFloat(btn.dataset.presetVal) === currentVal) {
+          btn.classList.add('selected-chip');
+        } else {
+          btn.classList.remove('selected-chip');
+        }
+      });
+    }
+
+    function renderPaymentMethodsGrid() {
+      const grid = document.getElementById('payment-methods-grid');
+      grid.replaceChildren();
+
+      depositMethods.forEach((m, index) => {
+        const active = m.id === selectedMethod;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.style.animationDelay = `${index * 0.055}s`;
+        card.className = `method-card rounded-2xl border p-3.5 text-start flex flex-col justify-between gap-2.5 ${active ? 'active' : 'border-white/10 bg-white/[0.04]'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="method-icon-wrap w-9 h-9 rounded-xl bg-black/30 flex items-center justify-center transition-all duration-300 ${m.color}">
+              <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+            </span>
+            <span class="text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-md bg-white/10 text-gray-300">${m.badge}</span>
+          </div>
+          <span class="text-xs font-extrabold text-white leading-snug">${t(m.key)}</span>
+        `;
+        card.onclick = () => {
+          selectedMethod = m.id;
+          renderPaymentMethodsGrid();
+          renderMethodFields();
+          updateLiveSummary(false);
+          if (window.lucide) lucide.createIcons();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderReceivingAccountBox(label, accountValue, extraNote = '') {
+      return `
+        <div class="animate-field-swap rounded-2xl border border-emeraldAccent/35 bg-emeraldAccent/[0.08] p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div class="qr-wrapper rounded-xl border border-white/15 bg-[#151423] p-1.5 shrink-0 shadow-lg">
+            <img src="${buildQrUrl(accountValue)}" alt="QR" class="w-24 h-24 rounded-lg block">
+            <div class="qr-laser"></div>
+          </div>
+          <div class="flex-1 min-w-0 w-full space-y-2 text-center sm:text-start">
+            <span class="block text-xs font-extrabold text-emeraldAccent">${label}</span>
+            <div class="flex items-center gap-2">
+              <input type="text" readonly dir="ltr" value="${accountValue}" class="ios-input-field flex-1 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-mono font-bold text-white">
+              <button type="button" onclick="copyTextValue('${accountValue}', this)" class="rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 px-3.5 py-2.5 text-xs font-extrabold text-white transition-all shrink-0 shadow-md shadow-purpleAccent/30">
+                ${t('copyBtn')}
+              </button>
+            </div>
+            <p class="text-[11px] text-gray-300">${extraNote || t('scanQrHint')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMethodFields() {
+      const box = document.getElementById('method-fields-container');
+      box.replaceChildren();
+      const userMemoCode = `RS-${(activeUser?.id || 'USER').slice(-6).toUpperCase()}`;
+
+      let htmlContent = '';
+      if (selectedMethod === 'paypal') {
+        htmlContent = `
+          ${renderReceivingAccountBox(t('destPaypalLbl'), 'payments@rotasmart.com')}
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.06s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('senderPaypalLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required dir="ltr" oninput="triggerTypingFX(this)" placeholder="yourname@email.com / 8TX94821..." class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (selectedMethod === 'payeer') {
+        htmlContent = `
+          ${renderReceivingAccountBox(t('destPayeerLbl'), 'P1094827150')}
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.06s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('senderPayeerLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required dir="ltr" oninput="triggerTypingFX(this)" placeholder="Operation ID: 2148957210 / P10..." class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white uppercase">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (selectedMethod === 'webmoney') {
+        htmlContent = `
+          ${renderReceivingAccountBox(t('destWmLbl'), 'Z482910485721')}
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.06s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('senderWmLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required dir="ltr" oninput="triggerTypingFX(this)" placeholder="Z123456789012 / TX-98421" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white uppercase">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (selectedMethod === 'crypto') {
+        htmlContent = `
+          <div class="space-y-1.5 field-group animate-field-swap">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('selectCryptoNetLbl')}</label>
+            <select id="fld-crypto-net" onchange="updateCryptoAddress(this.value)" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-bold text-white cursor-pointer" style="color-scheme: dark">
+              <option value="USDT (TRC20)">USDT — Tether (TRC20 Network)</option>
+              <option value="USDT (BEP20)">USDT — Tether (BEP20 BSC)</option>
+              <option value="BTC (Bitcoin)">BTC — Bitcoin Network</option>
+              <option value="TON (Toncoin)">TON — The Open Network</option>
+            </select>
+          </div>
+          <div id="crypto-dest-wrapper">
+            ${renderReceivingAccountBox(t('destCryptoLbl'), cryptoNetworks['USDT (TRC20)'])}
+          </div>
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.08s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('senderCryptoLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required dir="ltr" oninput="triggerTypingFX(this)" placeholder="0x98f2... / 7a8b9c..." class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (selectedMethod === 'bank') {
+        htmlContent = `
+          ${renderReceivingAccountBox(t('destBankLbl'), 'TR330006100519786457841326', `${t('bankMemoLbl')}: ${userMemoCode}`)}
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.06s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('senderBankLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required oninput="triggerTypingFX(this)" placeholder="Ad Soyad / Full Name" value="${activeUser?.personalInfo?.fullName || ''}" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        `;
+      } else if (selectedMethod === 'card') {
+        htmlContent = `
+          <div class="space-y-1.5 field-group animate-field-swap">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('cardHolderLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-sender-ref" required oninput="triggerTypingFX(this)" placeholder="AD SOYAD" value="${activeUser?.personalInfo?.fullName || ''}" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-bold text-white uppercase">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="space-y-1.5 field-group animate-field-swap" style="animation-delay: 0.05s;">
+            <label class="field-label-anim text-xs font-bold text-gray-300">${t('cardNumberLbl')}</label>
+            <div class="input-anim-wrapper">
+              <input type="text" id="fld-card-num" required maxlength="19" dir="ltr" placeholder="4543 •••• •••• 8921" oninput="formatCardNumber(this); triggerTypingFX(this);" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white">
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 animate-field-swap" style="animation-delay: 0.1s;">
+            <div class="space-y-1.5 field-group">
+              <label class="field-label-anim text-xs font-bold text-gray-300">${t('cardExpLbl')}</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="fld-card-exp" required maxlength="5" dir="ltr" placeholder="09/29" oninput="formatExpiry(this); triggerTypingFX(this);" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="space-y-1.5 field-group">
+              <label class="field-label-anim text-xs font-bold text-gray-300">${t('cardCvvLbl')}</label>
+              <div class="input-anim-wrapper">
+                <input type="password" id="fld-card-cvv" required maxlength="4" dir="ltr" placeholder="•••" oninput="triggerTypingFX(this)" class="ios-input-field w-full rounded-xl px-4 py-3 text-sm font-mono font-bold text-white">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = htmlContent;
+      syncRightReceivingCard();
+    }
+
+    function updateCryptoAddress(net) {
+      const addr = cryptoNetworks[net] || cryptoNetworks['USDT (TRC20)'];
+      const wrap = document.getElementById('crypto-dest-wrapper');
+      if (wrap) wrap.innerHTML = renderReceivingAccountBox(t('destCryptoLbl'), addr);
+      const mObj = depositMethods.find(m => m.id === 'crypto');
+      if (mObj) {
+        mObj.account = addr;
+        mObj.holder = net;
+      }
+      syncRightReceivingCard();
+    }
+
+    function formatCardNumber(el) {
+      let digits = el.value.replace(/\D/g, '').slice(0, 16);
+      el.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiry(el) {
+      let digits = el.value.replace(/\D/g, '').slice(0, 4);
+      if (digits.length >= 3) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      else el.value = digits;
+    }
+
+    function copyTextValue(text, btn) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const orig = btn.textContent;
+      btn.textContent = t('copiedText');
+      btn.classList.add('scale-105', 'bg-emeraldAccent');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('scale-105', 'bg-emeraldAccent');
+      }, 1600);
+    }
+
+    function copyCurrentDestination(btn) {
+      const acc = document.getElementById('preview-account-line')?.textContent || '';
+      copyTextValue(acc, btn);
+    }
+
+    function syncRightReceivingCard() {
+      const mObj = depositMethods.find(m => m.id === selectedMethod) || depositMethods[0];
+      const previewBox = document.getElementById('right-preview-box');
+      if (previewBox) {
+        previewBox.classList.remove('animate-field-swap');
+        void previewBox.offsetWidth;
+        previewBox.classList.add('animate-field-swap');
+      }
+      document.getElementById('preview-method-name').textContent = t(mObj.key);
+      document.getElementById('preview-method-badge').textContent = mObj.badge;
+      document.getElementById('preview-account-line').textContent = mObj.account;
+      document.getElementById('preview-holder-line').textContent = mObj.holder;
+    }
+
+    function updateLiveSummary(smoothRoll = false) {
+      const mObj = depositMethods.find(m => m.id === selectedMethod) || depositMethods[0];
+      const rawAmount = parseFloat(document.getElementById('deposit-amount').value) || 0;
+      const cfg = currencyConfig[selectedCurrency];
+
+      const convertedToWallet = selectedCurrency === walletCurrency
+        ? rawAmount
+        : rawAmount * cfg.rateToTry;
+
+      document.getElementById('sum-method-val').textContent = t(mObj.key);
+      document.getElementById('sum-entered-val').textContent = formatCurrency(rawAmount, selectedCurrency);
+      const creditedEl = document.getElementById('sum-credited-val');
+
+      if (smoothRoll) {
+        animateValue(creditedEl, displayedCredited, convertedToWallet, 260, walletCurrency, 'rollRaf');
+      } else {
+        creditedEl.textContent = formatCurrency(convertedToWallet, walletCurrency);
+      }
+      displayedCredited = convertedToWallet;
+
+      creditedEl.style.transform = 'scale(1.07)';
+      setTimeout(() => { creditedEl.style.transform = 'scale(1)'; }, 180);
+    }
+
+    /* =========================================================================
+       5. SUBMIT DEPOSIT & GENERATE LOCALIZED INVOICE
+       ========================================================================= */
+    async function processDeposit(event) {
+      event.preventDefault();
+      const errorBox = document.getElementById('form-error-box');
+      const errorText = document.getElementById('form-error-text');
+      const submitBtn = document.getElementById('submit-deposit-btn');
+      const submitLbl = document.getElementById('submit-btn-label');
+
+      errorBox.classList.add('hidden');
+      errorBox.classList.remove('animate-shake');
+
+      const rawAmount = parseFloat(document.getElementById('deposit-amount').value);
+      const cfg = currencyConfig[selectedCurrency];
+
+      if (!rawAmount || rawAmount < cfg.min) {
+        errorText.textContent = `${t('errMinAmount')} ${cfg.min} ${cfg.symbol}`;
+        errorBox.classList.remove('hidden');
+        void errorBox.offsetWidth;
+        errorBox.classList.add('animate-shake');
+        return;
+      }
+
+      const creditAmount = Number((selectedCurrency === walletCurrency ? rawAmount : rawAmount * cfg.rateToTry).toFixed(2));
+      const mObj = depositMethods.find(m => m.id === selectedMethod) || depositMethods[0];
+      const senderRef = document.getElementById('fld-sender-ref')?.value.trim() || 'Verified Sender';
+
+      submitBtn.disabled = true;
+      submitLbl.textContent = t('processingBtn');
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/wallet/top-up', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: creditAmount,
+            method: selectedMethod,
+            senderReference: senderRef,
+            originalAmount: rawAmount,
+            originalCurrency: selectedCurrency
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+          throw new Error(response.status === 401 ? t('errSignIn') : (data.message || t('errServer')));
+        }
+
+        const txId = data.transaction?.id || `INV-${Date.now().toString().slice(-8)}`;
+        const newBal = data.financials?.walletBalance ?? creditAmount;
+        const curr = data.financials?.currency || walletCurrency;
+
+        lastInvoiceData = {
+          txId,
+          date: new Date().toLocaleString(currentLang || 'tr'),
+          customerName: activeUser?.personalInfo?.fullName || activeUser?.personalInfo?.email || 'RotaSmart Member',
+          methodKey: mObj.key,
+          destAccount: mObj.account,
+          senderRef,
+          addedFormatted: `+ ${formatCurrency(data.transaction?.amount || creditAmount, curr)}`,
+          newBalanceFormatted: formatCurrency(newBal, curr)
+        };
+
+        renderInvoiceView(lastInvoiceData);
+
+        document.getElementById('deposit-workspace').classList.add('hidden');
+        document.getElementById('receipt-screen').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        errorText.textContent = err.message || t('errServer');
+        errorBox.classList.remove('hidden');
+        void errorBox.offsetWidth;
+        errorBox.classList.add('animate-shake');
+        if (err.message === t('errSignIn')) {
+          setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitLbl.textContent = t('btnConfirmDeposit');
+      }
+    }
+
+    function renderInvoiceView(inv) {
+      document.getElementById('rec-tx-id').textContent = inv.txId;
+      document.getElementById('rec-date').textContent = inv.date;
+      document.getElementById('rec-customer-name').textContent = inv.customerName;
+      document.getElementById('rec-method').textContent = t(inv.methodKey);
+      document.getElementById('rec-dest-account').textContent = inv.destAccount;
+      document.getElementById('rec-sender-ref').textContent = inv.senderRef;
+      document.getElementById('rec-added').textContent = inv.addedFormatted;
+      document.getElementById('rec-new-balance').textContent = inv.newBalanceFormatted;
+      document.getElementById('receipt-subtitle').textContent = t('receiptSubText');
+    }
+
+    function downloadInvoiceFile() {
+      if (!lastInvoiceData) return;
+      const inv = lastInvoiceData;
+      const lines = [
+        '==================================================',
+        `           ROTASMART — ${t('receiptTitle').toUpperCase()}`,
+        '==================================================',
+        `${t('recInvoiceNo')}: ${inv.txId}`,
+        `Date: ${inv.date}`,
+        `${t('recCustomer')}: ${inv.customerName}`,
+        `${t('recMethod')}: ${t(inv.methodKey)}`,
+        `${t('recDestAccount')}: ${inv.destAccount}`,
+        `${t('recSenderRef')}: ${inv.senderRef}`,
+        '--------------------------------------------------',
+        `${t('recAdded')}: ${inv.addedFormatted}`,
+        `${t('recNewBalance')}: ${inv.newBalanceFormatted}`,
+        '==================================================',
+        t('receiptSubText')
+      ].join('\n');
+
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `RotaSmart-Invoice-${inv.txId}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDepositForm() {
+      document.getElementById('receipt-screen').classList.add('hidden');
+      document.getElementById('deposit-workspace').classList.remove('hidden');
+      loadCurrentWalletBalance();
+    }
+
+    async function loadCurrentWalletBalance() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('rotasmart_active_user') || sessionStorage.getItem('rotasmart_active_user') || 'null');
+        if (!stored || !stored.id) return;
+        activeUser = stored;
+        renderMethodFields();
+        const res = await RotaSmartApi.fetch('/api/wallet/' + encodeURIComponent(stored.id));
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.financials) {
+          walletCurrency = data.financials.currency || 'TRY';
+          const targetBal = Number(data.financials.walletBalance || 0);
+          const balEl = document.getElementById('summary-current-balance');
+          animateValue(balEl, displayedBalance, targetBal, 750, walletCurrency, 'balRaf');
+          displayedBalance = targetBal;
+          updateLiveSummary(false);
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      setLanguage(currentLang);
+      await loadCurrentWalletBalance();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

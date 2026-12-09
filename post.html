@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="pageTitle">RotaSmart | Hizmetler ve Satıcı Teklifleri Yönetim Merkezi</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <script>window.RotaSmartApi.loadAsset('admin-page-motion.js');</script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (EN/TR) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.24);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.62), rgba(67, 49, 98, 0.48) 47%, rgba(28, 29, 40, 0.84));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-card {
+      background: rgba(26, 27, 40, 0.68);
+      border: 1px solid rgba(216, 203, 255, 0.2);
+      backdrop-filter: blur(18px);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ios-card:hover {
+      border-color: rgba(216, 203, 255, 0.55);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(10, 11, 22, 0.55);
+    }
+
+    .ios-input-field {
+      background: rgba(24, 25, 36, 0.82);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 36, 0.96);
+      border-color: rgba(216, 203, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32);
+      outline: none;
+    }
+
+    .stat-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #9771F0;
+      box-shadow: 0 4px 14px rgba(121, 86, 216, 0.4);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg';" alt="" class="w-full h-full object-cover object-center scale-105 filter brightness-[0.4] saturate-[1.25]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/95 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob w-[500px] h-[500px] -top-20 -right-20 bg-purpleAccent/40 animate-pulse"></div>
+    <div class="glow-blob w-[450px] h-[450px] bottom-10 -left-32 bg-pink-500/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white transition shrink-0" data-i18n-title="backToAdmin" title="Yönetici Paneline Dön">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Hizmetler ve Satıcı Teklifleri Yönetim Merkezi</h1>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-purpleAccent/30 text-lavender border border-purpleBright/40">ADMIN • SERVICES & OFFERS</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Satıcıların sunduğu konaklama, eğitim, transfer, tur ve öğrenci fırsatlarını denetleyin</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button type="button" onclick="fetchListings(true)" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-lavender hover:bg-purpleAccent/25 border border-purpleBright/35 flex items-center gap-1.5 transition" data-i18n-title="btnRefresh" title="Yenile">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden md:inline" data-i18n="btnRefresh">Yenile</span>
+        </button>
+        <!-- Export CSV -->
+        <button type="button" onclick="exportServicesToCSV()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnExport">CSV Dışa Aktar</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. SERVICES & MERCHANT OFFERS ANALYTICS (WITH PERCENTAGES) -->
+    <section aria-label="Services and Merchant Offers Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Listings & Live Approval Split -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotal">Toplam Hizmet & Teklif</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="package" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statApproved">Yayında (Onaylı)</span>
+            <span class="font-extrabold text-emeraldAccent"><span id="st-approved">0</span> <span id="st-approved-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPending">Onay Bekleyenler</span>
+            <span class="font-extrabold text-amber-300"><span id="st-pending">0</span> <span id="st-pending-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="bar-approved" class="bg-emeraldAccent h-full" style="width: 70%"></div>
+            <div id="bar-pending" class="bg-amber-400 h-full" style="width: 30%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Student Discounts & Promotions -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-pink-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-pink-200/90" data-i18n="statDiscountOffers">Öğrenci İndirimli Teklifler</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-discounted" class="text-2xl sm:text-3xl font-black text-pink-300">0</h3>
+              <span id="st-discounted-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-200">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-pink-500/20 border border-pink-400/35 flex items-center justify-center text-pink-300 shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statAvgDiscount">Ortalama Öğrenci İndirimi</span>
+            <span id="st-avg-discount" class="font-extrabold text-white">%0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statAvgPrice">Ortalama Hizmet Fiyatı</span>
+            <span id="st-avg-price" class="font-extrabold text-emeraldAccent">₺0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Active Merchants & Top Categories -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-sky-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-sky-200/90" data-i18n="statActiveMerchants">Aktif Satıcı & Mağaza Sayısı</span>
+            <h3 id="st-merchants" class="text-2xl sm:text-3xl font-black text-sky-300 mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statHousingCount">Konaklama & Yurt İlanları</span>
+            <span class="font-extrabold text-white"><span id="st-housing">0</span> <span id="st-housing-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statOtherCats">Ulaşım, Tur & Eğitim</span>
+            <span class="font-extrabold text-white"><span id="st-other-cats">0</span> <span id="st-other-cats-pct" class="text-[11px] font-black text-lavender ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Suspended / Policy Violations -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-rose-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-rose-200/90" data-i18n="statSuspended">Askıya Alınan / İhlal</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-suspended" class="text-2xl sm:text-3xl font-black text-rose-400">0</h3>
+              <span id="st-suspended-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+            <i data-lucide="shield-ban" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statCitiesCount">Kapsanan Şehir Sayısı</span>
+            <span id="st-cities" class="font-extrabold text-white">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statLiveRatio">Aktif Yayın Oranı</span>
+            <span id="st-live-ratio" class="font-extrabold text-emeraldAccent">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ACTION TOOLBAR -->
+    <div class="ios-glass p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3 border border-purpleBright/25">
+      <div class="flex flex-wrap items-center gap-2 ms-auto">
+        <!-- View Switcher (Grid vs Table) -->
+        <div class="flex items-center bg-black/30 p-1 rounded-xl border border-white/10">
+          <button type="button" id="viewGridBtn" onclick="setViewMode('grid')" class="p-2 rounded-lg bg-purpleAccent text-white transition" title="Grid View">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="viewTableBtn" onclick="setViewMode('table')" class="p-2 rounded-lg text-gray-400 hover:text-white transition" title="Table View">
+            <i data-lucide="list" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PROFESSIONAL SEARCH & MULTI-FACETED FILTER ENGINE -->
+    <div class="ios-glass p-4 sm:p-5 rounded-3xl space-y-3.5 border border-purpleBright/25">
+
+      <!-- Top Row: Live Search + Sort + Reset -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="flex flex-1 items-center gap-2.5 ios-input-field px-3.5 py-2.5 rounded-xl text-xs">
+          <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+          <input type="text" id="search-input" oninput="applyFilters()" data-i18n-placeholder="phSearch" placeholder="Hizmet başlığı, satıcı adı, şehir, açıklama veya #ID ara..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+          <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" class="hidden text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <!-- Sort Selector -->
+          <div class="flex items-center gap-1.5 ios-input-field px-3 py-2.5 rounded-xl">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-lavender"></i>
+            <select id="sort-filter" onchange="applyFilters()" class="bg-transparent text-white font-bold cursor-pointer focus:outline-none [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+              <option value="newest" data-i18n="sortNewest">Sırala: En Yeni</option>
+              <option value="price_asc" data-i18n="sortPriceAsc">Fiyat: Düşükten Yükseğe</option>
+              <option value="price_desc" data-i18n="sortPriceDesc">Fiyat: Yüksekten Düşüğe</option>
+              <option value="discount_desc" data-i18n="sortDiscountDesc">En Yüksek Öğrenci İndirimi</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="resetAllFilters()" class="px-3.5 py-2.5 rounded-xl ios-input-field text-lavender hover:text-white font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span data-i18n="btnResetFilters">Sıfırla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: 6 Professional Facet Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+        <!-- Category -->
+        <select id="cat-filter" onchange="applyFilters()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllCats">Tüm Kategoriler</option>
+          <option value="housing" data-i18n="categoryHousing">Konaklama & Daireler</option>
+          <option value="konaklama" data-i18n="categoryAccommodation">Otel ve Konaklama</option>
+          <option value="egitim" data-i18n="categoryEducation">Eğitim & Üniversiteler</option>
+          <option value="ulasim" data-i18n="categoryTransport">Ulaşım & Transfer</option>
+          <option value="consulting" data-i18n="categoryServices">Danışmanlık & Hizmetler</option>
+          <option value="tourism" data-i18n="categoryTours">Turlar & Rehberlik</option>
+          <option value="food" data-i18n="categoryFood">Yemek ve Restoranlar</option>
+          <option value="is" data-i18n="categoryJobs">Öğrenci İş Fırsatları</option>
+        </select>
+
+        <!-- Merchant / Publisher -->
+        <select id="author-filter" onchange="applyFilters()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllAuthors">Tüm Satıcılar / Mağazalar</option>
+        </select>
+
+        <!-- City -->
+        <select id="city-filter" onchange="applyFilters()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllCities">Tüm Şehirler</option>
+        </select>
+
+        <!-- Status -->
+        <select id="status-filter" onchange="applyFilters()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllStatus">Tüm Durumlar</option>
+          <option value="approved" data-i18n="stApproved">Yayında (Approved)</option>
+          <option value="pending" data-i18n="stPending">Onay Bekliyor (Pending)</option>
+          <option value="paused" data-i18n="stSuspended">Askıya Alındı (Paused)</option>
+          <option value="rejected" data-i18n="stRejected">Reddedildi (Rejected)</option>
+        </select>
+
+        <!-- Offer Type (Student Discount vs Standard) -->
+        <select id="offer-type-filter" onchange="applyFilters()" class="ios-input-field p-2.5 rounded-xl font-bold text-white cursor-pointer [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllOfferTypes">Tüm Teklif Türleri</option>
+          <option value="discounted" data-i18n="offerDiscountOnly">🎓 Öğrenci İndirimli Teklifler</option>
+          <option value="standard" data-i18n="offerStandardOnly">Standart Fiyatlı Hizmetler</option>
+        </select>
+
+        <!-- Price Range (Min - Max TRY) -->
+        <div class="flex items-center gap-1.5 ios-input-field px-2.5 py-1.5 rounded-xl">
+          <input type="number" id="min-price-filter" oninput="applyFilters()" min="0" data-i18n-placeholder="phMinPrice" placeholder="Min ₺" class="w-1/2 bg-transparent text-white font-mono text-xs focus:outline-none">
+          <span class="text-gray-500">-</span>
+          <input type="number" id="max-price-filter" oninput="applyFilters()" min="0" data-i18n-placeholder="phMaxPrice" placeholder="Max ₺" class="w-1/2 bg-transparent text-white font-mono text-xs focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Third Row: Quick Category Pills & Live Result Counter -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" onclick="quickFilterStatus('all', this)" class="pill-btn active px-3 py-1.5 rounded-xl border border-white/10 font-extrabold whitespace-nowrap transition" data-i18n="pillAll">Tümü</button>
+          <button type="button" onclick="quickFilterStatus('approved', this)" class="pill-btn px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-bold text-gray-300 hover:text-white whitespace-nowrap transition" data-i18n="pillApproved">Yayında</button>
+          <button type="button" onclick="quickFilterStatus('pending', this)" class="pill-btn px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-bold text-gray-300 hover:text-white whitespace-nowrap transition" data-i18n="pillPending">Onay Bekleyen</button>
+          <button type="button" onclick="quickFilterDiscount(this)" class="pill-btn px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-bold text-pink-200 hover:text-white whitespace-nowrap transition" data-i18n="pillDiscount">🎓 Öğrenci İndirimi</button>
+        </div>
+
+        <div class="text-xs font-bold text-gray-300">
+          <span data-i18n="showingLabel">Gösterilen:</span>
+          <strong id="filteredCountBadge" class="text-lavender font-black mx-1">0</strong>
+          <span data-i18n="offersSuffix">teklif</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. LISTINGS CONTAINER (GRID VIEW + TABLE VIEW) -->
+    <div id="posts-loading" class="hidden rounded-2xl border border-purpleBright/25 bg-white/5 px-4 py-3 text-xs font-bold text-lavender" data-i18n="loadingOffers">Teklifler yükleniyor...</div>
+    <div id="posts-load-error" role="alert" class="hidden rounded-2xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-200"></div>
+    <div id="gridViewWrapper">
+      <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </div>
+
+    <div id="tableViewWrapper" class="hidden ios-glass rounded-3xl overflow-hidden border border-purpleBright/25">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-xs border-collapse">
+          <thead>
+            <tr class="text-gray-300 bg-white/5 border-b border-white/10 font-extrabold">
+              <th class="p-3.5" data-i18n="thService">Hizmet & Teklif</th>
+              <th class="p-3.5" data-i18n="thMerchant">Satıcı / Mağaza</th>
+              <th class="p-3.5" data-i18n="thCategoryCity">Kategori & Şehir</th>
+              <th class="p-3.5" data-i18n="thPriceDiscount">Fiyat & Öğrenci İndirimi</th>
+              <th class="p-3.5" data-i18n="thStatus">Durum</th>
+              <th class="p-3.5 text-end" data-i18n="thActions">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="posts-table-body" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyPostsState" class="hidden ios-glass p-12 rounded-3xl text-center space-y-2 border border-purpleBright/20">
+      <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 text-lavender flex items-center justify-center mx-auto">
+        <i data-lucide="package-search" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-sm font-extrabold text-white" data-i18n="emptyTitle">Filtrelere uygun hizmet veya teklif bulunamadı</h3>
+      <p class="text-xs text-gray-400" data-i18n="emptyDesc">Arama kelimesini değiştirin veya filtreleri sıfırlayarak tüm teklifleri görüntüleyin.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Hizmetler ve Satıcı Teklifleri Yönetim Merkezi</span>
+    </footer>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDIT MERCHANT SERVICE OFFER                                    -->
+  <!-- ===================================================================== -->
+  <div id="post-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="ios-glass p-6 rounded-3xl w-full max-w-lg space-y-4 border border-purpleBright/45 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="modal-title" class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-5 h-5 text-purpleBright"></i>
+          <span data-i18n="modalEditTitle">Hizmet / Teklifi Düzenle</span>
+        </h3>
+        <button type="button" onclick="closePostModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center text-lg">&times;</button>
+      </div>
+
+      <form onsubmit="handleSavePost(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="edit-post-id">
+
+        <div>
+          <label class="block text-white font-bold mb-1" data-i18n="lblServiceTitle">Hizmet / Teklif Başlığı *</label>
+          <input type="text" id="post-title" required placeholder="Örn: Avcılar Kampüs Yakını 1+1 Eşyalı Öğrenci Dairesi" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-white font-bold mb-1" data-i18n="lblCategory">Kategori *</label>
+            <select id="post-category" class="w-full ios-input-field rounded-xl p-2.5 font-bold text-white [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+              <option value="housing" data-i18n="categoryHousing">Housing & Student Flats</option>
+              <option value="konaklama" data-i18n="categoryAccommodation">Hotels & Accommodation</option>
+              <option value="egitim" data-i18n="categoryEducation">Education & Universities</option>
+              <option value="ulasim" data-i18n="categoryTransport">Transport & VIP Transfers</option>
+              <option value="consulting" data-i18n="categoryServices">Services & Relocation</option>
+              <option value="tourism" data-i18n="categoryTours">Tours & Sightseeing</option>
+              <option value="food" data-i18n="categoryFood">Food & Restaurants</option>
+              <option value="is" data-i18n="categoryJobs">Student Opportunities & Jobs</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-white font-bold mb-1" data-i18n="lblPrice">Fiyat (₺ TRY) *</label>
+            <input type="number" id="post-price" step="1" min="0" required placeholder="18500" class="w-full ios-input-field rounded-xl p-2.5 font-mono font-bold text-emeraldAccent">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-300 font-bold mb-1" data-i18n="lblCity">Şehir / Bölge</label>
+            <input type="text" id="post-city" placeholder="İstanbul, Avcılar" class="w-full ios-input-field rounded-xl p-2.5 text-white">
+          </div>
+          <div>
+            <label class="block text-gray-300 font-bold mb-1" data-i18n="lblDiscount">Öğrenci İndirimi (%)</label>
+            <input type="number" id="post-discount" min="0" max="100" placeholder="15" class="w-full ios-input-field rounded-xl p-2.5 text-pink-300 font-mono font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-300 font-bold mb-1" data-i18n="lblMerchant">Satıcı / Mağaza Adı</label>
+            <input type="text" id="post-author" placeholder="Istanbul Stay Student Suites" class="w-full ios-input-field rounded-xl p-2.5 text-white font-bold">
+          </div>
+          <div>
+            <label class="block text-gray-300 font-bold mb-1" data-i18n="lblStatus">Yayın Durumu</label>
+            <select id="post-status" class="w-full ios-input-field rounded-xl p-2.5 font-bold text-white [&>option]:bg-[#1A1B28]" style="color-scheme: dark">
+              <option value="approved" data-i18n="stApproved">Approved (Yayında)</option>
+              <option value="pending" data-i18n="stPending">Pending (Onay Bekliyor)</option>
+              <option value="paused" data-i18n="stSuspended">Paused (Askıda)</option>
+              <option value="rejected" data-i18n="stRejected">Rejected (Reddedildi)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-300 font-bold mb-1" data-i18n="lblPhoto">Görsel Bağlantısı (Image URL)</label>
+          <input type="text" id="post-photo" dir="ltr" placeholder="https://images.unsplash.com/..." class="w-full ios-input-field rounded-xl p-2.5 text-white font-mono">
+        </div>
+
+        <div>
+          <label class="block text-gray-300 font-bold mb-1" data-i18n="lblDesc">Hizmet ve Teklif Açıklaması</label>
+          <textarea id="post-description" rows="3" placeholder="Sunulan imkanlar, konum avantajları ve öğrenci ayrıcalıkları..." class="w-full ios-input-field rounded-xl p-2.5 text-white resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t border-white/10 pt-3">
+          <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl ios-input-field text-gray-300 font-bold hover:bg-white/10" data-i18n="btnCancel">İptal</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 text-white font-black shadow-lg shadow-purpleAccent/30" data-i18n="btnSave">Teklifi Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/50 bg-[#1a192b] text-lavender text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Hizmetler ve Satıcı Teklifleri Yönetim Merkezi',
+        pageSubtitle: 'Satıcıların sunduğu konaklama, eğitim, transfer, tur ve öğrenci fırsatlarını denetleyin',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnRefresh: 'Yenile',
+        btnExport: 'CSV Dışa Aktar',
+        // Stats
+        statTotal: 'Toplam Hizmet & Teklif',
+        statApproved: 'Yayında (Onaylı)',
+        statPending: 'Onay Bekleyenler',
+        statDiscountOffers: 'Öğrenci İndirimli Teklifler',
+        statAvgDiscount: 'Ortalama Öğrenci İndirimi',
+        statAvgPrice: 'Ortalama Hizmet Fiyatı',
+        statActiveMerchants: 'Aktif Satıcı & Mağaza Sayısı',
+        statHousingCount: 'Konaklama & Yurt İlanları',
+        statOtherCats: 'Ulaşım, Tur & Eğitim',
+        statSuspended: 'Askıya Alınan / İhlal',
+        statCitiesCount: 'Kapsanan Şehir Sayısı',
+        statLiveRatio: 'Aktif Yayın Oranı',
+        // Toolbar & Filters
+        btnAddListing: 'Yeni Hizmet / Teklif Ekle',
+        btnApprove: 'Onayla',
+        btnSuspend: 'Askıya Al',
+        btnDelete: 'Sil',
+        phSearch: 'Hizmet başlığı, satıcı adı, şehir, açıklama veya #ID ara...',
+        sortNewest: 'Sırala: En Yeni',
+        sortPriceAsc: 'Fiyat: Düşükten Yükseğe',
+        sortPriceDesc: 'Fiyat: Yüksekten Düşüğe',
+        sortDiscountDesc: 'En Yüksek Öğrenci İndirimi',
+        btnResetFilters: 'Sıfırla',
+        filterAllCats: 'Tüm Kategoriler',
+        filterAllAuthors: 'Tüm Satıcılar / Mağazalar',
+        filterAllCities: 'Tüm Şehirler',
+        filterAllStatus: 'Tüm Durumlar',
+        stApproved: 'Yayında (Approved)',
+        stPending: 'Onay Bekliyor (Pending)',
+        stSuspended: 'Durduruldu (Paused)',
+        stRejected: 'Reddedildi',
+        categoryHousing: 'Konaklama & Daireler',
+        categoryAccommodation: 'Otel ve Konaklama',
+        categoryEducation: 'Eğitim & Üniversiteler',
+        categoryTransport: 'Ulaşım & Transfer',
+        categoryServices: 'Danışmanlık & Hizmetler',
+        categoryTours: 'Turlar & Rehberlik',
+        categoryFood: 'Yemek ve Restoranlar',
+        categoryJobs: 'Öğrenci İş Fırsatları',
+        filterAllOfferTypes: 'Tüm Teklif Türleri',
+        offerDiscountOnly: '🎓 Öğrenci İndirimli Teklifler',
+        offerStandardOnly: 'Standart Fiyatlı Hizmetler',
+        phMinPrice: 'Min ₺',
+        phMaxPrice: 'Max ₺',
+        pillAll: 'Tümü',
+        pillApproved: 'Yayında',
+        pillPending: 'Onay Bekleyen',
+        pillDiscount: '🎓 Öğrenci İndirimi',
+        showingLabel: 'Gösterilen:',
+        offersSuffix: 'teklif',
+        // Table & Cards
+        thService: 'Hizmet & Teklif',
+        thMerchant: 'Satıcı / Mağaza',
+        thCategoryCity: 'Kategori & Şehir',
+        thPriceDiscount: 'Fiyat & Öğrenci İndirimi',
+        thStatus: 'Durum',
+        thActions: 'İşlemler',
+        btnView: 'Görüntüle',
+        btnEdit: 'Düzenle',
+        emptyTitle: 'Filtrelere uygun hizmet veya teklif bulunamadı',
+        emptyDesc: 'Arama kelimesini değiştirin veya filtreleri sıfırlayarak tüm teklifleri görüntüleyin.',
+        // Modal
+        modalEditTitle: 'Hizmet / Teklifi Düzenle',
+        lblServiceTitle: 'Hizmet / Teklif Başlığı *',
+        lblCategory: 'Kategori *',
+        lblPrice: 'Fiyat (₺ TRY) *',
+        lblCity: 'Şehir / Bölge',
+        lblDiscount: 'Öğrenci İndirimi (%)',
+        lblMerchant: 'Satıcı / Mağaza Adı',
+        lblStatus: 'Yayın Durumu',
+        lblPhoto: 'Görsel Bağlantısı (Image URL)',
+        lblDesc: 'Hizmet ve Teklif Açıklaması',
+        btnCancel: 'İptal',
+        btnSave: 'Teklifi Kaydet',
+        footerText: '© 2026 RotaSmart — Hizmetler ve Satıcı Teklifleri Yönetim Merkezi',
+        loadingOffers: 'Ticari teklifler yükleniyor...',
+        loadError: 'Teklifler yüklenemedi.',
+        saveSuccess: 'Teklif güncellendi.',
+        saveError: 'Teklif güncellenemedi.',
+        statusSuccess: 'Teklif durumu güncellendi.',
+        statusError: 'Teklif durumu güncellenemedi.',
+        deleteSuccess: 'Teklif silindi.',
+        deleteError: 'Teklif silinemedi.',
+        deleteConfirm: 'Bu satıcı teklifini kalıcı olarak silmek istiyor musunuz?',
+        confirmStatus: 'Bu teklifin yayın durumunu değiştirmek istiyor musunuz?'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | إدارة الخدمات وعروض التجار',
+        pageSubtitle: 'إدارة ومراجعة عروض التجار في السكن الطلابي، الجامعات، النقل، السياحة، والخصومات الحصرية',
+        backToAdmin: 'العودة إلى لوحة الأدمن',
+        btnRefresh: 'تحديث',
+        btnExport: 'تصدير CSV',
+        // Stats
+        statTotal: 'إجمالي الخدمات والعروض',
+        statApproved: 'المنشورة والمعتمدة',
+        statPending: 'بانتظار مراجعة الإدارة',
+        statDiscountOffers: 'عروض الخصم للطلاب',
+        statAvgDiscount: 'متوسط نسبة خصم الطلاب',
+        statAvgPrice: 'متوسط سعر الخدمة',
+        statActiveMerchants: 'التجار والمتاجر النشطة',
+        statHousingCount: 'عروض السكن والشقق',
+        statOtherCats: 'النقل، السياحة والتعليم',
+        statSuspended: 'الموقوفة / المخالفة',
+        statCitiesCount: 'المدن المغطاة',
+        statLiveRatio: 'نسبة العروض النشطة',
+        // Toolbar & Filters
+        btnAddListing: 'إضافة خدمة / عرض جديد',
+        btnApprove: 'اعتماد ونشر',
+        btnSuspend: 'إيقاف مؤقت',
+        btnDelete: 'حذف',
+        phSearch: 'ابحث بعنوان الخدمة، اسم التاجر، المدينة، الوصف أو رقم العرض #ID...',
+        sortNewest: 'الترتيب: الأحدث أولاً',
+        sortPriceAsc: 'السعر: من الأقل للأعلى',
+        sortPriceDesc: 'السعر: من الأعلى للأقل',
+        sortDiscountDesc: 'الأعلى خصماً للطلاب',
+        btnResetFilters: 'إعادة ضبط',
+        filterAllCats: 'جميع الأقسام',
+        filterAllAuthors: 'جميع التجار والناشرين',
+        filterAllCities: 'جميع المدن',
+        filterAllStatus: 'جميع الحالات',
+        stApproved: 'منشور ومعتمد',
+        stPending: 'بانتظار الموافقة',
+        stSuspended: 'متوقف مؤقتًا',
+        stRejected: 'مرفوض',
+        categoryHousing: 'السكن والشقق',
+        categoryAccommodation: 'الفنادق والإقامة',
+        categoryEducation: 'التعليم والجامعات',
+        categoryTransport: 'النقل والمواصلات',
+        categoryServices: 'الاستشارات والخدمات',
+        categoryTours: 'الجولات السياحية',
+        categoryFood: 'المطاعم والطعام',
+        categoryJobs: 'فرص العمل للطلاب',
+        filterAllOfferTypes: 'جميع أنواع العروض',
+        offerDiscountOnly: '🎓 عروض بخصم طلابي فقط',
+        offerStandardOnly: 'خدمات بسعر قياسي',
+        phMinPrice: 'أقل سعر ₺',
+        phMaxPrice: 'أعلى سعر ₺',
+        pillAll: 'الكل',
+        pillApproved: 'المنشورة',
+        pillPending: 'بانتظار الموافقة',
+        pillDiscount: '🎓 خصم طلابي',
+        showingLabel: 'المعروض:',
+        offersSuffix: 'عرض',
+        // Table & Cards
+        thService: 'الخدمة والعرض',
+        thMerchant: 'التاجر / المتجر',
+        thCategoryCity: 'القسم والمدينة',
+        thPriceDiscount: 'السعر وخصم الطلاب',
+        thStatus: 'الحالة',
+        thActions: 'الإجراءات',
+        btnView: 'معاينة',
+        btnEdit: 'تعديل',
+        emptyTitle: 'لم يتم العثور على خدمات أو عروض مطابقة',
+        emptyDesc: 'جرّب تغيير كلمات البحث أو إعادة ضبط الفلاتر لعرض جميع العروض.',
+        // Modal
+        modalEditTitle: 'تعديل الخدمة / العرض',
+        lblServiceTitle: 'عنوان الخدمة أو العرض *',
+        lblCategory: 'القسم *',
+        lblPrice: 'السعر (₺ ليرة تركية) *',
+        lblCity: 'المدينة / المنطقة',
+        lblDiscount: 'نسبة خصم الطلاب (%)',
+        lblMerchant: 'اسم التاجر / المتجر',
+        lblStatus: 'حالة النشر',
+        lblPhoto: 'رابط صورة العرض (Image URL)',
+        lblDesc: 'تفاصيل ووصف الخدمة',
+        btnCancel: 'إلغاء',
+        btnSave: 'حفظ ونشر العرض',
+        footerText: '© 2026 RotaSmart — مركز إدارة الخدمات وعروض التجار',
+        loadingOffers: 'جارٍ تحميل عروض التجار...',
+        loadError: 'تعذر تحميل العروض.',
+        saveSuccess: 'تم تحديث العرض.',
+        saveError: 'تعذر تحديث العرض.',
+        statusSuccess: 'تم تحديث حالة العرض.',
+        statusError: 'تعذر تحديث حالة العرض.',
+        deleteSuccess: 'تم حذف العرض.',
+        deleteError: 'تعذر حذف العرض.',
+        deleteConfirm: 'هل تريد حذف عرض التاجر نهائيًا؟',
+        confirmStatus: 'هل تريد تغيير حالة نشر هذا العرض؟'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Services & Merchant Offers Center',
+        pageSubtitle: 'Manage and moderate merchant offers across housing, universities, VIP transfers, and tours',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnRefresh: 'Refresh',
+        btnExport: 'Export CSV',
+        // Stats
+        statTotal: 'Total Services & Offers',
+        statApproved: 'Approved & Live',
+        statPending: 'Pending Approval',
+        statDiscountOffers: 'Student Discount Offers',
+        statAvgDiscount: 'Avg. Student Discount',
+        statAvgPrice: 'Average Service Price',
+        statActiveMerchants: 'Active Merchants & Stores',
+        statHousingCount: 'Housing & Student Flats',
+        statOtherCats: 'Transport, Tours & Education',
+        statSuspended: 'Suspended / Violations',
+        statCitiesCount: 'Covered Cities',
+        statLiveRatio: 'Live Publication Rate',
+        // Toolbar & Filters
+        btnAddListing: 'Add New Service / Offer',
+        btnApprove: 'Approve',
+        btnSuspend: 'Suspend',
+        btnDelete: 'Delete',
+        phSearch: 'Search by service title, merchant name, city, description, or #ID...',
+        sortNewest: 'Sort: Newest First',
+        sortPriceAsc: 'Price: Low to High',
+        sortPriceDesc: 'Price: High to Low',
+        sortDiscountDesc: 'Highest Student Discount',
+        btnResetFilters: 'Reset',
+        filterAllCats: 'All Categories',
+        filterAllAuthors: 'All Merchants / Stores',
+        filterAllCities: 'All Cities',
+        filterAllStatus: 'All Statuses',
+        stApproved: 'Approved & Live',
+        stPending: 'Pending Approval',
+        stSuspended: 'Paused',
+        stRejected: 'Rejected',
+        categoryHousing: 'Housing & Student Flats',
+        categoryAccommodation: 'Hotels & Accommodation',
+        categoryEducation: 'Education & Universities',
+        categoryTransport: 'Transport & Transfers',
+        categoryServices: 'Consulting & Services',
+        categoryTours: 'Tours & Sightseeing',
+        categoryFood: 'Food & Restaurants',
+        categoryJobs: 'Student Job Opportunities',
+        filterAllOfferTypes: 'All Offer Types',
+        offerDiscountOnly: '🎓 Student Discount Offers',
+        offerStandardOnly: 'Standard Priced Services',
+        phMinPrice: 'Min ₺',
+        phMaxPrice: 'Max ₺',
+        pillAll: 'All',
+        pillApproved: 'Live',
+        pillPending: 'Pending',
+        pillDiscount: '🎓 Student Discount',
+        showingLabel: 'Showing:',
+        offersSuffix: 'offers',
+        // Table & Cards
+        thService: 'Service & Offer',
+        thMerchant: 'Merchant / Store',
+        thCategoryCity: 'Category & City',
+        thPriceDiscount: 'Price & Student Discount',
+        thStatus: 'Status',
+        thActions: 'Actions',
+        btnView: 'View',
+        btnEdit: 'Edit',
+        emptyTitle: 'No matching services or merchant offers found',
+        emptyDesc: 'Try adjusting your search keywords or resetting the filters.',
+        // Modal
+        modalEditTitle: 'Edit Service Offer',
+        lblServiceTitle: 'Service / Offer Title *',
+        lblCategory: 'Category *',
+        lblPrice: 'Price (₺ TRY) *',
+        lblCity: 'City / District',
+        lblDiscount: 'Student Discount (%)',
+        lblMerchant: 'Merchant / Store Name',
+        lblStatus: 'Publication Status',
+        lblPhoto: 'Image URL',
+        lblDesc: 'Service Description',
+        btnCancel: 'Cancel',
+        btnSave: 'Save Service Offer',
+        footerText: '© 2026 RotaSmart — Services & Merchant Offers Center',
+        loadingOffers: 'Loading merchant offers...',
+        loadError: 'Could not load merchant offers.',
+        saveSuccess: 'Offer updated.',
+        saveError: 'Could not update the offer.',
+        statusSuccess: 'Offer status updated.',
+        statusError: 'Could not update the offer status.',
+        deleteSuccess: 'Offer deleted.',
+        deleteError: 'Could not delete the offer.',
+        deleteConfirm: 'Permanently delete this merchant offer?',
+        confirmStatus: 'Change this offer’s publication status?'
+      }
+    };
+
+    /* =========================================================================
+       2. STATE & API CONNECTION (/api/listings)
+       ========================================================================= */
+    const API_BASE = (typeof RotaSmartApi !== 'undefined' && RotaSmartApi.baseUrl)
+      ? `${RotaSmartApi.baseUrl}/api`
+      : '/api';
+
+    let allPosts = [];
+    let currentViewMode = 'grid';
+    let activeEditLanguage = 'tr';
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+    const categoryAliases = {
+      housing: 'housing', apartment: 'housing', yurt: 'housing',
+      konaklama: 'konaklama', hotel: 'konaklama', accommodation: 'konaklama',
+      egitim: 'egitim', education: 'egitim', university: 'egitim',
+      ulasim: 'ulasim', transport: 'ulasim', flight: 'ulasim',
+      tourism: 'tourism', tour: 'tourism',
+      food: 'food', restaurant: 'food',
+      consulting: 'consulting', legal: 'consulting',
+      is: 'is', jobs: 'is', job: 'is'
+    };
+
+    function normalizeListingCategory(value) {
+      const key = String(value || '').trim().toLowerCase();
+      return categoryAliases[key] || key;
+    }
+
+    function categoryLabel(value) {
+      const keys = {
+        housing: 'categoryHousing',
+        konaklama: 'categoryAccommodation',
+        egitim: 'categoryEducation',
+        ulasim: 'categoryTransport',
+        consulting: 'categoryServices',
+        tourism: 'categoryTours',
+        food: 'categoryFood',
+        is: 'categoryJobs'
+      };
+      const key = keys[normalizeListingCategory(value)];
+      return key ? t(key) : String(value || 'General');
+    }
+
+    function localizedListingValue(post, field) {
+      return post.translations?.[currentLang]?.[field] || post[field] || '';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      populateDynamicFilters();
+      applyFilters();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       4. FETCH & SYNC LISTINGS
+       ========================================================================= */
+    async function listingApi(path, options = {}) {
+      const requestOptions = { ...options, credentials: 'include' };
+      const response = typeof RotaSmartApi !== 'undefined' && RotaSmartApi.fetch
+        ? await RotaSmartApi.fetch(path, requestOptions)
+        : await fetch(`${API_BASE}${path.replace(/^\/api/, '')}`, requestOptions);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || t('loadError'));
+      }
+      return data;
+    }
+
+    async function fetchListings(manualRefresh = false) {
+      const loading = document.getElementById('posts-loading');
+      const errorBox = document.getElementById('posts-load-error');
+      loading.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      try {
+        const data = await listingApi('/api/listings');
+        if (!Array.isArray(data.listings)) throw new Error(t('loadError'));
+        allPosts = data.listings;
+        populateDynamicFilters();
+        applyFilters();
+      } catch (error) {
+        allPosts = [];
+        populateDynamicFilters();
+        applyFilters();
+        const detail = error.message && error.message !== t('loadError') ? ` ${error.message}` : '';
+        errorBox.textContent = `${t('loadError')}${detail}`;
+        errorBox.classList.remove('hidden');
+        if (manualRefresh) showToast(error.message || t('loadError'));
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function populateDynamicFilters() {
+      const authorSelect = document.getElementById('author-filter');
+      const citySelect = document.getElementById('city-filter');
+      const prevAuthor = authorSelect.value || 'all';
+      const prevCity = citySelect.value || 'all';
+
+      const authors = [...new Set(allPosts.map(p => p.authorName).filter(Boolean))].sort();
+      const cities = [...new Set(allPosts.map(p => (p.city || '').split(',')[0].trim()).filter(Boolean))].sort();
+
+      authorSelect.innerHTML = `<option value="all">${t('filterAllAuthors')}</option>`;
+      authors.forEach(a => authorSelect.add(new Option(a, a)));
+      if (authors.includes(prevAuthor)) authorSelect.value = prevAuthor;
+
+      citySelect.innerHTML = `<option value="all">${t('filterAllCities')}</option>`;
+      cities.forEach(c => citySelect.add(new Option(c, c)));
+      if (cities.includes(prevCity)) citySelect.value = prevCity;
+    }
+
+    /* =========================================================================
+       5. KPI ANALYTICS WITH PERCENTAGES
+       ========================================================================= */
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function formatTry(val) {
+      return '₺' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Number(val) || 0);
+    }
+
+    function updateServicesAnalytics() {
+      const total = allPosts.length;
+      const approvedCount = allPosts.filter(p => p.status === 'approved').length;
+      const pendingCount = allPosts.filter(p => p.status === 'pending').length;
+      const suspendedCount = allPosts.filter(p => ['paused', 'suspended'].includes(p.status)).length;
+
+      const discountedList = allPosts.filter(p => (Number(p.studentDiscount) || 0) > 0);
+      const avgDiscount = discountedList.length
+        ? Math.round(discountedList.reduce((s, p) => s + (Number(p.studentDiscount) || 0), 0) / discountedList.length)
+        : 0;
+      const avgPrice = total
+        ? Math.round(allPosts.reduce((s, p) => s + (Number(p.price) || 0), 0) / total)
+        : 0;
+
+      const uniqueMerchants = new Set(allPosts.map(p => p.authorId || p.authorName).filter(Boolean)).size;
+      const uniqueCities = new Set(allPosts.map(p => (p.city || '').split(',')[0].trim()).filter(Boolean)).size;
+      const housingCount = allPosts.filter(p => ['housing', 'konaklama'].includes(normalizeListingCategory(p.category))).length;
+      const otherCatsCount = total - housingCount;
+
+      // Card 1: Total & Live Split
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-approved').textContent = approvedCount;
+      document.getElementById('st-pending').textContent = pendingCount;
+      const appPct = calcPct(approvedCount, total);
+      const penPct = calcPct(pendingCount, total);
+      document.getElementById('st-approved-pct').textContent = `(${appPct})`;
+      document.getElementById('st-pending-pct').textContent = `(${penPct})`;
+      document.getElementById('bar-approved').style.width = total ? appPct : '50%';
+      document.getElementById('bar-pending').style.width = total ? penPct : '50%';
+
+      // Card 2: Student Discounts
+      document.getElementById('st-discounted').textContent = discountedList.length;
+      document.getElementById('st-discounted-pct').textContent = calcPct(discountedList.length, total);
+      document.getElementById('st-avg-discount').textContent = `%${avgDiscount}`;
+      document.getElementById('st-avg-price').textContent = formatTry(avgPrice);
+
+      // Card 3: Merchants & Categories
+      document.getElementById('st-merchants').textContent = uniqueMerchants;
+      document.getElementById('st-housing').textContent = housingCount;
+      document.getElementById('st-housing-pct').textContent = `(${calcPct(housingCount, total)})`;
+      document.getElementById('st-other-cats').textContent = otherCatsCount;
+      document.getElementById('st-other-cats-pct').textContent = `(${calcPct(otherCatsCount, total)})`;
+
+      // Card 4: Suspended & Cities
+      document.getElementById('st-suspended').textContent = suspendedCount;
+      document.getElementById('st-suspended-pct').textContent = calcPct(suspendedCount, total);
+      document.getElementById('st-cities').textContent = uniqueCities;
+      document.getElementById('st-live-ratio').textContent = appPct;
+    }
+
+    /* =========================================================================
+       6. PROFESSIONAL MULTI-FACETED FILTERING & SORTING ENGINE
+       ========================================================================= */
+    function applyFilters() {
+      updateServicesAnalytics();
+
+      const searchInput = document.getElementById('search-input');
+      const search = (searchInput?.value || '').trim().toLowerCase();
+      document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !search);
+
+      const author = document.getElementById('author-filter').value;
+      const cat = document.getElementById('cat-filter').value;
+      const city = document.getElementById('city-filter').value;
+      const status = document.getElementById('status-filter').value;
+      const offerType = document.getElementById('offer-type-filter').value;
+      const minPrice = parseFloat(document.getElementById('min-price-filter').value);
+      const maxPrice = parseFloat(document.getElementById('max-price-filter').value);
+      const sortBy = document.getElementById('sort-filter').value;
+
+      let filtered = allPosts.filter(p => {
+        const haystack = [
+          p.id, p.title, p.authorName, p.city, p.category, p.description,
+          ...Object.values(p.translations || {}).flatMap(translation => [
+            translation.title, translation.description, translation.fullAddress
+          ])
+        ]
+          .filter(Boolean).join(' ').toLowerCase();
+        const matchSearch = !search || haystack.includes(search);
+        const matchAuthor = author === 'all' || p.authorName === author;
+        const matchCat = cat === 'all' || normalizeListingCategory(p.category) === normalizeListingCategory(cat);
+        const matchCity = city === 'all' || [p.city, ...Object.values(p.cityNames || {})]
+          .some(value => String(value || '').toLowerCase().includes(city.toLowerCase()));
+        const matchStatus = status === 'all' || (status === 'paused'
+          ? ['paused', 'suspended'].includes(p.status)
+          : p.status === status);
+
+        const discountVal = Number(p.studentDiscount) || 0;
+        const matchOfferType = offerType === 'all'
+          || (offerType === 'discounted' && discountVal > 0)
+          || (offerType === 'standard' && discountVal <= 0);
+
+        const priceVal = Number(p.price) || 0;
+        const matchMin = isNaN(minPrice) || priceVal >= minPrice;
+        const matchMax = isNaN(maxPrice) || priceVal <= maxPrice;
+
+        return matchSearch && matchAuthor && matchCat && matchCity && matchStatus && matchOfferType && matchMin && matchMax;
+      });
+
+      // Sorting
+      if (sortBy === 'price_asc') {
+        filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+      } else if (sortBy === 'price_desc') {
+        filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else if (sortBy === 'discount_desc') {
+        filtered.sort((a, b) => (Number(b.studentDiscount) || 0) - (Number(a.studentDiscount) || 0));
+      }
+
+      document.getElementById('filteredCountBadge').textContent = filtered.length;
+      renderResults(filtered);
+    }
+
+    function clearSearchInput() {
+      document.getElementById('search-input').value = '';
+      applyFilters();
+    }
+
+    function setActivePill(btn) {
+      document.querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.remove('active', 'text-white');
+        b.classList.add('bg-white/5', 'text-gray-300');
+      });
+      if (btn) {
+        btn.classList.add('active', 'text-white');
+        btn.classList.remove('bg-white/5', 'text-gray-300');
+      }
+    }
+
+    function quickFilterStatus(statusVal, btn) {
+      setActivePill(btn);
+      document.getElementById('status-filter').value = statusVal;
+      document.getElementById('offer-type-filter').value = 'all';
+      applyFilters();
+    }
+
+    function quickFilterDiscount(btn) {
+      setActivePill(btn);
+      document.getElementById('status-filter').value = 'all';
+      document.getElementById('offer-type-filter').value = 'discounted';
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('cat-filter').value = 'all';
+      document.getElementById('author-filter').value = 'all';
+      document.getElementById('city-filter').value = 'all';
+      document.getElementById('status-filter').value = 'all';
+      document.getElementById('offer-type-filter').value = 'all';
+      document.getElementById('min-price-filter').value = '';
+      document.getElementById('max-price-filter').value = '';
+      document.getElementById('sort-filter').value = 'newest';
+      setActivePill(document.querySelector('.pill-btn'));
+      applyFilters();
+    }
+
+    /* =========================================================================
+       7. RENDER GRID & TABLE VIEWS
+       ========================================================================= */
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const gridWrap = document.getElementById('gridViewWrapper');
+      const tableWrap = document.getElementById('tableViewWrapper');
+      const gridBtn = document.getElementById('viewGridBtn');
+      const tableBtn = document.getElementById('viewTableBtn');
+
+      if (mode === 'table') {
+        gridWrap.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        tableBtn.classList.add('bg-purpleAccent', 'text-white');
+        tableBtn.classList.remove('text-gray-400');
+        gridBtn.classList.remove('bg-purpleAccent', 'text-white');
+        gridBtn.classList.add('text-gray-400');
+      } else {
+        tableWrap.classList.add('hidden');
+        gridWrap.classList.remove('hidden');
+        gridBtn.classList.add('bg-purpleAccent', 'text-white');
+        gridBtn.classList.remove('text-gray-400');
+        tableBtn.classList.remove('bg-purpleAccent', 'text-white');
+        tableBtn.classList.add('text-gray-400');
+      }
+      applyFilters();
+    }
+
+    function getStatusStyle(status) {
+      if (status === 'approved') return 'text-emeraldAccent bg-emeraldAccent/15 border-emeraldAccent/35';
+      if (['paused', 'suspended', 'rejected'].includes(status)) return 'text-rose-400 bg-rose-500/15 border-rose-400/35';
+      return 'text-amber-300 bg-amber-500/15 border-amber-400/35';
+    }
+
+    function statusLabel(status) {
+      if (status === 'approved') return t('stApproved');
+      if (status === 'pending') return t('stPending');
+      if (['paused', 'suspended'].includes(status)) return t('stSuspended');
+      if (status === 'rejected') return t('stRejected');
+      return String(status || t('stPending'));
+    }
+
+    function renderResults(data) {
+      const grid = document.getElementById('posts-grid');
+      const tbody = document.getElementById('posts-table-body');
+      const emptyState = document.getElementById('emptyPostsState');
+
+      emptyState.classList.toggle('hidden', data.length > 0);
+      if (!data.length) {
+        grid.innerHTML = '';
+        tbody.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = data.map(p => {
+        const statusColors = getStatusStyle(p.status);
+        const title = localizedListingValue(p, 'title') || '—';
+        const description = localizedListingValue(p, 'description') || '—';
+        const city = p.cityNames?.[currentLang] || p.city || '—';
+        const image = p.photoUrl || p.galleryImages?.[0] || '';
+        const safeImage = /^https:\/\//i.test(image) || /^data:image\/(png|jpeg|webp);base64,/i.test(image)
+          ? image
+          : '';
+        const id = String(p.id || '');
+        const nextStatus = p.status === 'approved' ? 'paused' : 'approved';
+        const statusAction = p.status === 'approved' ? t('btnSuspend') : t('btnApprove');
+        const statusActionStyle = p.status === 'approved'
+          ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500 hover:text-ink border border-amber-400/35'
+          : 'bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink border border-emeraldAccent/35';
+
+        return `
+        <article class="ios-card p-5 rounded-3xl flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="relative w-full h-44 rounded-2xl overflow-hidden border border-white/10 group">
+              ${safeImage
+                ? `<img src="${escapeHtml(safeImage)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                : `<div class="w-full h-full flex items-center justify-center bg-white/5 text-gray-500"><i data-lucide="image-off" class="w-8 h-8"></i></div>`}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25"></div>
+
+              <span class="absolute top-2.5 start-2.5 text-[10px] font-extrabold bg-black/55 backdrop-blur-md px-2 py-1 rounded-xl border border-white/15 text-white">${escapeHtml(categoryLabel(p.category))}</span>
+
+              ${(Number(p.studentDiscount) || 0) > 0
+                ? `<span class="absolute top-2.5 end-2.5 text-[10px] font-black bg-pink-600/90 backdrop-blur-md px-2.5 py-1 rounded-full border border-pink-300/40 text-white shadow">🎓 -${escapeHtml(p.studentDiscount)}%</span>`
+                : ''}
+
+              <span class="absolute bottom-2.5 start-2.5 text-[11px] font-bold text-white/95 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-purpleBright"></i>
+                ${escapeHtml(city)}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase ${statusColors}">${escapeHtml(statusLabel(p.status))}</span>
+              <span class="text-[10px] font-mono text-gray-400">#${escapeHtml(id)}</span>
+            </div>
+
+            <h3 class="font-black text-white text-sm sm:text-base line-clamp-1" title="${escapeHtml(title)}">${escapeHtml(title)}</h3>
+            <p class="text-xs text-gray-300 line-clamp-2 leading-relaxed">${escapeHtml(description)}</p>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-gray-300 flex items-center gap-1.5 truncate max-w-[65%]">
+                <i data-lucide="store" class="w-3.5 h-3.5 text-purpleBright shrink-0"></i>
+                <b class="text-white truncate">${escapeHtml(p.authorName || 'Merchant')}</b>
+              </span>
+              <span class="font-black text-emeraldAccent text-base font-mono">${formatTry(p.price)}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+              <a href="listing-detail.html?id=${encodeURIComponent(id)}" class="py-2 rounded-xl font-extrabold text-center text-lavender bg-purpleAccent/25 hover:bg-purpleAccent hover:text-white border border-purpleBright/35 transition">${escapeHtml(t('btnView'))}</a>
+              <button type="button" data-listing-action="edit" data-listing-id="${escapeHtml(id)}" class="py-2 rounded-xl font-extrabold text-sky-200 bg-sky-500/20 hover:bg-sky-500 hover:text-ink border border-sky-400/35 transition">${escapeHtml(t('btnEdit'))}</button>
+              <button type="button" data-listing-action="status" data-listing-id="${escapeHtml(id)}" data-next-status="${nextStatus}" class="py-2 rounded-xl font-extrabold transition ${statusActionStyle}">
+                ${escapeHtml(statusAction)}
+              </button>
+              <button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(id)}" class="py-2 rounded-xl font-extrabold text-rose-300 bg-rose-500/20 hover:bg-rose-500 hover:text-white border border-rose-400/35 transition">${escapeHtml(t('btnDelete'))}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      tbody.innerHTML = data.map(p => {
+        const statusColors = getStatusStyle(p.status);
+        const title = localizedListingValue(p, 'title') || '—';
+        const city = p.cityNames?.[currentLang] || p.city || '—';
+        const id = String(p.id || '');
+        const nextStatus = p.status === 'approved' ? 'paused' : 'approved';
+        const statusAction = p.status === 'approved' ? t('btnSuspend') : t('btnApprove');
+        return `
+        <tr class="hover:bg-white/[0.04] transition-colors">
+          <td class="p-3.5 max-w-[280px]">
+            <span class="font-extrabold text-white block truncate" title="${escapeHtml(title)}">${escapeHtml(title)}</span>
+            <span class="font-mono text-[10px] text-gray-400">#${escapeHtml(id)}</span>
+          </td>
+          <td class="p-3.5 font-bold text-lavender">${escapeHtml(p.authorName || '-')}</td>
+          <td class="p-3.5">
+            <span class="px-2 py-0.5 rounded bg-purpleAccent/25 text-lavender font-bold text-[10px]">${escapeHtml(categoryLabel(p.category))}</span>
+            <span class="text-gray-300 block mt-0.5 text-[11px]">${escapeHtml(city)}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-mono font-black text-emeraldAccent block">${formatTry(p.price)}</span>
+            ${(Number(p.studentDiscount) || 0) > 0 ? `<span class="text-[10px] font-black text-pink-300">🎓 -${escapeHtml(p.studentDiscount)}%</span>` : ''}
+          </td>
+          <td class="p-3.5"><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full border uppercase ${statusColors}">${escapeHtml(statusLabel(p.status))}</span></td>
+          <td class="p-3.5 text-end">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" data-listing-action="edit" data-listing-id="${escapeHtml(id)}" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-ink font-extrabold transition">${escapeHtml(t('btnEdit'))}</button>
+              <button type="button" data-listing-action="status" data-listing-id="${escapeHtml(id)}" data-next-status="${nextStatus}" class="px-2.5 py-1.5 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink font-extrabold transition">
+                ${escapeHtml(statusAction)}
+              </button>
+              <button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(id)}" class="p-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleListingAction(event) {
+      const button = event.target.closest('button[data-listing-action]');
+      if (!button) return;
+      const { listingAction, listingId, nextStatus } = button.dataset;
+      if (listingAction === 'edit') openEditPostModal(listingId);
+      if (listingAction === 'status') await updateStatus(listingId, nextStatus);
+      if (listingAction === 'delete') await deletePost(listingId);
+    }
+
+    document.getElementById('posts-grid').addEventListener('click', handleListingAction);
+    document.getElementById('posts-table-body').addEventListener('click', handleListingAction);
+
+    /* =========================================================================
+       8. EDIT, STATUS AND DELETE ACTIONS
+       ========================================================================= */
+
+    function openEditPostModal(id) {
+      const post = allPosts.find(p => String(p.id) === String(id));
+      if (!post) return;
+
+      const baseLanguage = ['ar', 'tr', 'en'].includes(post.language) ? post.language : 'tr';
+      activeEditLanguage = post.translations?.[currentLang] ? currentLang : baseLanguage;
+      document.getElementById('edit-post-id').value = post.id;
+      document.getElementById('post-title').value = post.translations?.[activeEditLanguage]?.title || post.title || '';
+      document.getElementById('post-category').value = normalizeListingCategory(post.category) || 'housing';
+      document.getElementById('post-price').value = post.price || 0;
+      document.getElementById('post-city').value = post.city || 'İstanbul';
+      document.getElementById('post-discount').value = post.studentDiscount || 0;
+      document.getElementById('post-author').value = post.authorName || '';
+      document.getElementById('post-status').value = post.status === 'suspended' ? 'paused' : post.status || 'approved';
+      document.getElementById('post-photo').value = post.photoUrl || post.galleryImages?.[0] || '';
+      document.getElementById('post-description').value = post.translations?.[activeEditLanguage]?.description || post.description || '';
+
+      document.getElementById('modal-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-purpleBright"></i> <span>${t('modalEditTitle')}</span>`;
+      document.getElementById('post-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+    }
+
+    async function handleSavePost(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-post-id').value;
+      const post = allPosts.find(item => String(item.id) === String(id));
+      if (!id || !post) {
+        showToast(t('saveError'));
+        return;
+      }
+
+      const primaryLanguage = ['ar', 'tr', 'en'].includes(post.language) ? post.language : 'tr';
+      const editedTranslation = {
+        ...(post.translations?.[activeEditLanguage] || {}),
+        title: document.getElementById('post-title').value.trim(),
+        description: document.getElementById('post-description').value.trim()
+      };
+      const translations = { ...(post.translations || {}), [activeEditLanguage]: editedTranslation };
+      const baseTranslation = translations[primaryLanguage] || {};
+      translations[primaryLanguage] = {
+        ...baseTranslation,
+        title: baseTranslation.title || post.title || '',
+        description: baseTranslation.description || post.description || '',
+        fullAddress: baseTranslation.fullAddress || post.fullAddress || '',
+        amenities: Array.isArray(baseTranslation.amenities) ? baseTranslation.amenities : post.amenities || []
+      };
+      const targetLanguages = [...new Set([
+        ...(Array.isArray(post.targetLanguages) ? post.targetLanguages : Object.keys(post.translations || {})),
+        primaryLanguage,
+        activeEditLanguage
+      ])].filter(language => ['ar', 'tr', 'en'].includes(language));
+      const primaryTranslation = translations[primaryLanguage] || {};
+      const photoUrl = document.getElementById('post-photo').value.trim();
+      const galleryImages = [...new Set([
+        ...(post.galleryImages || []).filter(image => image !== post.photoUrl && image !== photoUrl),
+        ...(photoUrl ? [photoUrl] : [])
+      ])];
+      const city = document.getElementById('post-city').value.trim() || post.city || '';
+      const payload = {
+        ...post,
+        title: primaryTranslation.title || post.title || editedTranslation.title,
+        description: primaryTranslation.description || post.description || editedTranslation.description,
+        language: primaryLanguage,
+        targetLanguages,
+        translations,
+        category: document.getElementById('post-category').value,
+        price: Number(document.getElementById('post-price').value),
+        currency: post.currency || 'TRY',
+        priceUnit: post.priceUnit || 'fixed',
+        city,
+        cityNames: city === post.city ? post.cityNames || {} : { [primaryLanguage]: city },
+        country: post.country || '',
+        countryNames: post.countryNames || {},
+        studentDiscount: Number(document.getElementById('post-discount').value) || 0,
+        authorName: document.getElementById('post-author').value.trim() || post.authorName || '',
+        status: document.getElementById('post-status').value,
+        photoUrl,
+        galleryImages,
+        district: post.district || '',
+        fullAddress: primaryTranslation.fullAddress || post.fullAddress || '',
+        phone: post.phone || '',
+        locationCoordinates: post.locationCoordinates || null,
+        amenities: primaryTranslation.amenities || post.amenities || [],
+        attributes: post.attributes || {}
+      };
+      const saveButton = document.querySelector('#post-modal button[type="submit"]');
+      if (saveButton) saveButton.disabled = true;
+      try {
+        await listingApi(`/api/listings/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        closePostModal();
+        await fetchListings();
+        showToast(t('saveSuccess'));
+      } catch (error) {
+        showToast(`${t('saveError')} ${error.message}`);
+      } finally {
+        if (saveButton) saveButton.disabled = false;
+      }
+    }
+
+    async function updateStatus(id, status) {
+      if (!window.confirm(t('confirmStatus'))) return;
+      try {
+        await listingApi(`/api/listings/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        await fetchListings();
+        showToast(t('statusSuccess'));
+      } catch (error) {
+        showToast(`${t('statusError')} ${error.message}`);
+      }
+    }
+
+    async function deletePost(id) {
+      if (!window.confirm(t('deleteConfirm'))) return;
+      try {
+        await listingApi(`/api/listings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await fetchListings();
+        showToast(t('deleteSuccess'));
+      } catch (error) {
+        showToast(`${t('deleteError')} ${error.message}`);
+      }
+    }
+
+    /* =========================================================================
+       9. CSV EXPORT
+       ========================================================================= */
+    function exportServicesToCSV() {
+      let csv = 'ID,Title,Category,Merchant,City,PriceTRY,StudentDiscountPct,Status\n';
+      allPosts.forEach(p => {
+        csv += `"${p.id}","${(p.title || '').replace(/"/g, '""')}","${p.category || ''}","${p.authorName || ''}","${p.city || ''}","${p.price || 0}","${p.studentDiscount || 0}","${p.status || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_merchant_services_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden');
+      clearTimeout(window.postsToastTimer);
+      window.postsToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      fetchListings();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0D0E17">
+  <title data-i18n="pageTitle">RotaSmart | Giriş Yap ve Kayıt Ol</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <!-- Google Fonts: Cairo for Arabic, Plus Jakarta Sans for EN/TR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0D0E17',
+            inkCard: '#161826',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0D0E17;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================
+       1. SEAMLESS ENTRY UNVEIL & PORTAL EXIT TRANSITION
+       ========================================================= */
+    #entryVeil {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    #entryVeil.unveiled {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+    }
+
+    #portalCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #portalCurtain.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    #portalCircle {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 60px rgba(151, 113, 240, 0.65);
+    }
+
+    #portalCurtain.active #portalCircle {
+      transform: translate(-50%, -50%) scale(160);
+    }
+
+    #portalContent {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      transition: opacity 0.32s ease 0.16s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s;
+    }
+
+    #portalCurtain.active #portalContent {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes logoPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .portal-logo-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 1.65rem;
+      border: 2px solid rgba(216, 203, 255, 0.65);
+      animation: logoPulseRing 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* =========================================================
+       2. CINEMATIC AURORA + PARTICLE CANVAS + LIVING CITY SCENE
+       ========================================================= */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #1c1836 0%, #0D0E17 70%);
+    }
+
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    #cursorSpotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.16) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .aurora-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 80%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 680px;
+      height: 680px;
+      top: -220px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(121, 86, 216, 0.34) 0%, rgba(121, 86, 216, 0) 70%);
+      animation: orbitFloat1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      top: 38%;
+      left: -180px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+      animation: orbitFloat2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 550px;
+      height: 550px;
+      bottom: -160px;
+      right: 12%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.24) 0%, rgba(151, 113, 240, 0) 70%);
+      animation: orbitFloat3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbitFloat1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-90px, 70px, 0) scale(1.12); }
+    }
+    @keyframes orbitFloat2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(110px, -60px, 0) scale(1.15); }
+    }
+    @keyframes orbitFloat3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-70px, -80px, 0) scale(1.08); }
+    }
+
+    /* Full-Viewport Living Travel & City Scenery Layer */
+    .bg-motion-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .route-dash {
+      stroke-dasharray: 8 8;
+      animation: dashFlow 22s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -400; }
+    }
+
+    .plane-runner-bg {
+      offset-path: path("M -60,260 Q 380,60 760,180 T 1560,110");
+      offset-rotate: auto;
+      animation: flyAcrossBg 14s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      will-change: offset-distance;
+    }
+    @keyframes flyAcrossBg {
+      0% { offset-distance: 0%; opacity: 0; }
+      8% { opacity: 0.95; }
+      92% { opacity: 0.95; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+
+    .pin-pulse {
+      animation: pinRipple 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      transform-origin: center;
+    }
+    @keyframes pinRipple {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    .bg-road-vehicle-1 {
+      position: absolute;
+      bottom: 46px;
+      left: -140px;
+      animation: driveRoadBg1 12s linear infinite;
+      will-change: transform;
+      opacity: 0.78;
+    }
+    @keyframes driveRoadBg1 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 280px)); }
+    }
+
+    .bg-road-vehicle-2 {
+      position: absolute;
+      bottom: 46px;
+      right: -140px;
+      animation: driveRoadBg2 16s linear infinite;
+      animation-delay: 4s;
+      will-change: transform;
+      opacity: 0.72;
+    }
+    @keyframes driveRoadBg2 {
+      0% { transform: translateX(0) scaleX(-1); }
+      100% { transform: translateX(calc(-100vw - 280px)) scaleX(-1); }
+    }
+
+    .bg-float-pill-1 { animation: gentleBgFloat 5.2s ease-in-out infinite; }
+    .bg-float-pill-2 { animation: gentleBgFloat 6.1s ease-in-out infinite 1.6s; }
+    @keyframes gentleBgFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* =========================================================
+       3. GLASS SURFACES & INTERACTIVE CARD SPOTLIGHT
+       ========================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(34, 32, 49, 0.65), rgba(49, 38, 76, 0.45) 50%, rgba(22, 23, 34, 0.78));
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .auth-card-spotlight {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .auth-card-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(151, 113, 240, 0.18), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .auth-card-spotlight:hover::before {
+      opacity: 1;
+    }
+
+    @keyframes cardModePulse {
+      0% { box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42); }
+      45% { box-shadow: 0 22px 58px rgba(121, 86, 216, 0.38), 0 0 28px rgba(151, 113, 240, 0.25); }
+      100% { box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42); }
+    }
+    .card-mode-pulse {
+      animation: cardModePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       4. LIVE TYPING & DELETING MICRO-INTERACTIONS IN INPUTS
+       ========================================================= */
+    .ios-input-field {
+      position: relative;
+      overflow: hidden;
+      background: rgba(18, 19, 30, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-input-field:focus-within {
+      background: rgba(20, 21, 34, 0.96);
+      border-color: rgba(151, 113, 240, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.26), 0 8px 22px rgba(121, 86, 216, 0.18);
+      transform: translateY(-1.5px);
+    }
+
+    .ios-input-field::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #7956D8, #D8CBFF, #10B981);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      pointer-events: none;
+    }
+    .ios-input-field:focus-within::after {
+      transform: scaleX(1);
+    }
+
+    .field-icon {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease;
+    }
+    .ios-input-field:focus-within .field-icon {
+      color: #ffffff;
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 6px rgba(151, 113, 240, 0.7));
+    }
+
+    @keyframes keystrokeInsert {
+      0% { transform: translateY(-1.5px) scale(1); }
+      45% { transform: translateY(-2px) scale(1.008); border-color: rgba(16, 185, 129, 0.75); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), 0 8px 24px rgba(121, 86, 216, 0.24); }
+      100% { transform: translateY(-1.5px) scale(1); }
+    }
+    @keyframes iconKeyPop {
+      0% { transform: scale(1.12) rotate(0deg); }
+      45% { transform: scale(1.3) rotate(-10deg); color: #10B981; }
+      100% { transform: scale(1.12) rotate(0deg); }
+    }
+
+    .ios-input-field.is-typing {
+      animation: keystrokeInsert 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-input-field.is-typing .field-icon {
+      animation: iconKeyPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes keystrokeDelete {
+      0% { transform: translateX(0) translateY(-1.5px); }
+      25% { transform: translateX(-3px) translateY(-1.5px); border-color: rgba(244, 63, 94, 0.7); box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15); }
+      65% { transform: translateX(2px) translateY(-1.5px); }
+      100% { transform: translateX(0) translateY(-1.5px); }
+    }
+    @keyframes iconDeleteShake {
+      0% { transform: scale(1.12) rotate(0deg); }
+      35% { transform: scale(0.92) rotate(12deg); color: #fb7185; }
+      100% { transform: scale(1.12) rotate(0deg); }
+    }
+
+    .ios-input-field.is-deleting {
+      animation: keystrokeDelete 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-input-field.is-deleting .field-icon {
+      animation: iconDeleteShake 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       5. LIQUID SLIDING SEGMENTED CONTROLS (TABS & ROLES)
+       ========================================================= */
+    .segmented-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      padding: 4px;
+      background: rgba(11, 12, 20, 0.55);
+      border-radius: 1rem;
+      border: 1px solid rgba(216, 203, 255, 0.14);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .segmented-glider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 0.78rem;
+      background: linear-gradient(135deg, #6E48D3 0%, #9771F0 100%);
+      box-shadow: 0 6px 18px rgba(121, 86, 216, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background 0.35s ease,
+                  box-shadow 0.35s ease;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    html[dir="rtl"] .segmented-glider {
+      left: auto;
+      right: 4px;
+    }
+    .segmented-track[data-active-index="1"] .segmented-glider {
+      transform: translateX(100%);
+    }
+    html[dir="rtl"] .segmented-track[data-active-index="1"] .segmented-glider {
+      transform: translateX(-100%);
+    }
+
+    #roleTrack[data-active-index="1"] .segmented-glider {
+      background: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .segmented-btn {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      transition: color 0.25s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .segmented-btn:active {
+      transform: scale(0.95);
+    }
+    .segmented-btn .role-icon {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+    }
+    .segmented-btn[aria-selected="true"] .role-icon {
+      transform: scale(1.18) rotate(-6deg);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       6. SMOOTH ACCORDION & STAGGERED CASCADE FOR REGISTER FIELDS
+       ========================================================= */
+    .register-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease;
+    }
+    .register-drawer.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .register-drawer-inner {
+      overflow: hidden;
+    }
+
+    .cascade-item {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .register-drawer.is-open .cascade-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .register-drawer.is-open .c-1 { transition-delay: 0.05s; }
+    .register-drawer.is-open .c-2 { transition-delay: 0.11s; }
+    .register-drawer.is-open .c-3 { transition-delay: 0.17s; }
+
+    /* =========================================================
+       7. INTERACTIVE ICONS, REMEMBER ME & FORGOT PASSWORD
+       ========================================================= */
+    .interactive-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.65rem;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+    }
+    .interactive-icon-btn:hover {
+      transform: scale(1.14);
+      background-color: rgba(151, 113, 240, 0.18);
+      color: #ffffff;
+    }
+    .interactive-icon-btn:active {
+      transform: scale(0.86) rotate(-8deg);
+    }
+
+    @keyframes iconSpinPop {
+      0% { transform: scale(0.75) rotate(-25deg); opacity: 0.5; }
+      60% { transform: scale(1.22) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .icon-pop-trigger {
+      animation: iconSpinPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .feat-icon-badge {
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .feat-row:hover .feat-icon-badge {
+      transform: scale(1.12) rotate(-5deg);
+      border-color: rgba(216, 203, 255, 0.65);
+      box-shadow: 0 0 18px rgba(151, 113, 240, 0.4);
+    }
+    .feat-row:active .feat-icon-badge {
+      transform: scale(0.92);
+    }
+
+    .custom-checkbox {
+      padding: 3px 6px;
+      margin-left: -6px;
+      border-radius: 0.65rem;
+      transition: background-color 0.2s ease;
+    }
+    .custom-checkbox:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .checkmark {
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .custom-checkbox:active .checkmark {
+      transform: scale(0.84);
+    }
+
+    .custom-checkbox input:checked ~ .checkmark {
+      background: linear-gradient(135deg, #7956D8, #10B981);
+      border-color: #D8CBFF;
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(121, 86, 216, 0.55);
+    }
+
+    @keyframes checkRingBurst {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .custom-checkbox input:checked ~ .checkmark::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 6px;
+      border: 1.5px solid #10B981;
+      animation: checkRingBurst 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1.5px;
+      width: 4.5px;
+      height: 8.5px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      opacity: 0;
+      transform: rotate(45deg) scale(0.3);
+      transition: opacity 0.18s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .custom-checkbox input:checked ~ .checkmark:after {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+
+    .custom-checkbox input:checked ~ .remember-text {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(216, 203, 255, 0.35);
+    }
+
+    .forgot-link-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 0.65rem;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .forgot-link-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 8px;
+      right: 8px;
+      height: 1.5px;
+      background: linear-gradient(90deg, #9771F0, #10B981);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[dir="rtl"] .forgot-link-btn::after {
+      transform-origin: left;
+    }
+    .forgot-link-btn:hover {
+      color: #ffffff;
+      background-color: rgba(121, 86, 216, 0.16);
+      transform: translateY(-1px);
+    }
+    .forgot-link-btn:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    html[dir="rtl"] .forgot-link-btn:hover::after {
+      transform-origin: right;
+    }
+    .forgot-link-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* =========================================================
+       8. CINEMATIC CLICK RIPPLE & LUXE BUTTONS
+       ========================================================= */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .click-ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(216, 203, 255, 0.25) 55%, transparent 75%);
+      transform: scale(0);
+      animation: cinemaRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes cinemaRipple {
+      0% { transform: scale(0); opacity: 0.9; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+
+    .btn-luxe {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6E48D3 0%, #8E65F2 50%, #7956D8 100%);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 10px 26px rgba(121, 86, 216, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-position 0.4s ease;
+      will-change: transform;
+    }
+
+    .btn-luxe::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-luxe:hover {
+      background-position: 100% 50%;
+      transform: translateY(-2.5px) scale(1.012);
+      box-shadow: 0 16px 36px rgba(138, 99, 242, 0.62), 0 0 22px rgba(16, 185, 129, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-luxe:hover::before {
+      transform: translateX(130%);
+    }
+
+    .btn-luxe:active {
+      transform: translateY(0) scale(0.95);
+    }
+
+    .btn-glass-pill {
+      position: relative;
+      overflow: hidden;
+      background: rgba(28, 27, 43, 0.72);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-glass-pill:hover {
+      background: rgba(121, 86, 216, 0.24);
+      border-color: rgba(216, 203, 255, 0.55);
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 20px rgba(121, 86, 216, 0.28);
+    }
+    .btn-glass-pill:active,
+    .btn-glass-pill.menu-active {
+      transform: scale(0.95);
+      border-color: #9771F0;
+      background: rgba(121, 86, 216, 0.3);
+    }
+
+    .social-btn {
+      position: relative;
+      overflow: hidden;
+      background: rgba(18, 19, 30, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.2);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .social-btn:hover {
+      background: rgba(121, 86, 216, 0.22);
+      border-color: rgba(216, 203, 255, 0.58);
+      transform: translateY(-2.5px);
+      box-shadow: 0 10px 22px rgba(121, 86, 216, 0.28);
+    }
+    .social-btn:hover svg {
+      transform: scale(1.16);
+    }
+    .social-btn svg {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .social-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Language Dropdown */
+    #languageMenu {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.93);
+      transform-origin: top right;
+      pointer-events: none;
+      background: rgba(20, 19, 34, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(121, 86, 216, 0.25);
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[dir="rtl"] #languageMenu {
+      transform-origin: top left;
+    }
+    #languageMenu.menu-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .lang-option-item {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    #languageMenu.menu-open .lang-option-item:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.03s; }
+    #languageMenu.menu-open .lang-option-item:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.07s; }
+    #languageMenu.menu-open .lang-option-item:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.11s; }
+
+    .lang-option-item[aria-pressed="true"] {
+      background: linear-gradient(90deg, rgba(121, 86, 216, 0.3), rgba(16, 185, 129, 0.14));
+      border-color: rgba(216, 203, 255, 0.42);
+    }
+    .lang-option-item[aria-pressed="true"] .lang-check-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes stageReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-enter {
+      opacity: 0;
+      animation: stageReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .s-1 { animation-delay: 0.08s; }
+    .s-2 { animation-delay: 0.16s; }
+
+    /* Forgot Password Modal 3D Spring Entrance */
+    #forgot-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #forgot-modal.modal-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #forgot-modal .modal-box {
+      transform: scale(0.88) translateY(20px);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+    }
+    #forgot-modal.modal-open .modal-box {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .lang-fade [data-i18n] {
+      opacity: 0.25;
+      transition: opacity 0.12s ease;
+    }
+    [data-i18n] {
+      transition: opacity 0.2s ease;
+    }
+
+    :focus-visible { outline: 2px solid #d8cbff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      .stage-enter { opacity: 1 !important; transform: none !important; }
+      #entryVeil, #cursorSpotlight, #ambientCanvas, .bg-motion-stage { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-purpleBright selection:text-white">
+
+  <!-- SEAMLESS ENTRY UNVEIL -->
+  <div id="entryVeil" aria-hidden="true">
+    <div class="text-center">
+      <div class="relative mx-auto mb-4 w-16 h-16 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8"></i>
+      </div>
+      <div class="text-2xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENARIO PORTAL TRANSITION WITH OFFICIAL ROTASMART LOGO -->
+  <div id="portalCurtain" aria-hidden="true">
+    <div id="portalCircle"></div>
+    <div id="portalContent" class="px-6">
+      <div class="relative mx-auto mb-5 w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8 sm:w-10 sm:h-10 animate-spin" style="animation-duration: 5s;"></i>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+      <p id="portalMessage" class="mt-2.5 text-xs sm:text-sm font-semibold text-lavender/90">
+        Ana sayfaya dönülüyor...
+      </p>
+    </div>
+  </div>
+
+  <!-- AMBIENT PARTICLE CONSTELLATION CANVAS -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- AMBIENT MOUSE CURSOR LIGHT -->
+  <div id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- LIGHTWEIGHT ANIMATED AURORA BACKGROUND -->
+  <div class="aurora-bg">
+    <div class="aurora-grid"></div>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- CINEMATIC BACKGROUND TRAVEL & SMART CITY MOTION LAYER -->
+  <div class="bg-motion-stage" dir="ltr" aria-hidden="true">
+    <!-- Subtle Floating Status Pills -->
+    <div class="bg-float-pill-1 hidden md:flex items-center gap-2 rounded-full bg-[#19182e]/70 border border-purpleBright/25 px-3.5 py-1.5 text-[11px] font-bold text-lavender/80 backdrop-blur-md fixed top-28 left-8">
+      <span class="w-2 h-2 rounded-full bg-emeraldAccent animate-ping"></span>
+      <span>Global Escrow Network</span>
+    </div>
+    <div class="bg-float-pill-2 hidden md:flex items-center gap-2 rounded-full bg-[#19182e]/70 border border-emeraldAccent/25 px-3.5 py-1.5 text-[11px] font-bold text-emeraldAccent/85 backdrop-blur-md fixed top-36 right-10">
+      <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+      <span>Smart Mobility & Stays</span>
+    </div>
+
+    <!-- Animated SVG Sky Route, Airplane, GPS Pins & City Silhouette -->
+    <svg class="w-full h-full opacity-75" viewBox="0 0 1440 800" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bgRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7956D8" stop-opacity="0.12" />
+          <stop offset="50%" stop-color="#D8CBFF" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#10B981" stop-opacity="0.6" />
+        </linearGradient>
+        <linearGradient id="bgSkylineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7956D8" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#0D0E17" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+
+      <!-- Distant City Skyline along Bottom -->
+      <path d="M0,745 L0,695 L55,695 L55,655 L105,655 L105,705 L165,705 L165,630 L225,630 L225,688 L290,688 L290,645 L350,645 L350,710 L430,710 L430,618 L495,618 L495,682 L560,682 L560,660 L630,660 L630,708 L720,708 L720,628 L785,628 L785,690 L855,690 L855,648 L920,648 L920,702 L1010,702 L1010,622 L1080,622 L1080,678 L1145,678 L1145,652 L1215,652 L1215,705 L1300,705 L1300,636 L1375,636 L1375,688 L1440,688 L1440,745 Z" fill="url(#bgSkylineGrad)" />
+
+      <!-- Glowing Curved Air Route -->
+      <path d="M -60,260 Q 380,60 760,180 T 1560,110" fill="none" stroke="url(#bgRouteGrad)" stroke-width="2" class="route-dash" />
+
+      <!-- Pulsing GPS Nodes -->
+      <g transform="translate(260, 165)">
+        <circle r="11" fill="#9771F0" class="pin-pulse" />
+        <circle r="4.5" fill="#D8CBFF" />
+      </g>
+      <g transform="translate(760, 180)">
+        <circle r="12" fill="#10B981" class="pin-pulse" style="animation-delay: 0.9s;" />
+        <circle r="5" fill="#10B981" />
+      </g>
+      <g transform="translate(1190, 152)">
+        <circle r="11" fill="#9771F0" class="pin-pulse" style="animation-delay: 1.7s;" />
+        <circle r="4.5" fill="#D8CBFF" />
+      </g>
+
+      <!-- Flying Airplane -->
+      <g class="plane-runner-bg">
+        <circle r="16" fill="#9771F0" opacity="0.22" />
+        <path d="M-11,-3.5 L4.5,-3.5 L11,0 L4.5,3.5 L-11,3.5 L-7.5,0 Z M-3.5,-3.5 L-7.5,-11 L-2,-11 L3.5,-3.5 Z M-3.5,3.5 L-7.5,11 L-2,11 L3.5,3.5 Z" fill="#ffffff" />
+      </g>
+
+      <!-- Bottom Glowing Highway -->
+      <line x1="0" y1="745" x2="1440" y2="745" stroke="rgba(216,203,255,0.16)" stroke-width="2" />
+      <line x1="0" y1="752" x2="1440" y2="752" stroke="#9771F0" stroke-opacity="0.35" stroke-width="1.5" class="route-dash" />
+    </svg>
+
+    <!-- Moving VIP Shuttle Vehicle 1 (Left to Right) -->
+    <div class="bg-road-vehicle-1 flex items-center gap-1.5">
+      <div class="h-1.5 w-12 rounded-full bg-gradient-to-r from-transparent to-purpleBright/65"></div>
+      <div class="flex items-center justify-center w-8 h-6 rounded-lg bg-gradient-to-r from-purpleAccent to-purpleBright text-white shadow-[0_0_16px_rgba(151,113,240,0.8)] border border-white/25">
+        <i data-lucide="car-front" class="w-4 h-4"></i>
+      </div>
+      <div class="h-2 w-9 rounded-r-full bg-gradient-to-r from-amber-200/75 to-transparent blur-[1px]"></div>
+    </div>
+
+    <!-- Moving Express Shuttle Vehicle 2 (Right to Left) -->
+    <div class="bg-road-vehicle-2 flex items-center gap-1.5">
+      <div class="h-1.5 w-10 rounded-full bg-gradient-to-r from-transparent to-emeraldAccent/65"></div>
+      <div class="flex items-center justify-center w-7 h-5 rounded-lg bg-emeraldAccent text-ink shadow-[0_0_14px_rgba(16,185,129,0.75)]">
+        <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-6">
+
+    <!-- FLOATING HEADER / TOP NAVIGATION BAR -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#0f101a]/85">
+      <a href="Home.html" class="portal-trigger flex items-center gap-2.5 sm:gap-3 group shrink-0" aria-label="RotaSmart">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base sm:text-2xl font-black tracking-tight text-white leading-none">
+            Rota<span class="text-lavender">Smart</span>
+          </span>
+          <span class="hidden sm:block text-[10px] sm:text-xs font-bold text-lavender/90 uppercase tracking-wider mt-0.5" data-i18n="brandTag">Akıllı Seyahat, Yaşam ve Ticaret Ağı</span>
+        </div>
+      </a>
+
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <a href="Home.html" class="portal-trigger btn-glass-pill ripple-host inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold text-lavender hover:text-white group">
+          <i data-lucide="home" class="h-4 w-4 text-purpleBright transition-transform duration-200 group-hover:scale-110"></i>
+          <span class="hidden sm:inline" data-i18n="homeLink">Ana Sayfa</span>
+        </a>
+
+        <div id="languageControl" class="relative">
+          <button id="languageMenuButton" type="button" class="btn-glass-pill ripple-host inline-flex items-center gap-2 rounded-xl sm:rounded-2xl px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-lavender" aria-label="Choose language" data-i18n-aria-label="languageLabel" aria-expanded="false" aria-controls="languageMenu" onclick="toggleLanguageMenu()">
+            <i id="langGlobeIcon" data-lucide="globe" class="h-4 w-4 text-purpleBright transition-transform duration-300" aria-hidden="true"></i>
+            <span id="currentLanguageLabel" class="text-white tracking-wide">TR</span>
+            <i id="langChevron" data-lucide="chevron-down" class="h-3.5 w-3.5 text-white/70 transition-transform duration-200" aria-hidden="true"></i>
+          </button>
+
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[80] mt-2 min-w-44 rounded-2xl border border-purpleBright/40 p-1.5" role="group" aria-label="Language options">
+            <button type="button" data-lang-choice="tr" class="lang-option-item ripple-host flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('tr')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-purpleAccent/30 text-[10px] font-black text-lavender">TR</span>
+                <span>Türkçe</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+
+            <button type="button" data-lang-choice="ar" class="lang-option-item ripple-host mt-1 flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('ar')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-emeraldAccent/20 text-[10px] font-black text-emeraldAccent">ع</span>
+                <span>العربية</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+
+            <button type="button" data-lang-choice="en" class="lang-option-item ripple-host mt-1 flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('en')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-500/20 text-[10px] font-black text-blue-300">EN</span>
+                <span>English</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Section -->
+    <main class="my-auto py-4 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-5xl mx-auto w-full">
+      
+      <!-- Left Side Highlights -->
+      <div class="stage-enter s-1 hidden lg:flex lg:col-span-5 flex-col gap-6 text-left rtl:text-right">
+        <div class="space-y-3">
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-lavender bg-purpleAccent/25 px-3.5 py-1 rounded-full border border-purpleBright/35" data-i18n="badgeText">Hoş Geldiniz</span>
+          <h1 class="text-4xl lg:text-5xl font-black text-white leading-tight" data-i18n="leftHeadline">
+            Yolculuğunuz <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">burada başlıyor.</span>
+          </h1>
+          <p class="text-sm text-gray-300 leading-relaxed" data-i18n="leftSubline">
+            Gezi planlarınızı, konaklama, iş fırsatları ve işletme hizmetlerinizi tek bir panelden yönetin.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="feat-row ripple-host rounded-2xl p-1.5 -mx-1.5 flex items-center gap-3 text-sm text-white/90 select-none">
+            <div class="feat-icon-badge w-9 h-9 rounded-2xl bg-purpleAccent/25 border border-purpleBright/30 flex items-center justify-center text-lavender shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <span data-i18n="feat1">Güvenli ve doğrulanmış kimlik doğrulama</span>
+          </div>
+          <div class="feat-row ripple-host rounded-2xl p-1.5 -mx-1.5 flex items-center gap-3 text-sm text-white/90 select-none">
+            <div class="feat-icon-badge w-9 h-9 rounded-2xl bg-purpleAccent/25 border border-purpleBright/30 flex items-center justify-center text-lavender shrink-0">
+              <i data-lucide="store" class="w-4 h-4"></i>
+            </div>
+            <span data-i18n="feat2">Özel İşletme ve Satıcı hesapları</span>
+          </div>
+          <div class="feat-row ripple-host rounded-2xl p-1.5 -mx-1.5 flex items-center gap-3 text-sm text-white/90 select-none">
+            <div class="feat-icon-badge w-9 h-9 rounded-2xl bg-purpleAccent/25 border border-purpleBright/30 flex items-center justify-center text-lavender shrink-0">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </div>
+            <span data-i18n="feat3">Tek tıkla hızlı sosyal medya ile giriş</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Auth Glass Card -->
+      <div class="stage-enter s-2 lg:col-span-7 w-full max-w-md mx-auto">
+        <div id="authCard" class="ios-glass auth-card-spotlight p-6 sm:p-8 rounded-[2rem] shadow-2xl relative space-y-5 border border-purpleAccent/40">
+          
+          <!-- LIQUID SLIDING MODE TABS (Sign In / Create Account) -->
+          <div id="modeTrack" class="segmented-track" data-active-index="0" role="tablist">
+            <div class="segmented-glider"></div>
+            <button type="button" id="tab-signin" role="tab" aria-selected="true" onclick="switchAuthMode('signin')" class="segmented-btn ripple-host py-2.5 text-xs sm:text-sm font-extrabold rounded-xl text-white" data-i18n="tabSignIn">
+              Giriş Yap
+            </button>
+            <button type="button" id="tab-register" role="tab" aria-selected="false" onclick="switchAuthMode('register')" class="segmented-btn ripple-host py-2.5 text-xs sm:text-sm font-extrabold rounded-xl text-white/65 hover:text-white" data-i18n="tabRegister">
+              Hesap Oluştur
+            </button>
+          </div>
+
+          <!-- Auth Form -->
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+
+            <!-- SMOOTH ACCORDION DRAWER FOR REGISTER-ONLY TOP FIELDS -->
+            <div id="registerTopDrawer" class="register-drawer">
+              <div class="register-drawer-inner space-y-4">
+                
+                <!-- Liquid Sliding User Role Selector -->
+                <div class="cascade-item c-1 space-y-1.5 pt-1">
+                  <label class="block text-xs font-bold text-lavender/90" data-i18n="accountTypeLabel">Hesap Türü</label>
+                  <div id="roleTrack" class="segmented-track" data-active-index="0" role="radiogroup">
+                    <div class="segmented-glider"></div>
+                    <button type="button" id="role-user" role="radio" aria-selected="true" onclick="setRole('user')" class="segmented-btn ripple-host py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold text-white">
+                      <i data-lucide="user" class="role-icon w-3.5 h-3.5 text-lavender"></i>
+                      <span data-i18n="roleUser">Gezgin / Kullanıcı</span>
+                    </button>
+                    <button type="button" id="role-seller" role="radio" aria-selected="false" onclick="setRole('seller')" class="segmented-btn ripple-host py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold text-white/65 hover:text-white">
+                      <i data-lucide="store" class="role-icon w-3.5 h-3.5 text-lavender"></i>
+                      <span data-i18n="roleSeller">İşletme / Satıcı</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Username Field -->
+                <div class="cascade-item c-2 space-y-1">
+                  <label for="username" class="block text-xs font-bold text-white" data-i18n="usernameLabel">Ad Soyad / Kullanıcı Adı</label>
+                  <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+                    <i data-lucide="user" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+                    <input type="text" id="username" data-i18n-placeholder="usernamePlaceholder" placeholder="Adınız Soyadınız" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+                  </div>
+                </div>
+
+                <!-- Phone Field -->
+                <div class="cascade-item c-3 space-y-1">
+                  <label for="phone" class="block text-xs font-bold text-white" data-i18n="phoneLabel">Telefon Numarası</label>
+                  <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+                    <i data-lucide="phone" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+                    <input type="tel" id="phone" dir="ltr" placeholder="+90 5xx xxx xx xx" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Email Field (Always Visible) -->
+            <div class="space-y-1">
+              <label for="email" class="block text-xs font-bold text-white" data-i18n="emailLabel">E-posta Adresi</label>
+              <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+                <i data-lucide="mail" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+                <input type="email" id="email" required dir="ltr" placeholder="name@example.com" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Password Field (Always Visible) -->
+            <div class="space-y-1">
+              <label for="password" class="block text-xs font-bold text-white" data-i18n="passwordLabel">Şifre</label>
+              <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+                <i data-lucide="lock" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+                <input type="password" id="password" required dir="ltr" placeholder="••••••••" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+                <button type="button" onclick="togglePasswordVisibility('password', this)" class="interactive-icon-btn ripple-host p-1.5 text-white/60 hover:text-white" aria-label="Toggle password">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- SMOOTH ACCORDION DRAWER FOR CONFIRM PASSWORD -->
+            <div id="registerBottomDrawer" class="register-drawer">
+              <div class="register-drawer-inner">
+                <div class="cascade-item c-3 space-y-1 pt-0.5">
+                  <label for="confirm-password" class="block text-xs font-bold text-white" data-i18n="confirmPasswordLabel">Şifreyi Doğrula</label>
+                  <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+                    <i data-lucide="shield-check" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+                    <input type="password" id="confirm-password" dir="ltr" placeholder="••••••••" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+                    <button type="button" onclick="togglePasswordVisibility('confirm-password', this)" class="interactive-icon-btn ripple-host p-1.5 text-white/60 hover:text-white" aria-label="Toggle confirm password">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Options Row (Sign In Mode Only) -->
+            <div id="options-row" class="flex items-center justify-between text-xs pt-1 transition-all duration-300">
+              <label class="custom-checkbox ripple-host flex items-center gap-2 cursor-pointer relative select-none">
+                <input type="checkbox" id="remember-me" class="sr-only">
+                <span class="checkmark w-4 h-4 rounded border border-lavender/40 bg-black/25 shrink-0"></span>
+                <span class="remember-text text-gray-300 transition-colors duration-200" data-i18n="rememberMe">Beni hatırla (30 gün)</span>
+              </label>
+
+              <button type="button" onclick="openForgotModal()" class="forgot-link-btn ripple-host text-lavender font-bold" data-i18n="forgotPassword">
+                Şifremi unuttum?
+              </button>
+            </div>
+
+            <!-- Upgraded Submit Button with Click Ripple -->
+            <button type="submit" id="submit-btn" class="btn-luxe ripple-host w-full py-3 sm:py-3.5 rounded-2xl text-white font-extrabold text-sm" data-i18n="btnSignIn">
+              Giriş Yap
+            </button>
+          </form>
+
+          <!-- Social Login Divider -->
+          <div class="relative flex items-center justify-center my-4">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-white/15"></div>
+            </div>
+            <div class="relative px-3.5 py-0.5 bg-[#161826]/95 rounded-full border border-white/10 text-[11px] font-bold text-lavender/80 uppercase tracking-wider text-center">
+              <span data-i18n="socialDivider">Veya şununla devam et</span>
+            </div>
+          </div>
+
+          <!-- Social Login Buttons -->
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="handleSocialLogin('Google')" aria-label="Google" class="social-btn ripple-host py-2.5 rounded-xl flex items-center justify-center text-white/85 hover:text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+            </button>
+
+            <button type="button" onclick="handleSocialLogin('Apple')" aria-label="Apple" class="social-btn ripple-host py-2.5 rounded-xl flex items-center justify-center text-white/85 hover:text-white">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.17c.68-.83 1.14-1.99.01-3.14-.99.04-2.22.67-2.92 1.48-.62.72-1.16 1.89-.02 3.01 1.11.09 2.25-.52 2.93-1.35z"/>
+              </svg>
+            </button>
+
+            <button type="button" onclick="handleSocialLogin('Facebook')" aria-label="Facebook" class="social-btn ripple-host py-2.5 rounded-xl flex items-center justify-center text-white/85 hover:text-white">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Status Message -->
+          <p id="form-feedback" class="hidden text-xs text-center p-2.5 rounded-xl border"></p>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+      <div class="modal-box ios-glass p-6 sm:p-8 rounded-[2rem] max-w-md w-full space-y-5 border border-purpleBright/40 shadow-2xl relative">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-purpleAccent/25 border border-purpleBright/30 flex items-center justify-center text-lavender">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="forgotTitle">Şifre Sıfırlama</h3>
+          </div>
+          <button type="button" onclick="closeForgotModal()" class="w-9 h-9 rounded-full btn-glass-pill ripple-host flex items-center justify-center text-white/80 hover:text-white transition group">
+            <i data-lucide="x" class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-gray-300 leading-relaxed" data-i18n="forgotDesc">
+          Sistemde kayıtlı e-posta adresinizi girin. Şifrenizi sıfırlamanız için bir doğrulama bağlantısı göndereceğiz.
+        </p>
+
+        <form onsubmit="handleForgotSubmit(event)" class="space-y-4">
+          <div class="space-y-1">
+            <label for="reset-email" class="block text-xs font-bold text-white" data-i18n="emailLabel">E-posta Adresi</label>
+            <div class="ios-input-field rounded-xl p-3 flex items-center gap-3">
+              <i data-lucide="mail" class="field-icon w-4 h-4 text-lavender flex-shrink-0"></i>
+              <input type="email" id="reset-email" required dir="ltr" placeholder="name@example.com" class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/50 focus:outline-none">
+            </div>
+          </div>
+
+          <button type="submit" id="reset-submit-btn" class="btn-luxe ripple-host w-full py-3 rounded-2xl text-white font-extrabold text-xs sm:text-sm" data-i18n="btnSendReset">
+            Sıfırlama Bağlantısı Gönder
+          </button>
+        </form>
+
+        <p id="reset-feedback" class="hidden text-xs text-center p-2.5 rounded-xl border"></p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu</span>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript Interaction Script -->
+  <script>
+    const translations = {
+      en: {
+        pageTitle: "RotaSmart | Sign In & Create Account",
+        brandTag: "Smart Travel, Living & Business Network",
+        homeLink: "Home",
+        portalHomeMsg: "Returning to home page...",
+        portalDashMsg: "Entering your workspace...",
+        languageLabel: "Choose language",
+        badgeText: "Welcome Back",
+        leftHeadline: 'Your journey <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">starts here.</span>',
+        leftSubline: "Manage your trips, explore stays, job opportunities, and partner services all in one seamless dashboard.",
+        feat1: "Secure & verified authentication",
+        feat2: "Dedicated Merchant & Seller accounts",
+        feat3: "Fast single-click social login",
+        tabSignIn: "Sign In",
+        tabRegister: "Create Account",
+        accountTypeLabel: "Account Type",
+        roleUser: "User / Traveler",
+        roleSeller: "Merchant / Seller",
+        usernameLabel: "Full Name / Username",
+        usernamePlaceholder: "John Doe",
+        emailLabel: "Email Address",
+        phoneLabel: "Phone Number",
+        passwordLabel: "Password",
+        confirmPasswordLabel: "Confirm Password",
+        rememberMe: "Remember me (30 days)",
+        forgotPassword: "Forgot Password?",
+        btnSignIn: "Sign In",
+        btnRegister: "Create Account",
+        socialDivider: "Or continue with",
+        forgotTitle: "Reset Password",
+        forgotDesc: "Enter your registered email address below. We will check our database and send you a verification link.",
+        btnSendReset: "Send Reset Link",
+        pwdMismatch: "Passwords do not match. Please check again.",
+        pleaseWait: "Please wait...",
+        authFailed: "Could not authenticate. Please try again.",
+        redirecting: "Redirecting...",
+        serverError: "Server connection error!",
+        resetError: "Server error while processing request.",
+        connectingSocial: "Connecting with",
+        socialFailed: "Failed to authenticate via",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Platform"
+      },
+      tr: {
+        pageTitle: "RotaSmart | Giriş Yap ve Kayıt Ol",
+        brandTag: "Akıllı Seyahat, Yaşam ve Ticaret Ağı",
+        homeLink: "Ana Sayfa",
+        portalHomeMsg: "Ana sayfaya dönülüyor...",
+        portalDashMsg: "Kontrol paneliniz açılıyor...",
+        languageLabel: "Dil seçin",
+        badgeText: "Hoş Geldiniz",
+        leftHeadline: 'Yolculuğunuz <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">burada başlıyor.</span>',
+        leftSubline: "Gezi planlarınızı, konaklama, iş fırsatları ve işletme hizmetlerinizi tek bir panelden yönetin.",
+        feat1: "Güvenli ve doğrulanmış kimlik doğrulama",
+        feat2: "Özel İşletme ve Satıcı hesapları",
+        feat3: "Tek tıkla hızlı sosyal medya ile giriş",
+        tabSignIn: "Giriş Yap",
+        tabRegister: "Hesap Oluştur",
+        accountTypeLabel: "Hesap Türü",
+        roleUser: "Gezgin / Kullanıcı",
+        roleSeller: "İşletme / Satıcı",
+        usernameLabel: "Ad Soyad / Kullanıcı Adı",
+        usernamePlaceholder: "Adınız Soyadınız",
+        emailLabel: "E-posta Adresi",
+        phoneLabel: "Telefon Numarası",
+        passwordLabel: "Şifre",
+        confirmPasswordLabel: "Şifreyi Doğrula",
+        rememberMe: "Beni hatırla (30 gün)",
+        forgotPassword: "Şifremi unuttum?",
+        btnSignIn: "Giriş Yap",
+        btnRegister: "Hesap Oluştur",
+        socialDivider: "Veya şununla devam et",
+        forgotTitle: "Şifre Sıfırlama",
+        forgotDesc: "Sistemde kayıtlı e-posta adresinizi girin. Şifrenizi sıfırlamanız için bir doğrulama bağlantısı göndereceğiz.",
+        btnSendReset: "Sıfırlama Bağlantısı Gönder",
+        pwdMismatch: "Şifreler uyuşmuyor. Lütfen tekrar kontrol edin.",
+        pleaseWait: "Lütfen bekleyin...",
+        authFailed: "Kimlik doğrulanamadı. Lütfen tekrar deneyin.",
+        redirecting: "Yönlendiriliyor...",
+        serverError: "Sunucu bağlantı hatası!",
+        resetError: "İstek işlenirken sunucu hatası oluştu.",
+        connectingSocial: "Bağlanılıyor:",
+        socialFailed: "Sosyal giriş başarısız oldu:",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu"
+      },
+      ar: {
+        pageTitle: "روتا سمارت | تسجيل الدخول وإنشاء حساب",
+        brandTag: "شبكة السفر والحياة والأعمال الذكية",
+        homeLink: "الرئيسية",
+        portalHomeMsg: "جاري العودة إلى الصفحة الرئيسية...",
+        portalDashMsg: "جاري فتح لوحة التحكم الخاصة بك...",
+        languageLabel: "اختر اللغة",
+        badgeText: "أهلاً بعودتك",
+        leftHeadline: 'رحلتك المميزة <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">تبدأ من هنا.</span>',
+        leftSubline: "إدارة رحلاتك، استكشاف الإقامة، فرص العمل وخدمات التجار في لوحة تحكم واحدة.",
+        feat1: "تسجيل دخول آمن وموثق بالكامل",
+        feat2: "حسابات مخصصة للتجار وأصحاب الأعمال",
+        feat3: "تسجيل سريع بضغطة زر عبر شبكات التواصل",
+        tabSignIn: "تسجيل الدخول",
+        tabRegister: "إنشاء حساب",
+        accountTypeLabel: "نوع الحساب",
+        roleUser: "مستخدم / مسافر",
+        roleSeller: "تاجر / مقدم خدمة",
+        usernameLabel: "الاسم الكامل / اسم المستخدم",
+        usernamePlaceholder: "الاسم الكامل",
+        emailLabel: "البريد الإلكتروني",
+        phoneLabel: "رقم الهاتف",
+        passwordLabel: "كلمة المرور",
+        confirmPasswordLabel: "تأكيد كلمة المرور",
+        rememberMe: "تذكرني (30 يوماً)",
+        forgotPassword: "نسيت كلمة المرور؟",
+        btnSignIn: "تسجيل الدخول",
+        btnRegister: "إنشاء حساب",
+        socialDivider: "أو المتابعة باستخدام",
+        forgotTitle: "إعادة تعيين كلمة المرور",
+        forgotDesc: "أدخل بريدك الإلكتروني المسجل أدناه. سنتحقق من قاعدة البيانات ونرسل لك رابط التعيين.",
+        btnSendReset: "إرسال رابط إعادة التعيين",
+        pwdMismatch: "كلمتا المرور غير متطابقتين. يرجى التأكد وإعادة المحاولة.",
+        pleaseWait: "جارٍ المعالجة...",
+        authFailed: "تعذر تسجيل الدخول. يرجى التحقق من البيانات والمحاولة مرة أخرى.",
+        redirecting: "جارٍ التوجيه إلى لوحة التحكم...",
+        serverError: "خطأ في الاتصال بالخادم!",
+        resetError: "حدث خطأ في الخادم أثناء معالجة الطلب.",
+        connectingSocial: "جارٍ الاتصال عبر",
+        socialFailed: "فشل تسجيل الدخول عبر",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية"
+      }
+    };
+
+    let activeLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    let authMode = 'signin';
+    let selectedRole = 'user';
+
+    /* =========================================================
+       AMBIENT FLOATING PARTICLE NETWORK (CANVAS 60FPS)
+       ========================================================= */
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('ambientCanvas');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      const count = w < 640 ? 22 : 42;
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.8,
+        color: Math.random() > 0.3 ? 'rgba(216, 203, 255, 0.55)' : 'rgba(16, 185, 129, 0.55)'
+      }));
+
+      function render() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(151, 113, 240, ${(1 - dist / 135) * 0.16})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    /* =========================================================
+       1. LIVE TYPING & DELETING MICRO-INTERACTIONS ENGINE
+       ========================================================= */
+    function initInputMicroInteractions() {
+      document.querySelectorAll('.ios-input-field input').forEach((input) => {
+        const wrapper = input.closest('.ios-input-field');
+        if (!wrapper) return;
+
+        input.addEventListener('input', (e) => {
+          const isDelete = e.inputType && e.inputType.startsWith('delete');
+          wrapper.classList.remove('is-typing', 'is-deleting');
+          void wrapper.offsetWidth;
+          wrapper.classList.add(isDelete ? 'is-deleting' : 'is-typing');
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if ((e.key === 'Backspace' || e.key === 'Delete') && !input.value) {
+            wrapper.classList.remove('is-typing', 'is-deleting');
+            void wrapper.offsetWidth;
+            wrapper.classList.add('is-deleting');
+          }
+        });
+      });
+    }
+
+    /* =========================================================
+       2. CINEMATIC CLICK RIPPLE ENGINE FOR ALL BUTTONS & ICONS
+       ========================================================= */
+    function initButtonRipples() {
+      document.addEventListener('pointerdown', (e) => {
+        const host = e.target.closest('.ripple-host');
+        if (!host) return;
+
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple-wave';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+        host.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
+      }, { passive: true });
+    }
+
+    function triggerPortalRedirect(targetUrl, messageText, originEl) {
+      const curtain = document.getElementById('portalCurtain');
+      const circle = document.getElementById('portalCircle');
+      const msgEl = document.getElementById('portalMessage');
+
+      if (!curtain || !circle) {
+        window.location.href = targetUrl;
+        return;
+      }
+
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      circle.style.left = `${rect.left + rect.width / 2}px`;
+      circle.style.top = `${rect.top + rect.height / 2}px`;
+
+      if (msgEl && messageText) msgEl.textContent = messageText;
+      curtain.classList.add('active');
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 540);
+    }
+
+    function toggleLanguageMenu(forceOpen) {
+      const menu = document.getElementById('languageMenu');
+      const button = document.getElementById('languageMenuButton');
+      const chevron = document.getElementById('langChevron');
+      const globe = document.getElementById('langGlobeIcon');
+      const isCurrentlyOpen = menu.classList.contains('menu-open');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !isCurrentlyOpen;
+
+      menu.classList.toggle('menu-open', open);
+      button.classList.toggle('menu-active', open);
+      button.setAttribute('aria-expanded', String(open));
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (globe) globe.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      toggleLanguageMenu(false);
+      if (activeLang === lang) return;
+
+      document.body.classList.add('lang-fade');
+      setTimeout(() => {
+        changeLanguage(lang);
+        document.body.classList.remove('lang-fade');
+      }, 110);
+    }
+
+    function changeLanguage(lang) {
+      activeLang = translations[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', activeLang);
+      localStorage.setItem('rotasmart_language', activeLang);
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = translations[activeLang].pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[activeLang][key]) el.innerHTML = translations[activeLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (translations[activeLang][key]) el.placeholder = translations[activeLang][key];
+      });
+
+      document.getElementById('currentLanguageLabel').textContent = ({ tr: 'TR', ar: 'AR', en: 'EN' })[activeLang];
+      document.querySelectorAll('[data-lang-choice]').forEach(option => option.setAttribute('aria-pressed', String(option.dataset.langChoice === activeLang)));
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        if (translations[activeLang][key]) el.setAttribute('aria-label', translations[activeLang][key]);
+      });
+
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitBtn) {
+        submitBtn.textContent = authMode === 'register'
+          ? translations[activeLang].btnRegister
+          : translations[activeLang].btnSignIn;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const modeTrack = document.getElementById('modeTrack');
+      const tabSignIn = document.getElementById('tab-signin');
+      const tabRegister = document.getElementById('tab-register');
+      const topDrawer = document.getElementById('registerTopDrawer');
+      const bottomDrawer = document.getElementById('registerBottomDrawer');
+      const optionsRow = document.getElementById('options-row');
+      const submitBtn = document.getElementById('submit-btn');
+      const usernameInput = document.getElementById('username');
+      const phoneInput = document.getElementById('phone');
+      const confirmPasswordInput = document.getElementById('confirm-password');
+      const passwordInput = document.getElementById('password');
+      const feedback = document.getElementById('form-feedback');
+      const authCard = document.getElementById('authCard');
+
+      feedback.classList.add('hidden');
+
+      if (authCard) {
+        authCard.classList.remove('card-mode-pulse');
+        void authCard.offsetWidth;
+        authCard.classList.add('card-mode-pulse');
+      }
+
+      if (mode === 'register') {
+        if (modeTrack) modeTrack.dataset.activeIndex = '1';
+        tabRegister.setAttribute('aria-selected', 'true');
+        tabSignIn.setAttribute('aria-selected', 'false');
+        tabRegister.classList.replace('text-white/65', 'text-white');
+        tabSignIn.classList.replace('text-white', 'text-white/65');
+
+        topDrawer.classList.add('is-open');
+        bottomDrawer.classList.add('is-open');
+
+        usernameInput.required = true;
+        phoneInput.required = true;
+        confirmPasswordInput.required = true;
+        passwordInput.minLength = 8;
+        optionsRow.classList.add('hidden');
+        submitBtn.textContent = translations[activeLang].btnRegister;
+      } else {
+        if (modeTrack) modeTrack.dataset.activeIndex = '0';
+        selectedRole = 'user';
+        setRole('user');
+        tabSignIn.setAttribute('aria-selected', 'true');
+        tabRegister.setAttribute('aria-selected', 'false');
+        tabSignIn.classList.replace('text-white/65', 'text-white');
+        tabRegister.classList.replace('text-white', 'text-white/65');
+
+        topDrawer.classList.remove('is-open');
+        bottomDrawer.classList.remove('is-open');
+
+        usernameInput.required = false;
+        phoneInput.required = false;
+        confirmPasswordInput.required = false;
+        passwordInput.minLength = 1;
+        optionsRow.classList.remove('hidden');
+        submitBtn.textContent = translations[activeLang].btnSignIn;
+      }
+    }
+
+    function setRole(role) {
+      selectedRole = role;
+      const roleTrack = document.getElementById('roleTrack');
+      const btnUser = document.getElementById('role-user');
+      const btnSeller = document.getElementById('role-seller');
+
+      if (role === 'seller') {
+        if (roleTrack) roleTrack.dataset.activeIndex = '1';
+        btnSeller.setAttribute('aria-selected', 'true');
+        btnUser.setAttribute('aria-selected', 'false');
+        btnSeller.classList.replace('text-white/65', 'text-white');
+        btnUser.classList.replace('text-white', 'text-white/65');
+      } else {
+        if (roleTrack) roleTrack.dataset.activeIndex = '0';
+        btnUser.setAttribute('aria-selected', 'true');
+        btnSeller.setAttribute('aria-selected', 'false');
+        btnUser.classList.replace('text-white/65', 'text-white');
+        btnSeller.classList.replace('text-white', 'text-white/65');
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input || !btnEl) return;
+
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+
+      btnEl.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4 icon-pop-trigger"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openForgotModal() {
+      const modal = document.getElementById('forgot-modal');
+      const feedback = document.getElementById('reset-feedback');
+      const loginEmail = document.getElementById('email').value.trim();
+      const resetInput = document.getElementById('reset-email');
+      if (loginEmail && resetInput) resetInput.value = loginEmail;
+      feedback.classList.add('hidden');
+      modal.classList.add('modal-open');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => resetInput?.focus(), 200);
+    }
+
+    function closeForgotModal() {
+      document.getElementById('forgot-modal').classList.remove('modal-open');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const t = translations[activeLang];
+      const feedback = document.getElementById('form-feedback');
+      feedback.className = "text-xs text-center p-2.5 rounded-xl border mt-2";
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const username = document.getElementById('username').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const rememberMe = document.getElementById('remember-me').checked;
+      const submitButton = document.getElementById('submit-btn');
+
+      if (authMode === 'register') {
+        const confirmPassword = document.getElementById('confirm-password').value;
+        if (password !== confirmPassword) {
+          feedback.textContent = t.pwdMismatch;
+          feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+          feedback.classList.remove('hidden');
+          return;
+        }
+      }
+
+      const isRegister = authMode === 'register';
+      const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+      const originalButtonText = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.textContent = t.pleaseWait;
+
+      try {
+        const response = await RotaSmartApi.fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: isRegister ? username : undefined,
+            username: isRegister ? username : undefined,
+            email,
+            phone: isRegister ? phone : undefined,
+            password,
+            role: isRegister ? selectedRole : undefined,
+            rememberMe: isRegister || rememberMe
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          feedback.textContent = data.message || t.authFailed;
+          feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+          feedback.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.removeItem('rotasmart_active_user');
+        sessionStorage.removeItem('rotasmart_active_user');
+        const storage = (isRegister || rememberMe) ? localStorage : sessionStorage;
+        storage.setItem('rotasmart_active_user', JSON.stringify(data.user));
+
+        const targetDash = data.user.governance?.role === 'admin'
+          ? 'admin-dashboard.html'
+          : ((data.user.governance?.role === 'seller' || data.user.governance?.role === 'merchant')
+              ? 'seller-dashboard.html'
+              : 'dashboard.html');
+
+        triggerPortalRedirect(targetDash, t.portalDashMsg, submitButton);
+
+      } catch (err) {
+        console.error("Auth Error:", err);
+        feedback.textContent = t.serverError;
+        feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+        feedback.classList.remove('hidden');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
+    }
+
+    async function handleForgotSubmit(e) {
+      e.preventDefault();
+      const t = translations[activeLang];
+      const email = document.getElementById('reset-email').value.trim();
+      const feedback = document.getElementById('reset-feedback');
+      const btn = document.getElementById('reset-submit-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = t.pleaseWait;
+      feedback.className = "text-xs text-center p-2.5 rounded-xl border mt-2";
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, language: activeLang })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          feedback.textContent = data.message || t.resetError;
+          feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+        } else {
+          feedback.textContent = data.message;
+          feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-200 mt-2";
+        }
+        feedback.classList.remove('hidden');
+
+      } catch (err) {
+        feedback.textContent = t.resetError;
+        feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+        feedback.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function handleSocialLogin(provider) {
+      const t = translations[activeLang];
+      const feedback = document.getElementById('form-feedback');
+      feedback.textContent = `${t.connectingSocial} ${provider}...`;
+      feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-purpleAccent/20 border-purpleBright/40 text-lavender mt-2";
+      feedback.classList.remove('hidden');
+
+      let deviceId = localStorage.getItem('rotasmart_social_device_id');
+      if (!deviceId) {
+        deviceId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem('rotasmart_social_device_id', deviceId);
+      }
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/auth/social-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: provider.toLowerCase(), deviceId, role: selectedRole })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          feedback.textContent = data.message || `${t.socialFailed} ${provider}.`;
+          feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+          return;
+        }
+
+        sessionStorage.removeItem('rotasmart_active_user');
+        localStorage.setItem('rotasmart_active_user', JSON.stringify(data.user));
+
+        const targetDash = data.user.governance?.role === 'admin'
+          ? 'admin-dashboard.html'
+          : ((data.user.governance?.role === 'seller' || data.user.governance?.role === 'merchant')
+              ? 'seller-dashboard.html'
+              : 'dashboard.html');
+
+        triggerPortalRedirect(targetDash, t.portalDashMsg, document.getElementById('authCard'));
+      } catch (err) {
+        feedback.textContent = `${t.socialFailed} ${provider}.`;
+        feedback.className = "text-xs text-center p-2.5 rounded-xl border bg-red-500/20 border-red-500/40 text-red-200 mt-2";
+      }
+    }
+
+    function initPortalNavigation() {
+      document.querySelectorAll('.portal-trigger').forEach((link) => {
+        link.addEventListener('click', function (e) {
+          const href = this.getAttribute('href');
+          if (!href || href.startsWith('#')) return;
+          e.preventDefault();
+          const t = translations[activeLang] || translations.tr;
+          triggerPortalRedirect(href, t.portalHomeMsg, this);
+        });
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          document.getElementById('portalCurtain')?.classList.remove('active');
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }
+      });
+    }
+
+    function initCursorLights() {
+      const spotlight = document.getElementById('cursorSpotlight');
+      const authCard = document.getElementById('authCard');
+      let mouseX = -999, mouseY = -999, rafPending = false;
+
+      if (spotlight && window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!rafPending) {
+            requestAnimationFrame(() => {
+              spotlight.style.opacity = '1';
+              spotlight.style.transform = `translate3d(${mouseX - 260}px, ${mouseY - 260}px, 0)`;
+              rafPending = false;
+            });
+            rafPending = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          spotlight.style.opacity = '0';
+        });
+      }
+
+      if (authCard) {
+        authCard.addEventListener('mousemove', (e) => {
+          const rect = authCard.getBoundingClientRect();
+          authCard.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          authCard.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        toggleLanguageMenu(false);
+        closeForgotModal();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+      changeLanguage(savedLang);
+      switchAuthMode('signin');
+      initAmbientCanvas();
+      initInputMicroInteractions();
+      initButtonRipples();
+      initPortalNavigation();
+      initCursorLights();
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('entryVeil')?.classList.add('unveiled');
+        }, 120);
+      });
+    });
+  </script>
+</body>
+</html>

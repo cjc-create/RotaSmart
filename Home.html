@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0D0E17">
+  <title data-i18n="pageTitle">RotaSmart | Akıllı Seyahat, Yaşam ve Ticaret Platformu</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0D0E17',
+            inkCard: '#161826',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0D0E17;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================
+       1. AURORA + PARTICLE CANVAS + CURSOR GLOW
+       ========================================================= */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #1c1836 0%, #0D0E17 70%);
+    }
+
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    #cursorSpotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.16) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .aurora-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 25%, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, black 30%, transparent 80%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 680px;
+      height: 680px;
+      top: -220px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(121, 86, 216, 0.34) 0%, rgba(121, 86, 216, 0) 70%);
+      animation: orbitFloat1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      top: 38%;
+      left: -180px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+      animation: orbitFloat2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 550px;
+      height: 550px;
+      bottom: -160px;
+      right: 12%;
+      background: radial-gradient(circle, rgba(151, 113, 240, 0.24) 0%, rgba(151, 113, 240, 0) 70%);
+      animation: orbitFloat3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbitFloat1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-90px, 70px, 0) scale(1.12); }
+    }
+    @keyframes orbitFloat2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(110px, -60px, 0) scale(1.15); }
+    }
+    @keyframes orbitFloat3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-70px, -80px, 0) scale(1.08); }
+    }
+
+    /* =========================================================
+       2. 3D ANIMATED CUBE BACKGROUND FOR HERO SECTION ONLY
+       ========================================================= */
+    .hero-cube-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+      mask-image: radial-gradient(circle at 50% 45%, black 32%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 32%, transparent 82%);
+    }
+
+    .hero-cube-tilt {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      will-change: transform;
+    }
+
+    .hero-cube-scene {
+      --cube-size: 210px;
+      --cube-half: 105px;
+      position: relative;
+      width: var(--cube-size);
+      height: var(--cube-size);
+      transform-style: preserve-3d;
+      animation: cubeSpin3D 22s linear infinite;
+      will-change: transform;
+    }
+
+    @media (min-width: 640px) {
+      .hero-cube-scene {
+        --cube-size: 270px;
+        --cube-half: 135px;
+      }
+    }
+
+    @keyframes cubeSpin3D {
+      0% { transform: rotateX(-22deg) rotateY(0deg) rotateZ(8deg); }
+      50% { transform: rotateX(22deg) rotateY(180deg) rotateZ(-8deg); }
+      100% { transform: rotateX(-22deg) rotateY(360deg) rotateZ(8deg); }
+    }
+
+    .cube-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      border: 1.5px solid rgba(216, 203, 255, 0.34);
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.16) 0%, rgba(16, 185, 129, 0.08) 50%, rgba(13, 14, 23, 0.32) 100%);
+      box-shadow: inset 0 0 32px rgba(151, 113, 240, 0.22), 0 0 28px rgba(121, 86, 216, 0.14);
+      backface-visibility: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cube-face::after {
+      content: "";
+      width: 58%;
+      height: 58%;
+      border-radius: 0.9rem;
+      border: 1px dashed rgba(216, 203, 255, 0.26);
+    }
+
+    .cube-front  { transform: translateZ(var(--cube-half)); }
+    .cube-back   { transform: rotateY(180deg) translateZ(var(--cube-half)); }
+    .cube-right  { transform: rotateY(90deg) translateZ(var(--cube-half)); border-color: rgba(16, 185, 129, 0.36); }
+    .cube-left   { transform: rotateY(-90deg) translateZ(var(--cube-half)); border-color: rgba(16, 185, 129, 0.36); }
+    .cube-top    { transform: rotateX(90deg) translateZ(var(--cube-half)); }
+    .cube-bottom { transform: rotateX(-90deg) translateZ(var(--cube-half)); }
+
+    /* Inner Glowing Energy Core inside the Cube */
+    .cube-core {
+      position: absolute;
+      inset: 28%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216, 203, 255, 0.55) 0%, rgba(121, 86, 216, 0.4) 45%, rgba(16, 185, 129, 0.15) 75%, transparent 100%);
+      filter: blur(8px);
+      animation: coreBreathe 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes coreBreathe {
+      0% { transform: scale(0.85); opacity: 0.65; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Outer Orbit Rings framing the 3D Cube */
+    .cube-orbit-ring {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      border: 1px dashed rgba(216, 203, 255, 0.18);
+      animation: ringRotate 26s linear infinite;
+    }
+    @media (min-width: 640px) {
+      .cube-orbit-ring { width: 440px; height: 440px; }
+    }
+    @keyframes ringRotate {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================================
+       3. CONTINUOUS LIVE MARQUEE TICKER
+       ========================================================= */
+    .marquee-wrapper {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 0.75rem;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    html[dir="rtl"] .marquee-track {
+      animation-name: marqueeScrollRtl;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marqueeScrollRtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    /* =========================================================
+       4. SCENARIO PORTAL TRANSITION WITH OFFICIAL LOGO
+       ========================================================= */
+    #portalCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #portalCurtain.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    #portalCircle {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #261e47 0%, #12131f 55%, #0D0E17 100%);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 60px rgba(151, 113, 240, 0.65);
+    }
+
+    #portalCurtain.active #portalCircle {
+      transform: translate(-50%, -50%) scale(160);
+    }
+
+    #portalContent {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      transition: opacity 0.32s ease 0.16s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s;
+    }
+
+    #portalCurtain.active #portalContent {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes logoPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .portal-logo-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 1.65rem;
+      border: 2px solid rgba(216, 203, 255, 0.65);
+      animation: logoPulseRing 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* =========================================================
+       5. TOP SCROLL PROGRESS & GLASS SURFACES
+       ========================================================= */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #7956D8, #D8CBFF, #10B981);
+      z-index: 100;
+      will-change: width;
+    }
+
+    header {
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    header.header-scrolled {
+      background-color: rgba(15, 16, 26, 0.92);
+      border-color: rgba(216, 203, 255, 0.32);
+      box-shadow: 0 14px 36px rgba(4, 5, 12, 0.7);
+    }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(34, 32, 49, 0.65), rgba(49, 38, 76, 0.45) 50%, rgba(22, 23, 34, 0.78));
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 44px rgba(6, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* =========================================================
+       6. UPGRADED TACTILE & LUMINOUS BUTTONS
+       ========================================================= */
+    .btn-luxe {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6E48D3 0%, #8E65F2 50%, #7956D8 100%);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 10px 26px rgba(121, 86, 216, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-position 0.4s ease;
+      will-change: transform;
+    }
+
+    .btn-luxe::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-luxe:hover {
+      background-position: 100% 50%;
+      transform: translateY(-2.5px) scale(1.015);
+      box-shadow: 0 16px 34px rgba(138, 99, 242, 0.6), 0 0 20px rgba(16, 185, 129, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-luxe:hover::before {
+      transform: translateX(130%);
+    }
+
+    .btn-luxe:active {
+      transform: translateY(0) scale(0.96);
+      box-shadow: 0 6px 16px rgba(121, 86, 216, 0.4);
+    }
+
+    .btn-glass-pill {
+      background: rgba(28, 27, 43, 0.72);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-glass-pill:hover {
+      background: rgba(121, 86, 216, 0.24);
+      border-color: rgba(216, 203, 255, 0.55);
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 20px rgba(121, 86, 216, 0.28);
+    }
+    .btn-glass-pill:active,
+    .btn-glass-pill.menu-active {
+      transform: scale(0.96);
+      border-color: #9771F0;
+      background: rgba(121, 86, 216, 0.3);
+    }
+
+    /* =========================================================
+       7. FAST & CRISP LANGUAGE DROPDOWN
+       ========================================================= */
+    #languageMenu {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.93);
+      transform-origin: top right;
+      pointer-events: none;
+      background: rgba(20, 19, 34, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(121, 86, 216, 0.25);
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[dir="rtl"] #languageMenu {
+      transform-origin: top left;
+    }
+    #languageMenu.menu-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .lang-option-item {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    #languageMenu.menu-open .lang-option-item:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.03s; }
+    #languageMenu.menu-open .lang-option-item:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.07s; }
+    #languageMenu.menu-open .lang-option-item:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.11s; }
+
+    .lang-option-item[aria-pressed="true"] {
+      background: linear-gradient(90deg, rgba(121, 86, 216, 0.3), rgba(16, 185, 129, 0.14));
+      border-color: rgba(216, 203, 255, 0.42);
+    }
+    .lang-option-item[aria-pressed="true"] .lang-check-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* =========================================================
+       8. CARDS WITH LOCAL MOUSE SPOTLIGHT & FAST REVEAL
+       ========================================================= */
+    .ios-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(34, 31, 49, 0.72), rgba(21, 22, 33, 0.84));
+      border: 1px solid rgba(216, 203, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(6, 7, 15, 0.3);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.28s ease;
+      will-change: transform;
+    }
+
+    .ios-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(151, 113, 240, 0.2), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .ios-card:hover::before {
+      opacity: 1;
+    }
+
+    .ios-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(216, 203, 255, 0.45);
+      box-shadow: 0 18px 38px rgba(6, 7, 15, 0.65), 0 0 22px rgba(121, 86, 216, 0.26);
+    }
+
+    .ios-card .icon-box {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-card:hover .icon-box {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes quickFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-enter {
+      opacity: 0;
+      animation: quickFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .d-1 { animation-delay: 0.05s; }
+    .d-2 { animation-delay: 0.12s; }
+    .d-3 { animation-delay: 0.19s; }
+    .d-4 { animation-delay: 0.26s; }
+
+    .lang-fade [data-i18n] {
+      opacity: 0.25;
+      transition: opacity 0.12s ease;
+    }
+    [data-i18n] {
+      transition: opacity 0.2s ease;
+    }
+
+    :focus-visible { outline: 2px solid #d8cbff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      .reveal, .hero-enter { opacity: 1 !important; transform: none !important; }
+      #cursorSpotlight, #ambientCanvas, .hero-cube-bg { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- SCENARIO PORTAL TRANSITION WITH OFFICIAL ROTASMART LOGO -->
+  <div id="portalCurtain" aria-hidden="true">
+    <div id="portalCircle"></div>
+    <div id="portalContent" class="px-6">
+      <div class="relative mx-auto mb-5 w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-2xl shadow-purpleBright/50 border border-white/30">
+        <div class="portal-logo-ring"></div>
+        <i data-lucide="compass" class="w-8 h-8 sm:w-10 sm:h-10 animate-spin" style="animation-duration: 5s;"></i>
+      </div>
+      <div class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">
+        Rota<span class="text-lavender">Smart</span>
+      </div>
+      <p id="portalMessage" class="mt-2.5 text-xs sm:text-sm font-semibold text-lavender/90">
+        Hesap giriş alanına geçiliyor...
+      </p>
+    </div>
+  </div>
+
+  <!-- TOP SCROLL PROGRESS -->
+  <div id="scrollProgress"></div>
+
+  <!-- AMBIENT PARTICLE CONSTELLATION CANVAS -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- AMBIENT MOUSE CURSOR LIGHT -->
+  <div id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- LIGHTWEIGHT ANIMATED AURORA BACKGROUND -->
+  <div class="aurora-bg">
+    <div class="aurora-grid"></div>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1440px] mx-auto w-full gap-8 sm:gap-12">
+
+    <!-- FLOATING HEADER -->
+    <header id="mainHeader" class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1392px] z-50 bg-[#0f101a]/85">
+      <a href="Home.html" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purpleAccent to-purpleBright flex items-center justify-center text-white shadow-lg shadow-purpleAccent/40 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
+          <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base sm:text-2xl font-black tracking-tight text-white leading-none">
+            Rota<span class="text-lavender">Smart</span>
+          </span>
+          <span class="hidden sm:block text-[10px] sm:text-xs font-bold text-lavender/90 uppercase tracking-wider mt-0.5" data-i18n="brandTag">Akıllı Seyahat, Yaşam ve Ticaret Ağı</span>
+        </div>
+      </a>
+
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <!-- Language Switcher -->
+        <div id="languageControl" class="relative">
+          <button id="languageMenuButton" type="button" class="btn-glass-pill inline-flex items-center gap-2 rounded-xl sm:rounded-2xl px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-lavender" aria-label="Dil seçin" aria-expanded="false" aria-controls="languageMenu" data-i18n-aria-label="languageLabel" onclick="toggleLanguageMenu()">
+            <i id="langGlobeIcon" data-lucide="globe" class="w-4 h-4 text-purpleBright transition-transform duration-300" aria-hidden="true"></i>
+            <span id="currentLanguageLabel" class="text-white tracking-wide">TR</span>
+            <i id="langChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200" aria-hidden="true"></i>
+          </button>
+
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[80] mt-2 min-w-44 rounded-2xl border border-purpleBright/40 p-1.5" role="group" aria-label="Language options">
+            <button type="button" data-lang-choice="tr" class="lang-option-item flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('tr')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-purpleAccent/30 text-[10px] font-black text-lavender">TR</span>
+                <span>Türkçe</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+
+            <button type="button" data-lang-choice="ar" class="lang-option-item mt-1 flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('ar')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-emeraldAccent/20 text-[10px] font-black text-emeraldAccent">ع</span>
+                <span>العربية</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+
+            <button type="button" data-lang-choice="en" class="lang-option-item mt-1 flex w-full items-center justify-between rounded-xl border border-transparent px-3 py-2 text-start text-xs font-bold text-white hover:bg-white/10" onclick="selectLanguage('en')">
+              <span class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-500/20 text-[10px] font-black text-blue-300">EN</span>
+                <span>English</span>
+              </span>
+              <span class="lang-check-dot h-2 w-2 rounded-full bg-emeraldAccent opacity-0 scale-0 transition-all duration-200 shadow-[0_0_8px_#10B981]"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Login / Dashboard Button -->
+        <a id="homeAccountLink" href="login.html" class="portal-trigger btn-luxe group gap-2 rounded-xl sm:rounded-2xl px-4 py-2 text-xs font-extrabold text-white sm:px-5 sm:py-2.5 sm:text-sm">
+          <i data-lucide="log-in" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true"></i>
+          <span data-i18n="loginBtn">Giriş Yap</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 space-y-10 sm:space-y-14">
+
+      <!-- 1. HERO SECTION WITH 3D ANIMATED CUBE BACKGROUND ONLY -->
+      <section id="heroSection" class="ios-glass rounded-[2rem] p-6 sm:p-10 lg:p-12 border border-purpleAccent/35 text-center space-y-6 relative overflow-hidden">
+        
+        <!-- 3D HOLO-CUBE BACKGROUND (EXCLUSIVELY FOR THIS HERO SECTION) -->
+        <div class="hero-cube-bg" aria-hidden="true">
+          <div class="cube-orbit-ring"></div>
+          <div id="heroCubeTilt" class="hero-cube-tilt">
+            <div class="hero-cube-scene">
+              <div class="cube-core"></div>
+              <div class="cube-face cube-front"></div>
+              <div class="cube-face cube-back"></div>
+              <div class="cube-face cube-right"></div>
+              <div class="cube-face cube-left"></div>
+              <div class="cube-face cube-top"></div>
+              <div class="cube-face cube-bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto space-y-4 relative z-10">
+          <div class="hero-enter inline-flex items-center gap-2 rounded-full border border-purpleBright/35 bg-purpleAccent/20 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+            <span class="h-2 w-2 rounded-full bg-emeraldAccent animate-ping"></span>
+            <span data-i18n="heroBadge">Her Ülke ve Şehirde Seyahat, Yaşam ve Ticaret İçin Küresel Dijital Platform</span>
+          </div>
+
+          <h1 class="hero-enter d-1 text-2xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl text-white drop-shadow-[0_4px_20px_rgba(13,14,23,0.85)]" data-i18n="heroTitle">
+            Seyahat etmenin, yaşamanın ve iş büyütmenin <span class="text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent">en akıllı ve güvenli yolu.</span>
+          </h1>
+
+          <p class="hero-enter d-2 mx-auto max-w-2xl text-xs leading-relaxed text-gray-200 sm:text-sm lg:text-base drop-shadow-[0_2px_12px_rgba(13,14,23,0.9)]" data-i18n="heroDesc">
+            RotaSmart; gezginleri, çalışanları, öğrencileri, şehir değiştirenleri ve yerel tüccarları tek bir güvenli ekosistemde buluşturur. Konaklama, ulaşım, turizm, yeme-içme, eğitim ve iş fırsatlarını Escrow ödeme güvencesi ve şeffaf değerlendirme sistemiyle sunar.
+          </p>
+
+          <div class="hero-enter d-3 pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <a id="heroPrimaryCta" href="login.html" class="portal-trigger btn-luxe group w-full sm:w-auto gap-2.5 rounded-2xl px-8 py-3.5 text-xs sm:text-sm font-extrabold text-white">
+              <span data-i18n="heroCtaBtn">Platforma Giriş Yap</span>
+              <i data-lucide="arrow-right" class="h-4 w-4 rtl:rotate-180 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- LIVE CONTINUOUS TICKER STRIP -->
+        <div class="hero-enter d-4 max-w-5xl mx-auto marquee-wrapper py-1 relative z-10">
+          <div class="marquee-track">
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="home" class="w-3.5 h-3.5 text-purpleBright"></i> <span data-i18n="secHousingTitle">Konaklama & Barınma</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="car" class="w-3.5 h-3.5 text-emeraldAccent"></i> <span data-i18n="secTransTitle">Ulaşım & Transfer</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="map" class="w-3.5 h-3.5 text-amber-300"></i> <span data-i18n="secTourTitle">Turizm & Etkinlikler</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="utensils" class="w-3.5 h-3.5 text-pink-300"></i> <span data-i18n="secFoodTitle">Yeme & İçme</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5 text-cyan-300"></i> <span data-i18n="secJobsTitle">İş & Kariyer Fırsatları</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-300"></i> <span data-i18n="secEduTitle">Eğitim & Danışmanlık</span>
+            </span>
+            <!-- Duplicate Set for Seamless Loop -->
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="home" class="w-3.5 h-3.5 text-purpleBright"></i> <span data-i18n="secHousingTitle">Konaklama & Barınma</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="car" class="w-3.5 h-3.5 text-emeraldAccent"></i> <span data-i18n="secTransTitle">Ulaşım & Transfer</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="map" class="w-3.5 h-3.5 text-amber-300"></i> <span data-i18n="secTourTitle">Turizm & Etkinlikler</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="utensils" class="w-3.5 h-3.5 text-pink-300"></i> <span data-i18n="secFoodTitle">Yeme & İçme</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5 text-cyan-300"></i> <span data-i18n="secJobsTitle">İş & Kariyer Fırsatları</span>
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#161826]/80 border border-white/15 px-4 py-1.5 text-xs font-bold text-lavender backdrop-blur-md">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-300"></i> <span data-i18n="secEduTitle">Eğitim & Danışmanlık</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Highlights Strip with Animated Counters -->
+        <div class="hero-enter d-4 pt-2 grid grid-cols-2 lg:grid-cols-4 gap-3 text-center max-w-5xl mx-auto relative z-10">
+          <div class="ios-card rounded-2xl p-4 backdrop-blur-md">
+            <div class="text-lg sm:text-2xl font-black text-white"><span class="count-up" data-target="360">360</span>°</div>
+            <div class="mt-1 text-[11px] sm:text-xs font-bold text-lavender/85" data-i18n="statGlobal">Her Ülkeye Uyarlanabilir Yapı</div>
+          </div>
+          <div class="ios-card rounded-2xl p-4 backdrop-blur-md">
+            <div class="text-lg sm:text-2xl font-black text-emeraldAccent">%<span class="count-up" data-target="100">100</span></div>
+            <div class="mt-1 text-[11px] sm:text-xs font-bold text-lavender/85" data-i18n="statEscrow">Escrow Güvenli Ödeme</div>
+          </div>
+          <div class="ios-card rounded-2xl p-4 backdrop-blur-md">
+            <div class="text-lg sm:text-2xl font-black text-purpleBright">★ 5.0</div>
+            <div class="mt-1 text-[11px] sm:text-xs font-bold text-lavender/85" data-i18n="statReviews">Doğrulanmış Değerlendirme Sistemi</div>
+          </div>
+          <div class="ios-card rounded-2xl p-4 backdrop-blur-md">
+            <div class="text-lg sm:text-2xl font-black text-white">TR / AR / EN</div>
+            <div class="mt-1 text-[11px] sm:text-xs font-bold text-lavender/85" data-i18n="statLangs">Tam Çok Dilli Destek</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DUAL ECOSYSTEM: USERS & MERCHANTS -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- For Users -->
+        <div class="reveal ios-glass rounded-3xl p-6 sm:p-8 space-y-4 border border-purpleAccent/35 hover:border-purpleBright/60 transition-colors duration-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-purpleAccent/25 text-lavender flex items-center justify-center shrink-0 border border-purpleBright/30">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purpleBright" data-i18n="userSideTag">KULLANICILAR İÇİN</span>
+              <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="userSideTitle">Gezgin, Çalışan, Öğrenci ve Yerleşikler</h2>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="userSideDesc">
+            Yeni bir şehre veya ülkeye seyahat ederken ya da taşınırken ihtiyacınız olan tüm günlük ve profesyonel hizmetlere güvenle ulaşın.
+          </p>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-gray-200 pt-1">
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="userPoint1">Gerçek müşteri yorumları ve puanlarıyla en iyi hizmeti seçme imkânı</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="userPoint2">Hizmet teslim edilene kadar paranızı koruyan Escrow havuz güvencesi</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="userPoint3">Anında dijital fatura, doğrulama kodu ve özel kullanıcı indirimleri</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- For Merchants & Service Providers -->
+        <div class="reveal ios-glass rounded-3xl p-6 sm:p-8 space-y-4 border border-emeraldAccent/35 hover:border-emeraldAccent/65 transition-colors duration-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-emeraldAccent/15 text-emeraldAccent flex items-center justify-center shrink-0 border border-emeraldAccent/30">
+              <i data-lucide="store" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldAccent" data-i18n="merchantSideTag">TÜCCARLAR VE HİZMET SAĞLAYICILAR İÇİN</span>
+              <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="merchantSideTitle">İşinizi Büyütün ve Hizmetlerinizi Sunun</h2>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="merchantSideDesc">
+            RotaSmart; bireysel girişimcilere, yerel işletmelere ve şirketlere kendi hizmetlerini yayınlayıp doğrudan yeni müşterilere ulaşma fırsatı verir.
+          </p>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-gray-200 pt-1">
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="merchantPoint1">Kendi ilanlarınızı ve hizmet paketlerinizi dakikalar içinde yayınlama</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="merchantPoint2">Garantili ön ödeme tahsilatı, otomatik faturalandırma ve gelir takibi</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldAccent shrink-0"></i>
+              <span data-i18n="merchantPoint3">Yüksek müşteri puanları ve onaylı satıcı rozetiyle marka güveni kazanma</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 3. PLATFORM CORE ADVANTAGES -->
+      <section class="space-y-5">
+        <div class="reveal text-center max-w-2xl mx-auto space-y-2">
+          <span class="inline-block rounded-full bg-purpleAccent/20 border border-purpleBright/35 px-3.5 py-1 text-xs font-extrabold text-lavender" data-i18n="featuresTag">
+            PLATFORM AVANTAJLARI
+          </span>
+          <h2 class="text-xl sm:text-3xl font-black text-white" data-i18n="featuresTitle">Güven, Şeffaflık ve Kolaylık Bir Arada</h2>
+          <p class="text-xs sm:text-sm text-gray-300" data-i18n="featuresSubtitle">Hem hizmet alanları hem de hizmet verenleri koruyan modern altyapı</p>
+        </div>
+
+        <div class="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-emeraldAccent/15 text-emeraldAccent flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featSafePayTitle">Güvenli Ödeme (Escrow)</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featSafePayDesc">Ödemeler güvenli havuzda tutulur; hizmet onaylandığında satıcıya aktarılır. İki taraf için de tam güvence sağlar.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+              <i data-lucide="star" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featRatingTitle">Şeffaf Değerlendirme ve Puanlama</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featRatingDesc">Yalnızca gerçek rezervasyon yapan kullanıcıların değerlendirme bırakabildiği güvenilir kalite ölçüm sistemi.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-purpleAccent/25 text-lavender flex items-center justify-center">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featSecTitle">Yüksek Güvenlik ve Doğrulama</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featSecDesc">Yönetim denetimi, onaylı satıcı hesapları ve dijital doğrulama kodları (PIN) ile dolandırıcılığa karşı tam koruma.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="briefcase" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featBizTitle">Tüccarlara Açık İş Ekosistemi</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featBizDesc">Her ölçekten işletme ve serbest çalışan kendi hizmetlerini kolayca listeleyip gelir elde edebilir.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-blue-500/20 text-blue-300 flex items-center justify-center">
+              <i data-lucide="globe-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featGlobalTitle">Küresel ve Esnek Altyapı</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featGlobalDesc">Tek bir ülkeyle sınırlı kalmadan dünyanın herhangi bir şehrinde veya ülkesinde uygulanabilir esnek mimari.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 space-y-2.5">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-pink-500/20 text-pink-300 flex items-center justify-center">
+              <i data-lucide="receipt" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-black text-white" data-i18n="featInvoiceTitle">Anında Dijital Fatura ve Arşiv</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="featInvoiceDesc">Her işlem sonrası yazdırılabilir resmi ödeme fişi ve hem müşteri hem satıcı için düzenli işlem geçmişi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SIX CORE PLATFORM SERVICES -->
+      <section class="space-y-5">
+        <div class="reveal text-center max-w-2xl mx-auto space-y-2">
+          <h2 class="text-xl sm:text-3xl font-black text-white" data-i18n="sectorsTitle">Platformda Yer Alan 6 Temel Hizmet Alanı</h2>
+          <p class="text-xs sm:text-sm text-gray-300" data-i18n="sectorsSubtitle">Seyahat, taşınma, çalışma ve eğitim sürecindeki tüm ihtiyaçlar tek merkezde</p>
+        </div>
+
+        <div class="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/30 text-lavender flex items-center justify-center">
+              <i data-lucide="home" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secHousingTitle">Konaklama & Barınma</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secHousingDesc">Oteller, eşyalı kiralık daireler, aile evleri, paylaşımlı odalar ve öğrenci yurtları.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-emeraldAccent/15 border border-emeraldAccent/30 text-emeraldAccent flex items-center justify-center">
+              <i data-lucide="car" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secTransTitle">Ulaşım & Transfer</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secTransDesc">Havalimanı VIP karşılamaları, şehirler arası transferler, özel şoför ve araç kiralama seçenekleri.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center">
+              <i data-lucide="map" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secTourTitle">Turizm & Etkinlikler</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secTourDesc">Çok dilli rehberli kültür turları, şehir gezileri, doğa rotaları ve yerel etkinlik biletleri.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-pink-500/20 border border-pink-400/30 text-pink-300 flex items-center justify-center">
+              <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secFoodTitle">Yeme & İçme</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secFoodDesc">Seçkin restoranlar, yöresel ve helal mutfak seçenekleri, masa rezervasyonu ve hızlı paket servis.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="briefcase" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secJobsTitle">İş & Kariyer Fırsatları</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secJobsDesc">Tam zamanlı ve yarı zamanlı iş ilanları, uzaktan çalışma fırsatları ve çok dilli kariyer pozisyonları.</p>
+          </div>
+
+          <div class="reveal ios-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="icon-box w-11 h-11 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-white" data-i18n="secEduTitle">Eğitim & Danışmanlık</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed" data-i18n="secEduDesc">Üniversite başvuruları, dil kursları, mesleki sertifika programları ve akademik danışmanlık.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HOW IT WORKS (3 STEPS) -->
+      <section class="reveal ios-glass rounded-[2rem] p-6 sm:p-10 space-y-6 border border-purpleAccent/35">
+        <div class="text-center max-w-xl mx-auto space-y-1.5">
+          <h2 class="text-xl sm:text-3xl font-black text-white" data-i18n="stepsTitle">Nasıl Çalışır?</h2>
+          <p class="text-xs sm:text-sm text-gray-300" data-i18n="stepsSubtitle">Hem kullanıcılar hem de hizmet sağlayıcılar için üç basit adım</p>
+        </div>
+
+        <div class="stagger-grid grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="reveal rounded-2xl bg-black/25 border border-white/10 p-5 space-y-3 transition-transform duration-200 hover:-translate-y-1 hover:border-purpleBright/50">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-purpleAccent font-black text-sm text-white shadow-md">1</span>
+            <h3 class="text-base font-extrabold text-white" data-i18n="step1Title">Hesabına Giriş Yap</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="step1Desc">Hizmet alan (gezgin, çalışan, öğrenci, yerleşik) veya tüccar olarak giriş yap ve paneline eriş.</p>
+          </div>
+
+          <div class="reveal rounded-2xl bg-black/25 border border-white/10 p-5 space-y-3 transition-transform duration-200 hover:-translate-y-1 hover:border-purpleBright/50">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-purpleAccent font-black text-sm text-white shadow-md">2</span>
+            <h3 class="text-base font-extrabold text-white" data-i18n="step2Title">Hizmet Seç veya İlan Yayınla</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="step2Desc">İhtiyacına uygun hizmeti seçip Escrow ile güvenle öde ya da tüccar olarak kendi hizmetini yayınla.</p>
+          </div>
+
+          <div class="reveal rounded-2xl bg-black/25 border border-white/10 p-5 space-y-3 transition-transform duration-200 hover:-translate-y-1 hover:border-emeraldAccent/50">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emeraldAccent font-black text-sm text-ink shadow-md">3</span>
+            <h3 class="text-base font-extrabold text-white" data-i18n="step3Title">Faturanı Al ve Deneyimini Puanla</h3>
+            <p class="text-xs text-gray-300 leading-relaxed" data-i18n="step3Desc">Resmi ödeme fişini al, hizmet tamamlandığında ödemeyi onayla ve değerlendirmeni paylaş.</p>
+          </div>
+        </div>
+
+        <div class="text-center pt-2">
+          <a id="bottomCtaBtn" href="login.html" class="portal-trigger btn-luxe group gap-2.5 rounded-2xl px-7 py-3.5 text-xs sm:text-sm font-extrabold text-white">
+            <span data-i18n="bottomCtaText">Hemen Başlamak İçin Giriş Yap</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 rtl:rotate-180 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"></i>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu</span>
+    </footer>
+  </div>
+
+  <script>
+    const translations = {
+      tr: {
+        pageTitle: "RotaSmart | Akıllı Seyahat, Yaşam ve Ticaret Platformu",
+        brandTag: "Akıllı Seyahat, Yaşam ve Ticaret Ağı",
+        languageLabel: "Dil seçin",
+        loginBtn: "Giriş Yap",
+        openDashboard: "Kontrol Paneline Git",
+        portalLoginMsg: "Hesap giriş alanına geçiliyor...",
+        portalDashMsg: "Kontrol paneliniz açılıyor...",
+        heroBadge: "Her Ülke ve Şehirde Seyahat, Yaşam ve Ticaret İçin Küresel Dijital Platform",
+        heroTitle: "Seyahat etmenin, yaşamanın ve iş büyütmenin <span class=\"text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent\">en akıllı ve güvenli yolu.</span>",
+        heroDesc: "RotaSmart; gezginleri, çalışanları, öğrencileri, şehir değiştirenleri ve yerel tüccarları tek bir güvenli ekosistemde buluşturur. Konaklama, ulaşım, turizm, yeme-içme, eğitim ve iş fırsatlarını Escrow ödeme güvencesi ve şeffaf değerlendirme sistemiyle sunar.",
+        heroCtaBtn: "Platforma Giriş Yap",
+        statGlobal: "Her Ülkeye Uyarlanabilir Yapı",
+        statEscrow: "Escrow Güvenli Ödeme",
+        statReviews: "Doğrulanmış Değerlendirme Sistemi",
+        statLangs: "Tam Çok Dilli Destek",
+        userSideTag: "KULLANICILAR İÇİN",
+        userSideTitle: "Gezgin, Çalışan, Öğrenci ve Yerleşikler",
+        userSideDesc: "Yeni bir şehre veya ülkeye seyahat ederken ya da taşınırken ihtiyacınız olan tüm günlük ve profesyonel hizmetlere güvenle ulaşın.",
+        userPoint1: "Gerçek müşteri yorumları ve puanlarıyla en iyi hizmeti seçme imkânı",
+        userPoint2: "Hizmet teslim edilene kadar paranızı koruyan Escrow havuz güvencesi",
+        userPoint3: "Anında dijital fatura, doğrulama kodu ve özel kullanıcı indirimleri",
+        merchantSideTag: "TÜCCARLAR VE HİZMET SAĞLAYICILAR İÇİN",
+        merchantSideTitle: "İşinizi Büyütün ve Hizmetlerinizi Sunun",
+        merchantSideDesc: "RotaSmart; bireysel girişimcilere, yerel işletmelere ve şirketlere kendi hizmetlerini yayınlayıp doğrudan yeni müşterilere ulaşma fırsatı verir.",
+        merchantPoint1: "Kendi ilanlarınızı ve hizmet paketlerinizi dakikalar içinde yayınlama",
+        merchantPoint2: "Garantili ön ödeme tahsilatı, otomatik faturalandırma ve gelir takibi",
+        merchantPoint3: "Yüksek müşteri puanları ve onaylı satıcı rozetiyle marka güveni kazanma",
+        featuresTag: "PLATFORM AVANTAJLARI",
+        featuresTitle: "Güven, Şeffaflık ve Kolaylık Bir Arada",
+        featuresSubtitle: "Hem hizmet alanları hem de hizmet verenleri koruyan modern altyapı",
+        featSafePayTitle: "Güvenli Ödeme (Escrow)",
+        featSafePayDesc: "Ödemeler güvenli havuzda tutulur; hizmet onaylandığında satıcıya aktarılır. İki taraf için de tam güvence sağlar.",
+        featRatingTitle: "Şeffaf Değerlendirme ve Puanlama",
+        featRatingDesc: "Yalnızca gerçek rezervasyon yapan kullanıcıların değerlendirme bırakabildiği güvenilir kalite ölçüm sistemi.",
+        featSecTitle: "Yüksek Güvenlik ve Doğrulama",
+        featSecDesc: "Yönetim denetimi, onaylı satıcı hesapları ve dijital doğrulama kodları (PIN) ile dolandırıcılığa karşı tam koruma.",
+        featBizTitle: "Tüccarlara Açık İş Ekosistemi",
+        featBizDesc: "Her ölçekten işletme ve serbest çalışan kendi hizmetlerini kolayca listeleyip gelir elde edebilir.",
+        featGlobalTitle: "Küresel ve Esnek Altyapı",
+        featGlobalDesc: "Tek bir ülkeyle sınırlı kalmadan dünyanın herhangi bir şehrinde veya ülkesinde uygulanabilir esnek mimari.",
+        featInvoiceTitle: "Anında Dijital Fatura ve Arşiv",
+        featInvoiceDesc: "Her işlem sonrası yazdırılabilir resmi ödeme fişi ve hem müşteri hem satıcı için düzenli işlem geçmişi.",
+        sectorsTitle: "Platformda Yer Alan 6 Temel Hizmet Alanı",
+        sectorsSubtitle: "Seyahat, taşınma, çalışma ve eğitim sürecindeki tüm ihtiyaçlar tek merkezde",
+        secHousingTitle: "Konaklama & Barınma",
+        secHousingDesc: "Oteller, eşyalı kiralık daireler, aile evleri, paylaşımlı odalar ve öğrenci yurtları.",
+        secTransTitle: "Ulaşım & Transfer",
+        secTransDesc: "Havalimanı VIP karşılamaları, şehirler arası transferler, özel şoför ve araç kiralama seçenekleri.",
+        secTourTitle: "Turizm & Etkinlikler",
+        secTourDesc: "Çok dilli rehberli kültür turları, şehir gezileri, doğa rotaları ve yerel etkinlik biletleri.",
+        secFoodTitle: "Yeme & İçme",
+        secFoodDesc: "Seçkin restoranlar, yöresel ve helal mutfak seçenekleri, masa rezervasyonu ve hızlı paket servis.",
+        secJobsTitle: "İş & Kariyer Fırsatları",
+        secJobsDesc: "Tam zamanlı ve yarı zamanlı iş ilanları, uzaktan çalışma fırsatları ve çok dilli kariyer pozisyonları.",
+        secEduTitle: "Eğitim & Danışmanlık",
+        secEduDesc: "Üniversite başvuruları, dil kursları, mesleki sertifika programları ve akademik danışmanlık.",
+        stepsTitle: "Nasıl Çalışır?",
+        stepsSubtitle: "Hem kullanıcılar hem de hizmet sağlayıcılar için üç basit adım",
+        step1Title: "Hesabına Giriş Yap",
+        step1Desc: "Hizmet alan (gezgin, çalışan, öğrenci, yerleşik) veya tüccar olarak giriş yap ve paneline eriş.",
+        step2Title: "Hizmet Seç veya İlan Yayınla",
+        step2Desc: "İhtiyacına uygun hizmeti seçip Escrow ile güvenle öde ya da tüccar olarak kendi hizmetini yayınla.",
+        step3Title: "Faturanı Al ve Deneyimini Puanla",
+        step3Desc: "Resmi ödeme fişini al, hizmet tamamlandığında ödemeyi onayla ve değerlendirmeni paylaş.",
+        bottomCtaText: "Hemen Başlamak İçin Giriş Yap",
+        footerText: "© 2026 RotaSmart — Akıllı Seyahat, Yaşam ve Ticaret Platformu"
+      },
+      ar: {
+        pageTitle: "روتا سمارت | منصة السفر والحياة والأعمال الذكية",
+        brandTag: "شبكة السفر والحياة والأعمال الذكية",
+        languageLabel: "اختر اللغة",
+        loginBtn: "تسجيل الدخول",
+        openDashboard: "الذهاب إلى لوحة التحكم",
+        portalLoginMsg: "جاري الدخول إلى بوابة الحسابات...",
+        portalDashMsg: "جاري فتح لوحة التحكم الخاصة بك...",
+        heroBadge: "منصة رقمية عالمية للسفر، الحياة، وتقديم الخدمات في أي مدينة أو دولة",
+        heroTitle: "الطريقة الأذكى للسفر، الانتقال، وتنمية أعمالك <span class=\"text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent\">بكل أمان وثقة.</span>",
+        heroDesc: "تجمع منصة RotaSmart المسافرين، العاملين، الطلاب، المنتقلين بين المدن، والتجار المحليين في منظومة واحدة متكاملة؛ توفر السكن، المواصلات، السياحة، المطاعم، التعليم، وفرص العمل مع الدفع الآمن (Escrow) ونظام التقييمات الموثق.",
+        heroCtaBtn: "تسجيل الدخول إلى المنصة",
+        statGlobal: "قابلة للتطبيق في أي دولة",
+        statEscrow: "دفع آمن بنظام Escrow",
+        statReviews: "نظام تقييمات موثّق",
+        statLangs: "دعم كامل متعدد اللغات",
+        userSideTag: "للمستفيدين والأفراد",
+        userSideTitle: "السياح، العاملون، الطلاب، والمنتقلون",
+        userSideDesc: "سواء كنت مسافراً للسياحة أو العمل، أو تنتقل للعيش في مدينة أو دولة جديدة، احصل على جميع خدماتك اليومية والمهنية بسهولة وأمان.",
+        userPoint1: "اختيار أفضل الخدمات بناءً على تقييمات وآراء العملاء الحقيقيين",
+        userPoint2: "حماية أموالك عبر محفظة الضمان (Escrow) حتى استلام الخدمة بالكامل",
+        userPoint3: "إصدار فواتير رقمية فورية مع رمز تحقق وخصومات مخصصة",
+        merchantSideTag: "للتجار ومقدمي الخدمات",
+        merchantSideTitle: "اعرض خدماتك ووسّع نطاق عملك",
+        merchantSideDesc: "تتيح RotaSmart للتجار وأصحاب المشاريع والشركات عرض خدماتهم الخاصة والوصول المباشر إلى شريحة واسعة من العملاء المحليين والدوليين.",
+        merchantPoint1: "إضافة ونشر خدماتك وعروضك الخاصة خلال دقائق وبكل سهولة",
+        merchantPoint2: "تحصيل مالي مضمون، فواتير تلقائية، ولوحة تحكم لإدارة الحجوزات والأرباح",
+        merchantPoint3: "بناء سمعة قوية وزيادة المبيعات من خلال تقييمات العملاء وشارة التوثيق",
+        featuresTag: "مميزات المنصة",
+        featuresTitle: "الأمان، الدفع الموثوق، والتقييم الشفاف في مكان واحد",
+        featuresSubtitle: "بنية تقنية متطورة تحمي حقوق كل من العميل ومقدم الخدمة",
+        featSafePayTitle: "الدفع بأمان (Escrow)",
+        featSafePayDesc: "يتم حفظ المبلغ في محفظة ضمان آمنة ولا يُحوّل للتاجر إلا بعد تأكيد إتمام الخدمة، مما يحمي الطرفين من أي مخاطر.",
+        featRatingTitle: "نظام التقييم والمراجعات الموثّق",
+        featRatingDesc: "تقييمات حقيقية لا يمكن إضافتها إلا بعد إتمام الحجز الفعلي، لضمان الشفافية ورفع جودة الخدمات.",
+        featSecTitle: "أعلى معايير الأمان والموثوقية",
+        featSecDesc: "مراجعة واعتماد الحسابات والإعلانات من الإدارة مع رموز تحقق رقمية (PIN) لضمان بيئة خالية من الاحتيال.",
+        featBizTitle: "فرص عمل وتجارة مفتوحة للجميع",
+        featBizDesc: "تمكّن المنصة الأفراد والشركات من تحويل مهاراتهم وخدماتهم إلى مصدر دخل مستدام والوصول لعملاء جدد.",
+        featGlobalTitle: "مرونة عالمية قابلة للتوسع",
+        featGlobalDesc: "مصممة لتعمل بكفاءة في أي دولة أو مدينة حول العالم دون التقيد بموقع جغرافي واحد.",
+        featInvoiceTitle: "فواتير رسمية وأرشفة فورية",
+        featInvoiceDesc: "إصدار وصل دفع إلكتروني قابل للطباعة فور إتمام الدفع مع سجل معاملات منظم للعميل والتاجر.",
+        sectorsTitle: "القطاعات الستة الرئيسية في المنصة",
+        sectorsSubtitle: "جميع احتياجات السفر، التنقل، العمل، والدراسة في حساب واحد",
+        secHousingTitle: "السكن والإقامة",
+        secHousingDesc: "فنادق، شقق مفروشة للإيجار، منازل عائلية، غرف مشتركة، وسكنات طلابية.",
+        secTransTitle: "المواصلات والنقل",
+        secTransDesc: "توصيل واستقبال المطار VIP، النقل بين المدن، سائق خاص، وخيارات تأجير السيارات.",
+        secTourTitle: "السياحة والأنشطة",
+        secTourDesc: "جولات ثقافية مع مرشدين متعددي اللغات، رحلات سياحية، مسارات طبيعية، وتذاكر فعاليات.",
+        secFoodTitle: "المطاعم والطعام",
+        secFoodDesc: "مطاعم مختارة، خيارات طعام متنوعة وحلال، حجز طاولات، وخدمات توصيل سريعة.",
+        secJobsTitle: "الوظائف وفرص العمل",
+        secJobsDesc: "وظائف بدوام كامل أو جزئي، فرص عمل عن بُعد، وشواغر مهنية لمتعددي اللغات.",
+        secEduTitle: "التعليم والاستشارات",
+        secEduDesc: "القبولات الجامعية، دورات اللغات، البرامج التدريبية المهنية، والاستشارات الأكاديمية.",
+        stepsTitle: "كيف تعمل المنصة؟",
+        stepsSubtitle: "ثلاث خطوات بسيطة للمستفيدين والتجار على حد سواء",
+        step1Title: "سجّل الدخول لحسابك",
+        step1Desc: "ادخل كعميل (مسافر، عامل، طالب، منتقل) أو كتاجر ومقدم خدمة للوصول إلى لوحة التحكم.",
+        step2Title: "احجز خدمة أو انشر عرضك",
+        step2Desc: "اختر الخدمة المناسبة وادفع بأمان عبر Escrow، أو انشر خدماتك الخاصة كتاجر لاستقبال الطلبات.",
+        step3Title: "استلم فاتورتك وقيّم التجربة",
+        step3Desc: "احصل على وصل الدفع الرسمي فوراً، وأكّد إتمام الخدمة مع إضافة تقييمك بكل شفافية.",
+        bottomCtaText: "سجّل الدخول للبدء الآن",
+        footerText: "© 2026 RotaSmart — منصة السفر والحياة والأعمال الذكية"
+      },
+      en: {
+        pageTitle: "RotaSmart | Smart Travel, Living & Commerce Platform",
+        brandTag: "Smart Travel, Living & Business Network",
+        languageLabel: "Choose language",
+        loginBtn: "Log In",
+        openDashboard: "Open Dashboard",
+        portalLoginMsg: "Entering account sign-in portal...",
+        portalDashMsg: "Opening your workspace...",
+        heroBadge: "Global Digital Platform for Travel, Living & Business in Any Country or City",
+        heroTitle: "The smartest and safest way to travel, live, and <span class=\"text-transparent bg-clip-text bg-gradient-to-r from-purpleBright via-lavender to-emeraldAccent\">grow your business.</span>",
+        heroDesc: "RotaSmart connects travelers, professionals, students, city relocators, and local merchants in one trusted ecosystem—offering housing, transport, tourism, dining, education, and jobs backed by Escrow payments and verified ratings.",
+        heroCtaBtn: "Log In to Platform",
+        statGlobal: "Adaptable to Any Country",
+        statEscrow: "Escrow Payment Protection",
+        statReviews: "Verified Rating System",
+        statLangs: "Full Multilingual Support",
+        userSideTag: "FOR INDIVIDUALS & USERS",
+        userSideTitle: "Travelers, Workers, Students & Relocators",
+        userSideDesc: "Whether traveling for leisure or work, or relocating to a new city or country, access essential daily and professional services with complete peace of mind.",
+        userPoint1: "Choose top-rated services backed by genuine customer reviews and scores",
+        userPoint2: "Escrow payment protection keeping your funds safe until delivery is confirmed",
+        userPoint3: "Instant digital invoices, verification PINs, and special user discounts",
+        merchantSideTag: "FOR MERCHANTS & SERVICE PROVIDERS",
+        merchantSideTitle: "Grow Your Business & Offer Your Services",
+        merchantSideDesc: "RotaSmart empowers entrepreneurs, local businesses, and companies to list their own services and reach new local and international customers directly.",
+        merchantPoint1: "Publish your own service listings and packages in just minutes",
+        merchantPoint2: "Guaranteed payment collection, automated invoicing, and revenue tracking",
+        merchantPoint3: "Build brand credibility with high customer ratings and verified merchant badges",
+        featuresTag: "PLATFORM ADVANTAGES",
+        featuresTitle: "Security, Transparency & Convenience Combined",
+        featuresSubtitle: "A modern infrastructure built to protect both customers and service providers",
+        featSafePayTitle: "Pay Safely (Escrow)",
+        featSafePayDesc: "Funds are held securely in escrow and released to the provider only after service confirmation—protecting both sides.",
+        featRatingTitle: "Transparent Ratings & Reviews",
+        featRatingDesc: "A reliable quality system where only users with completed bookings can leave verified reviews.",
+        featSecTitle: "High Security & Verification",
+        featSecDesc: "Admin moderation, verified merchant profiles, and digital verification PINs ensure a fraud-free environment.",
+        featBizTitle: "Open Business Ecosystem for Merchants",
+        featBizDesc: "Businesses and independent professionals of any size can list services, gain clients, and generate steady income.",
+        featGlobalTitle: "Global & Scalable Architecture",
+        featGlobalDesc: "Designed without geographic lock-in—ready to operate in any city or country worldwide.",
+        featInvoiceTitle: "Instant Digital Invoices & Archive",
+        featInvoiceDesc: "Printable official payment receipts generated immediately with organized transaction histories for both parties.",
+        sectorsTitle: "6 Core Service Sectors on RotaSmart",
+        sectorsSubtitle: "Everything needed for travel, relocation, work, and study in one place",
+        secHousingTitle: "Housing & Stay",
+        secHousingDesc: "Hotels, furnished apartments, family homes, shared rooms, and student dormitories.",
+        secTransTitle: "Transport & Transfers",
+        secTransDesc: "VIP airport pickups, intercity transfers, private drivers, and flexible car rental options.",
+        secTourTitle: "Tourism & Activities",
+        secTourDesc: "Multilingual cultural tours, city excursions, nature routes, and local event tickets.",
+        secFoodTitle: "Dining & Food",
+        secFoodDesc: "Curated restaurants, local and halal cuisine options, table reservations, and fast delivery.",
+        secJobsTitle: "Jobs & Career",
+        secJobsDesc: "Full-time and part-time job openings, remote roles, and multilingual career positions.",
+        secEduTitle: "Education & Consulting",
+        secEduDesc: "University admissions, language courses, vocational certifications, and academic consulting.",
+        stepsTitle: "How It Works",
+        stepsSubtitle: "Three simple steps for both customers and service providers",
+        step1Title: "Log In to Your Account",
+        step1Desc: "Sign in as a customer (traveler, worker, student, relocator) or as a merchant to access your dashboard.",
+        step2Title: "Book a Service or Publish Yours",
+        step2Desc: "Select a service and pay safely via Escrow, or publish your own services as a merchant to receive orders.",
+        step3Title: "Get Your Invoice & Rate the Experience",
+        step3Desc: "Receive your official receipt instantly, confirm completion, and share your verified rating.",
+        bottomCtaText: "Log In to Get Started",
+        footerText: "© 2026 RotaSmart — Smart Travel, Living & Commerce Platform"
+      }
+    };
+
+    let currentUserState = null;
+    let accountLinkCheck = 0;
+
+    async function updateAccountLinks() {
+      let user = null;
+      const checkId = ++accountLinkCheck;
+      try {
+        const response = await RotaSmartApi.fetch('/api/auth/me');
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.success && data.user) user = data.user;
+      } catch (_) { user = null; }
+      if (checkId !== accountLinkCheck) return;
+
+      currentUserState = user;
+      const lang = document.documentElement.lang || 'tr';
+      const t = translations[lang] || translations.tr;
+      const role = user?.governance?.role || user?.role || '';
+      const targetHref = !user
+        ? 'login.html'
+        : (role === 'admin'
+            ? 'admin-dashboard.html'
+            : (['seller', 'merchant'].includes(role) ? 'seller-dashboard.html' : 'dashboard.html'));
+
+      const headerLink = document.getElementById('homeAccountLink');
+      const heroCta = document.getElementById('heroPrimaryCta');
+      const bottomCta = document.getElementById('bottomCtaBtn');
+
+      [headerLink, heroCta, bottomCta].forEach((el) => {
+        if (el) el.href = targetHref;
+      });
+
+      if (headerLink) {
+        const span = headerLink.querySelector('span');
+        const icon = headerLink.querySelector('i');
+        if (span) span.textContent = user ? t.openDashboard : t.loginBtn;
+        if (icon) icon.setAttribute('data-lucide', user ? 'layout-dashboard' : 'log-in');
+      }
+      if (heroCta) {
+        const span = heroCta.querySelector('span');
+        if (span) span.textContent = user ? t.openDashboard : t.heroCtaBtn;
+      }
+      if (bottomCta) {
+        const span = bottomCta.querySelector('span');
+        if (span) span.textContent = user ? t.openDashboard : t.bottomCtaText;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(forceOpen) {
+      const menu = document.getElementById('languageMenu');
+      const button = document.getElementById('languageMenuButton');
+      const chevron = document.getElementById('langChevron');
+      const globe = document.getElementById('langGlobeIcon');
+      const isCurrentlyOpen = menu.classList.contains('menu-open');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !isCurrentlyOpen;
+
+      menu.classList.toggle('menu-open', open);
+      button.classList.toggle('menu-active', open);
+      button.setAttribute('aria-expanded', String(open));
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (globe) globe.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      toggleLanguageMenu(false);
+      if ((document.documentElement.lang || 'tr') === lang) return;
+
+      document.body.classList.add('lang-fade');
+      setTimeout(() => {
+        applyLanguage(lang);
+        document.body.classList.remove('lang-fade');
+      }, 110);
+    }
+
+    function applyLanguage(lang) {
+      const activeLang = translations[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', activeLang);
+      localStorage.setItem('rotasmart_language', activeLang);
+
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const value = translations[activeLang][el.dataset.i18n];
+        if (value) el.innerHTML = value;
+      });
+
+      document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+        const value = translations[activeLang][el.dataset.i18nAriaLabel];
+        if (value) el.setAttribute('aria-label', value);
+      });
+
+      document.title = translations[activeLang].pageTitle;
+      document.getElementById('currentLanguageLabel').textContent = ({ tr: 'TR', ar: 'AR', en: 'EN' })[activeLang];
+      document.querySelectorAll('[data-lang-choice]').forEach((option) => {
+        option.setAttribute('aria-pressed', String(option.dataset.langChoice === activeLang));
+      });
+
+      updateAccountLinks();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================
+       INTERACTIVE 3D CUBE MOUSE PARALLAX (HERO SECTION ONLY)
+       ========================================================= */
+    function initHeroCubeParallax() {
+      const heroSection = document.getElementById('heroSection');
+      const cubeTilt = document.getElementById('heroCubeTilt');
+      if (!heroSection || !cubeTilt || !window.matchMedia('(pointer: fine)').matches) return;
+
+      heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        cubeTilt.style.transform = `rotateX(${(-ny * 26).toFixed(1)}deg) rotateY(${(nx * 26).toFixed(1)}deg)`;
+      }, { passive: true });
+
+      heroSection.addEventListener('mouseleave', () => {
+        cubeTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    /* =========================================================
+       AMBIENT FLOATING PARTICLE NETWORK (CANVAS 60FPS)
+       ========================================================= */
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('ambientCanvas');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      const count = w < 640 ? 22 : 42;
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.8,
+        color: Math.random() > 0.3 ? 'rgba(216, 203, 255, 0.55)' : 'rgba(16, 185, 129, 0.55)'
+      }));
+
+      function render() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(151, 113, 240, ${(1 - dist / 135) * 0.16})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    /* =========================================================
+       ANIMATED STAT COUNTERS
+       ========================================================= */
+    function initCounters() {
+      document.querySelectorAll('.count-up').forEach((el) => {
+        const target = parseInt(el.dataset.target, 10) || 0;
+        const duration = 1200;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(target * eased);
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    /* =========================================================
+       SCENARIO PORTAL TRANSITION ON BUTTON CLICK
+       ========================================================= */
+    function initPortalScenario() {
+      const curtain = document.getElementById('portalCurtain');
+      const circle = document.getElementById('portalCircle');
+      const msgEl = document.getElementById('portalMessage');
+
+      document.querySelectorAll('.portal-trigger').forEach((btn) => {
+        btn.addEventListener('click', function (e) {
+          const href = this.getAttribute('href');
+          if (!href || href.startsWith('#')) return;
+          e.preventDefault();
+
+          const rect = this.getBoundingClientRect();
+          const originX = e.clientX || (rect.left + rect.width / 2);
+          const originY = e.clientY || (rect.top + rect.height / 2);
+
+          circle.style.left = `${originX}px`;
+          circle.style.top = `${originY}px`;
+
+          const lang = document.documentElement.lang || 'tr';
+          const t = translations[lang] || translations.tr;
+          if (msgEl) {
+            msgEl.textContent = currentUserState ? t.portalDashMsg : t.portalLoginMsg;
+          }
+
+          curtain.classList.add('active');
+
+          setTimeout(() => {
+            window.location.href = href;
+          }, 560);
+        });
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          curtain.classList.remove('active');
+        }
+      });
+    }
+
+    /* =========================================================
+       AMBIENT CURSOR LIGHT + CARD SPOTLIGHT (60FPS GPU)
+       ========================================================= */
+    function initCursorLights() {
+      const spotlight = document.getElementById('cursorSpotlight');
+      let mouseX = -999, mouseY = -999, rafPending = false;
+
+      if (spotlight && window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!rafPending) {
+            requestAnimationFrame(() => {
+              spotlight.style.opacity = '1';
+              spotlight.style.transform = `translate3d(${mouseX - 260}px, ${mouseY - 260}px, 0)`;
+              rafPending = false;
+            });
+            rafPending = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          spotlight.style.opacity = '0';
+        });
+      }
+
+      document.querySelectorAll('.ios-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        }, { passive: true });
+      });
+    }
+
+    // Fast Scroll Reveal Observer
+    function initScrollAnimations() {
+      document.querySelectorAll('.stagger-grid').forEach((grid) => {
+        grid.querySelectorAll('.reveal').forEach((item, index) => {
+          item.style.transitionDelay = `${index * 60}ms`;
+        });
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -25px 0px' });
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    }
+
+    // Throttled Scroll Progress Bar
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+          const progressBar = document.getElementById('scrollProgress');
+          if (progressBar) progressBar.style.width = `${progress}%`;
+
+          const header = document.getElementById('mainHeader');
+          if (header) header.classList.toggle('header-scrolled', scrollTop > 20);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') toggleLanguageMenu(false);
+    });
+
+    const savedLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    applyLanguage(savedLang);
+    initHeroCubeParallax();
+    initAmbientCanvas();
+    initCounters();
+    initScrollAnimations();
+    initPortalScenario();
+    initCursorLights();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Checkout & Invoice</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* =========================================================================
+       BACKGROUND & AMBIENT ANIMATIONS (MATCHING WALLET TOPUP & ADD SERVICE)
+       ========================================================================= */
+    @keyframes heroBgBreath {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+
+    .hero-bg-image {
+      animation: heroBgBreath 24s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bg-cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(216, 203, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 203, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-28px) translateX(12px) scale(1.3); opacity: 0.7; }
+    }
+
+    .bg-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #D8CBFF 0%, rgba(151, 113, 240, 0) 70%);
+      pointer-events: none;
+      animation: particleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(24px, -28px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 18px, 0) scale(0.96); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-28px, -22px, 0) scale(1.08); }
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-float-1 { animation: floatSlow 16s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* =========================================================================
+       GLASSMORPHISM & INPUT TYPING ANIMATIONS
+       ========================================================================= */
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.58), rgba(67, 49, 98, 0.44) 47%, rgba(28, 29, 40, 0.78));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.46),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .input-anim-wrapper {
+      position: relative;
+      border-radius: 0.75rem;
+    }
+
+    .ios-input-field {
+      background: rgba(20, 21, 32, 0.78);
+      border: 1px solid rgba(216, 203, 255, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ios-input-field:hover {
+      border-color: rgba(216, 203, 255, 0.52);
+      background: rgba(24, 25, 38, 0.86);
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 38, 0.96);
+      border-color: #9771F0;
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Keystroke Impulse Animation while typing */
+    @keyframes typingKeystrokePulse {
+      0% {
+        box-shadow: 0 0 0 3px rgba(151, 113, 240, 0.55), 0 0 22px rgba(16, 185, 129, 0.32);
+        border-color: #D8CBFF;
+        transform: scale(1.008) translateY(-1px);
+      }
+      100% {
+        box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32), 0 10px 28px rgba(121, 86, 216, 0.25);
+        border-color: #9771F0;
+        transform: scale(1) translateY(-1px);
+      }
+    }
+
+    @keyframes typingBeamSweep {
+      0% { left: 0%; width: 0%; opacity: 0.95; }
+      50% { left: 15%; width: 70%; opacity: 1; }
+      100% { left: 100%; width: 0%; opacity: 0; }
+    }
+
+    .is-typing-active {
+      animation: typingKeystrokePulse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+
+    .typing-beam {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #9771F0, #10B981, #D8CBFF, transparent);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .typing-beam.fire {
+      animation: typingBeamSweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Field Label float-glow on focus */
+    .field-group:focus-within .field-label-anim {
+      color: #D8CBFF;
+      transform: translateX(3px);
+    }
+    html[dir="rtl"] .field-group:focus-within .field-label-anim {
+      transform: translateX(-3px);
+    }
+    .field-label-anim {
+      display: inline-block;
+      transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ENTRANCE, PAYMENT TILES & BUTTON KEYFRAMES
+       ========================================================================= */
+    @keyframes slideDownHeader {
+      0% { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes cardItemReveal {
+      0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes iconSpring {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(-8deg); }
+      75% { transform: scale(0.94) rotate(4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes pulseGlowEmerald {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes dropdownReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animation Utility Classes */
+    .animate-header-enter { animation: slideDownHeader 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-section-main { opacity: 0; animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; }
+    .animate-pop-in { animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-field-swap { animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: errorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .animate-dropdown { animation: dropdownReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .stagger-1 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+    .stagger-2 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards; }
+    .stagger-3 { opacity: 0; animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
+
+    /* Payment Method Tiles */
+    .pay-method-tile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+    }
+
+    .pay-method-tile::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .pay-method-tile:hover {
+      transform: translateY(-3px) scale(1.015);
+      border-color: rgba(216, 203, 255, 0.58);
+      box-shadow: 0 12px 26px rgba(121, 86, 216, 0.25);
+    }
+
+    .pay-method-tile:hover::after {
+      animation: shimmerSweep 0.85s ease forwards;
+    }
+
+    .pay-method-tile:active {
+      transform: scale(0.97);
+    }
+
+    .pay-method-tile.selected {
+      background: linear-gradient(135deg, rgba(121, 86, 216, 0.4), rgba(16, 185, 129, 0.18));
+      border-color: #9771F0;
+      box-shadow: 0 12px 30px rgba(121, 86, 216, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .pay-method-tile.selected .pay-icon-wrap {
+      animation: iconSpring 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 0 16px rgba(151, 113, 240, 0.38);
+    }
+
+    /* Primary CTA Button Sheen */
+    .btn-cta-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .btn-cta-animated::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-180%) skewX(-20deg);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-cta-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(16, 185, 129, 0.36);
+    }
+
+    .spec-item-reveal {
+      opacity: 0;
+      animation: cardItemReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .receipt-divider {
+      border-top: 2px dashed rgba(216, 203, 255, 0.25);
+    }
+
+    [hidden] { display: none !important; }
+
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      #receipt-view {
+        display: block !important;
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        max-width: 100% !important;
+        animation: none !important;
+        opacity: 1 !important;
+      }
+      #receipt-view * { color: #111827 !important; border-color: #e5e7eb !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND SHADER LAYER (Matching Wallet Topup & Add Service) -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden no-print">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.png';" alt="RotaSmart Background" class="hero-bg-image w-full h-full object-cover object-center filter brightness-[0.55] saturate-[1.22]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/45 to-ink/92"></div>
+    <div class="absolute inset-0 bg-cyber-grid opacity-65"></div>
+    <!-- Subtle Floating Particles -->
+    <div class="bg-particle w-2 h-2 top-[15%] left-[12%]" style="--dur: 8s; --delay: 0s;"></div>
+    <div class="bg-particle w-2.5 h-2.5 top-[28%] right-[16%]" style="--dur: 11s; --delay: 1.5s;"></div>
+    <div class="bg-particle w-1.5 h-1.5 bottom-[24%] left-[22%]" style="--dur: 9.5s; --delay: 0.8s;"></div>
+    <div class="bg-particle w-2 h-2 bottom-[16%] right-[18%]" style="--dur: 12s; --delay: 2.2s;"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0 no-print">
+    <div class="glow-blob blob-float-1 w-[460px] h-[460px] -top-20 -right-20 bg-purpleAccent/35"></div>
+    <div class="glow-blob blob-float-2 w-[420px] h-[420px] top-1/2 -left-32 bg-emeraldAccent/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 max-w-6xl mx-auto w-full px-4 py-5 sm:py-8 flex-1 flex flex-col gap-6">
+
+    <!-- TOP BAR -->
+    <header class="no-print animate-header-enter relative z-50 ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 bg-[#151423]/90">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="javascript:history.back()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center text-lavender hover:text-white transition-all shrink-0 group">
+          <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-xl font-black tracking-tight text-white">Rota<span class="text-lavender">Smart</span></span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Complete your booking and view your invoice</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Past Receipts Button -->
+        <button type="button" onclick="openSavedReceiptsModal()" class="ios-glass rounded-xl sm:rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-extrabold text-lavender hover:bg-white/10 hover:-translate-y-0.5 active:scale-95 transition-all">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnPastReceipts">Faturalarım</span>
+          <span id="savedReceiptsBadge" class="px-1.5 py-0.2 rounded-full bg-purpleAccent text-white text-[10px]">0</span>
+        </button>
+
+        <!-- Unified Language Selector -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl sm:rounded-2xl px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10 active:scale-95 transition-all">
+            <i data-lucide="languages" class="w-4 h-4"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" id="langChevronIcon" class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"></i>
+          </button>
+          <div id="languageMenu" class="animate-dropdown absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 hover:translate-x-1 transition"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CHECKOUT WORKSPACE                                            -->
+    <!-- ===================================================================== -->
+    <main id="booking-checkout-view" class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (7 COLS): BOOKING CONFIRMATION & PAYMENT METHODS -->
+      <form id="bookingCheckoutForm" onsubmit="handleBookingPayment(event)" class="lg:col-span-7 space-y-6">
+
+        <!-- STEP 1: CONFIRMED BOOKING DETAILS -->
+        <section class="ios-glass stagger-1 p-5 sm:p-6 rounded-3xl space-y-4 border border-purpleAccent/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-purpleAccent text-white font-black text-xs flex items-center justify-center shadow-md shadow-purpleAccent/35">1</span>
+              <h2 class="text-base font-black text-white" data-i18n="step1Title">Rezervasyon ve Başvuru Bilgileri</h2>
+            </div>
+            <span id="activeCategoryPill" class="px-3 py-1 rounded-full bg-purpleAccent/25 border border-purpleBright/40 text-lavender text-[11px] font-extrabold">—</span>
+          </div>
+
+          <!-- Auto-imported Booking Specs Grid -->
+          <div id="imported-booking-specs" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+          <!-- Optional Extra Note for Provider -->
+          <div class="space-y-1.5 text-xs pt-1 field-group">
+            <label for="cust_notes" class="field-label-anim font-bold text-gray-200" data-i18n="lblSpecialNotes">Satıcıya İletilecek Ek Not (İsteğe Bağlı)</label>
+            <div class="input-anim-wrapper">
+              <textarea id="cust_notes" rows="2" oninput="triggerTypingFX(this)" data-i18n-placeholder="notesPlaceholder" placeholder="Varış saatiniz, oda tercihiniz veya özel talebinizi yazabilirsiniz..." class="w-full ios-input-field p-3 rounded-2xl text-white leading-relaxed resize-none"></textarea>
+              <span class="typing-beam"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: ESCROW PAYMENT METHOD -->
+        <section class="ios-glass stagger-2 p-5 sm:p-6 rounded-3xl space-y-5 border border-purpleAccent/40">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emeraldAccent text-ink font-black text-xs flex items-center justify-center shadow-md shadow-emeraldAccent/35">2</span>
+              <h2 class="text-base font-black text-white" data-i18n="step2Title">Ödeme Yöntemi Seçin</h2>
+            </div>
+            <span class="text-[11px] font-bold text-gray-300" data-i18n="paymentStepBadge">Payment step</span>
+          </div>
+
+          <!-- 3 Clean Payment Methods -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div onclick="selectPayMethod('wallet')" id="pay-opt-wallet" class="pay-method-tile ios-input-field p-4 rounded-2xl flex flex-col justify-between gap-2 selected">
+              <div class="flex items-center justify-between">
+                <span class="pay-icon-wrap w-9 h-9 rounded-xl bg-emeraldAccent/20 text-emeraldAccent flex items-center justify-center transition-all">
+                  <i data-lucide="wallet" class="w-5 h-5"></i>
+                </span>
+                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-emeraldAccent/20 text-emeraldAccent">INSTANT</span>
+              </div>
+              <div>
+                <div class="font-extrabold text-white" data-i18n="payWallet">RotaSmart Wallet</div>
+                <div class="text-[10px] text-gray-400" data-i18n="payWalletSub">Pay from your available balance</div>
+              </div>
+            </div>
+
+            <div onclick="selectPayMethod('card')" id="pay-opt-card" class="pay-method-tile ios-input-field p-4 rounded-2xl flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="pay-icon-wrap w-9 h-9 rounded-xl bg-purpleAccent/25 text-purpleBright flex items-center justify-center transition-all">
+                  <i data-lucide="credit-card" class="w-5 h-5"></i>
+                </span>
+                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-white/10 text-gray-300">3D SECURE</span>
+              </div>
+              <div>
+                <div class="font-extrabold text-white" data-i18n="payCard">Credit / Debit Card</div>
+                <div class="text-[10px] text-gray-400" data-i18n="payCardSub">Pay by card</div>
+              </div>
+            </div>
+
+            <div onclick="selectPayMethod('iban')" id="pay-opt-iban" class="pay-method-tile ios-input-field p-4 rounded-2xl flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="pay-icon-wrap w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center transition-all">
+                  <i data-lucide="landmark" class="w-5 h-5"></i>
+                </span>
+                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-white/10 text-gray-300">FAST / IBAN</span>
+              </div>
+              <div>
+                <div class="font-extrabold text-white" data-i18n="payIban">Bank Transfer / IBAN</div>
+                <div class="text-[10px] text-gray-400" data-i18n="payIbanSub">Bank transfer</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- A. WALLET PAYMENT DETAILS -->
+          <div id="wallet-details-box" class="animate-field-swap rounded-2xl border border-emeraldAccent/35 bg-emeraldAccent/[0.07] p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-300" data-i18n="walletBalanceLbl">Mevcut Cüzdan Bakiyeniz:</span>
+              <span id="wallet-balance-display" class="text-base font-black text-emeraldAccent">—</span>
+            </div>
+            <p class="text-gray-300 leading-relaxed" data-i18n="walletDesc">
+              The amount is deducted from your available RotaSmart balance and held until service completion.
+            </p>
+          </div>
+
+          <!-- B. CARD PAYMENT DETAILS -->
+          <div id="card-details-box" class="hidden animate-field-swap grid grid-cols-1 sm:grid-cols-12 gap-3.5 text-xs">
+            <div class="sm:col-span-6 space-y-1.5 field-group">
+              <label for="card_holder" class="field-label-anim font-bold text-gray-200" data-i18n="lblCardName">Kart Üzerindeki İsim</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="card_holder" oninput="triggerTypingFX(this)" placeholder="AD SOYAD" class="w-full ios-input-field p-3 rounded-xl text-white font-bold uppercase">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="sm:col-span-6 space-y-1.5 field-group">
+              <label for="card_number" class="field-label-anim font-bold text-gray-200" data-i18n="lblCardNum">Kart Numarası</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="card_number" maxlength="19" placeholder="4543 •••• •••• 9012" oninput="formatCardNum(this); triggerTypingFX(this);" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white font-mono font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="sm:col-span-6 space-y-1.5 field-group">
+              <label for="card_exp" class="field-label-anim font-bold text-gray-200" data-i18n="lblCardExp">Son Kullanma (AA/YY)</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="card_exp" maxlength="5" placeholder="08/29" oninput="formatCardExp(this); triggerTypingFX(this);" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white font-mono font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+            <div class="sm:col-span-6 space-y-1.5 field-group">
+              <label for="card_cvv" class="field-label-anim font-bold text-gray-200">CVV / CVC</label>
+              <div class="input-anim-wrapper">
+                <input type="password" id="card_cvv" maxlength="4" placeholder="•••" oninput="triggerTypingFX(this)" dir="ltr" class="w-full ios-input-field p-3 rounded-xl text-white font-mono font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. IBAN BANK TRANSFER DETAILS -->
+          <div id="iban-details-box" class="hidden animate-field-swap rounded-2xl border border-amber-400/35 bg-amber-500/[0.07] p-4 space-y-3 text-xs">
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&bgcolor=151423&color=D8CBFF&data=TR330006100519786457841326" alt="IBAN QR" class="w-20 h-20 rounded-xl border border-white/15 bg-[#151423] p-1 shrink-0">
+              <div class="flex-1 min-w-0 w-full space-y-1.5">
+                <span class="block font-extrabold text-amber-300" data-i18n="ibanTitle">RotaSmart Escrow Resmi IBAN (Alıcı: RotaSmart Teknoloji A.Ş.)</span>
+                <div class="flex items-center gap-2">
+                  <input type="text" readonly dir="ltr" value="TR33 0006 1005 1978 6457 8413 26" class="ios-input-field flex-1 rounded-xl px-3 py-2 font-mono font-bold text-white text-xs">
+                  <button type="button" onclick="copyText('TR330006100519786457841326', this)" class="rounded-xl bg-purpleAccent hover:bg-purpleBright active:scale-95 px-3 py-2 text-[11px] font-extrabold text-white shrink-0 transition" data-i18n="copyBtn">Kopyala</button>
+                </div>
+                <p class="text-[11px] text-gray-300"><span data-i18n="ibanMemoHint">Açıklama Kodu:</span> <strong id="iban-booking-ref" class="font-mono text-lavender">BOOK-2026</strong></p>
+              </div>
+            </div>
+            <div class="space-y-1 field-group">
+              <label for="iban_sender_ref" class="field-label-anim font-bold text-gray-200" data-i18n="lblTransferSender">Gönderici Ad Soyad veya Dekont No</label>
+              <div class="input-anim-wrapper">
+                <input type="text" id="iban_sender_ref" oninput="triggerTypingFX(this)" placeholder="Ad Soyad / FAST Ref..." class="w-full ios-input-field p-2.5 rounded-xl text-white font-bold">
+                <span class="typing-beam"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="insufficient-wallet-alert" class="hidden animate-shake rounded-xl bg-rose-500/15 border border-rose-400/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-rose-200 font-bold" data-i18n="walletInsufficientMsg">Your wallet balance is insufficient.</span>
+            <a href="wallet-topup.html" class="rounded-lg bg-emeraldAccent text-ink px-3 py-1.5 text-[11px] font-black hover:brightness-110 active:scale-95 transition" data-i18n="btnTopupNow">Top Up Wallet</a>
+          </div>
+
+          <p class="rounded-xl border border-amber-300/25 bg-amber-500/[0.07] px-3 py-2 text-[11px] leading-relaxed text-amber-100" data-i18n="localDemoNotice">
+            Checkout simulation: no external card charge or bank transfer is made; every option deducts from your RotaSmart balance.
+          </p>
+
+          <!-- Error Alert Box -->
+          <div id="checkout-error-box" class="hidden animate-shake rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs font-bold text-rose-200 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="checkout-error-text"></span>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submit-pay-btn" class="btn-cta-animated w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emeraldAccent via-teal-500 to-purpleAccent hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-xl shadow-emeraldAccent/25 flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] group">
+            <i data-lucide="lock" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+            <span id="submit-pay-label" data-i18n="btnPayAndGenerateReceipt">Ödemeyi Onayla ve Fatura Oluştur</span>
+          </button>
+        </section>
+      </form>
+
+      <!-- RIGHT COLUMN (5 COLS): ORDER SUMMARY -->
+      <aside class="lg:col-span-5 ios-glass stagger-3 p-5 sm:p-6 rounded-3xl space-y-5 border border-purpleBright/40 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <h2 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="receipt" class="w-4 h-4 text-purpleBright"></i>
+            <span data-i18n="summaryTitle">Ödeme ve Rezervasyon Özeti</span>
+          </h2>
+          <span class="text-[10px] font-black text-emeraldAccent bg-emeraldAccent/15 px-2.5 py-1 rounded-full border border-emeraldAccent/30" style="animation: pulseGlowEmerald 3s infinite;" data-i18n="escrowBadge">Payment summary</span>
+        </div>
+
+        <!-- Listing Card -->
+        <div class="flex items-center gap-3.5 rounded-2xl bg-black/25 border border-white/10 p-3 group hover:border-purpleBright/40 transition-colors">
+          <img id="sum_photo" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80" alt="Listing" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-white/10 transition-transform duration-500 group-hover:scale-105">
+          <div class="min-w-0 space-y-1">
+            <span id="sum_cat_badge" class="inline-block px-2.5 py-0.5 rounded-md bg-purpleAccent/30 text-[10px] font-extrabold text-lavender">—</span>
+            <h3 id="sum_title" class="text-sm font-black text-white leading-snug line-clamp-2">—</h3>
+            <p class="text-[11px] text-gray-300 flex items-center gap-1 truncate">
+              <i data-lucide="map-pin" class="w-3 h-3 text-emeraldAccent shrink-0"></i>
+              <span id="sum_location">—</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Provider Info -->
+        <div class="rounded-2xl bg-black/25 border border-white/10 px-4 py-3 flex items-center justify-between text-xs">
+          <span class="text-gray-400 font-bold" data-i18n="lblMerchant">Hizmet Sağlayıcı</span>
+          <span id="sum_merchant" class="font-extrabold text-white flex items-center gap-1">—</span>
+        </div>
+
+        <!-- Automatic Student Discount Badge -->
+        <div id="student-auto-badge" class="hidden animate-pop-in rounded-2xl border border-pink-400/35 bg-pink-500/15 px-3.5 py-2.5 flex items-center gap-2 text-xs text-pink-200 font-bold">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-pink-300 shrink-0"></i>
+          <span data-i18n="studentAutoMsg">Öğrenci profiliniz doğrulandı — %15 indirim uygulandı.</span>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="ios-input-field p-4 rounded-2xl space-y-2.5 text-xs border border-white/10">
+          <div class="flex justify-between text-gray-300 font-bold">
+            <span data-i18n="lblUnitPrice">Birim Fiyat</span>
+            <span id="sum_unit_price">—</span>
+          </div>
+          <div class="flex justify-between text-gray-300 font-bold">
+            <span data-i18n="lblDurationQty">Süre / Miktar</span>
+            <span id="sum_duration">—</span>
+          </div>
+          <div class="flex justify-between text-gray-300 font-bold">
+            <span data-i18n="lblSubtotal">Ara Toplam</span>
+            <span id="sum_subtotal">—</span>
+          </div>
+          <div class="flex justify-between text-pink-300 font-bold hidden" id="sum_discount_row">
+            <span data-i18n="lblDiscount">Öğrenci İndirimi (%15)</span>
+            <span id="sum_discount">—</span>
+          </div>
+          <div class="flex justify-between text-emeraldAccent font-bold">
+            <span data-i18n="lblEscrowFee">Escrow Güvence Ücreti</span>
+            <span data-i18n="lblFree">ÜCRETSİZ</span>
+          </div>
+          <div class="border-t border-white/10 pt-3 flex justify-between items-baseline font-black text-white">
+            <span class="text-sm" data-i18n="lblTotal">Toplam Ödenecek</span>
+            <span id="sum_total" class="text-emeraldAccent text-xl">—</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center text-gray-300 leading-relaxed" data-i18n="escrowNote">
+          The payment amount is deducted from your available balance.
+        </p>
+      </aside>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: OFFICIAL LOCALIZED PAYMENT RECEIPT / INVOICE                  -->
+    <!-- ===================================================================== -->
+    <section id="invoice-error-view" class="hidden animate-shake max-w-3xl mx-auto w-full ios-glass p-6 rounded-3xl border border-rose-400/40 text-sm text-rose-200"></section>
+
+    <section id="receipt-view" class="hidden animate-pop-in max-w-3xl mx-auto w-full ios-glass p-6 sm:p-8 rounded-3xl space-y-6 border border-emeraldAccent/45">
+
+      <!-- Receipt Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emeraldAccent to-teal-400 text-ink flex items-center justify-center shrink-0 shadow-lg" style="animation: iconSpring 0.65s ease forwards;">
+            <i data-lucide="badge-check" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white" data-i18n="recMainTitle">Payment & Booking Invoice</h2>
+            <p id="rec_success_sub" class="text-xs text-emeraldAccent font-bold" data-i18n="recSuccessSub">Payment recorded successfully</p>
+          </div>
+        </div>
+
+        <div class="text-start sm:text-end space-y-1">
+          <span id="rec_payment_stamp" class="inline-block px-3 py-1 rounded-xl bg-emeraldAccent text-ink font-black text-xs tracking-wider" data-i18n="recPaidStamp">PAID</span>
+          <div class="text-xs font-mono font-bold text-lavender">
+            <span data-i18n="invoiceNoLbl">Invoice No.</span>:
+            <span id="rec_number" dir="ltr">—</span>
+          </div>
+          <div class="text-[11px] text-gray-400" id="rec_date" dir="ltr">—</div>
+        </div>
+      </div>
+
+      <!-- Parties & Payment Info Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="ios-input-field p-4 rounded-2xl space-y-2">
+          <div class="text-[10px] uppercase font-extrabold text-lavender tracking-wider" data-i18n="recServiceBox">Hizmet ve Sağlayıcı Bilgileri</div>
+          <div class="font-black text-sm text-white" id="rec_service_title">—</div>
+          <div class="text-gray-300"><strong data-i18n="recCategoryLbl">Kategori:</strong> <span id="rec_category">—</span></div>
+          <div class="text-gray-300"><strong data-i18n="recLocationLbl">Konum:</strong> <span id="rec_location">—</span></div>
+          <div class="text-gray-300"><strong data-i18n="recMerchantLbl">Sağlayıcı:</strong> <span id="rec_merchant">—</span></div>
+        </div>
+
+        <div class="ios-input-field p-4 rounded-2xl space-y-2">
+          <div class="text-[10px] uppercase font-extrabold text-lavender tracking-wider" data-i18n="recPaymentBox">Müşteri ve Ödeme Bilgileri</div>
+          <div class="font-black text-sm text-white" id="rec_account_name">—</div>
+          <div class="text-gray-300"><strong data-i18n="recPayMethodLbl">Ödeme Yöntemi:</strong> <span id="rec_pay_method">—</span></div>
+          <div class="text-gray-300"><strong data-i18n="recStatusLbl">Status:</strong> <span id="rec_payment_status" class="text-emeraldAccent font-bold">Held in escrow</span></div>
+          <div class="text-gray-300"><strong data-i18n="recBookingStatusLbl">Booking status:</strong> <span id="rec_booking_status" class="text-lavender font-bold">Awaiting merchant</span></div>
+          <p id="rec_status_notice" class="text-[10px] leading-relaxed text-amber-200"></p>
+        </div>
+      </div>
+
+      <!-- Booking Details -->
+      <div class="ios-input-field p-4 rounded-2xl space-y-3 text-xs">
+        <div class="text-[10px] uppercase font-extrabold text-lavender tracking-wider border-b border-white/10 pb-2" data-i18n="recDetailsBox">Rezervasyon Detayları</div>
+        <div id="rec_dynamic_details" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Totals -->
+      <div class="receipt-divider pt-4 space-y-2 text-xs">
+        <div class="flex justify-between text-gray-300 font-bold">
+          <span data-i18n="lblSubtotal">Ara Toplam</span>
+          <span id="rec_subtotal">—</span>
+        </div>
+        <div class="flex justify-between text-pink-300 font-bold" id="rec_discount_row">
+          <span data-i18n="lblDiscount">Öğrenci İndirimi (%15)</span>
+          <span id="rec_discount">—</span>
+        </div>
+        <div class="flex justify-between text-emeraldAccent font-bold">
+          <span data-i18n="lblEscrowFee">Escrow Güvence Ücreti</span>
+          <span data-i18n="lblFree">ÜCRETSİZ</span>
+        </div>
+        <div class="border-t border-white/15 pt-3 flex justify-between items-center font-black text-lg text-white">
+          <span data-i18n="recGrandTotal">Total Paid</span>
+          <span id="rec_total" class="text-emeraldAccent text-2xl">—</span>
+        </div>
+      </div>
+
+      <!-- Confirmation PIN -->
+      <div class="ios-input-field p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3">
+          <i data-lucide="key-round" class="w-7 h-7 text-lavender shrink-0"></i>
+          <div>
+            <div class="font-extrabold text-white" data-i18n="recEscrowCodeTitle">Service Confirmation PIN</div>
+            <div class="font-mono text-sm text-emeraldAccent font-black" id="rec_escrow_pin" dir="ltr">—</div>
+          </div>
+        </div>
+        <span class="text-[11px] text-gray-300 sm:max-w-xs sm:text-end" data-i18n="recSavedNotice">Share this code with the provider when the service is delivered.</span>
+      </div>
+
+      <!-- Print / Download / Navigation Actions -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.print()" class="btn-cta-animated px-5 py-3 rounded-2xl bg-gradient-to-r from-purpleAccent to-purpleBright hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-lg flex items-center gap-2 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span data-i18n="btnPrintReceipt">Faturayı Yazdır / PDF</span>
+          </button>
+
+          <button type="button" onclick="downloadReceiptTxt()" class="px-4 py-3 rounded-2xl ios-input-field hover:bg-white/10 active:scale-95 text-white text-xs font-bold flex items-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4 text-lavender"></i>
+            <span data-i18n="btnDownloadFile">Faturayı İndir</span>
+          </button>
+        </div>
+
+        <a href="dashboard.html?tab=bookings" class="px-6 py-3 rounded-2xl bg-emeraldAccent text-ink text-xs font-black hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+          <span data-i18n="btnGoBookings">Rezervasyonlarıma Git</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 rtl:rotate-180"></i>
+        </a>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- SAVED RECEIPTS HISTORY MODAL -->
+  <div id="saved-receipts-modal" class="no-print fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="ios-glass animate-pop-in p-6 rounded-3xl max-w-2xl w-full space-y-4 border border-purpleBright/40 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-black text-white flex items-center gap-2">
+          <i data-lucide="receipt" class="w-5 h-5 text-purpleBright"></i>
+          <span data-i18n="modalReceiptsTitle">Kayıtlı Faturalarım</span>
+        </h3>
+        <button type="button" onclick="closeSavedReceiptsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="savedReceiptsList" class="space-y-3 overflow-y-auto pr-1 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: "RotaSmart | Ödeme ve Fatura",
+        escrowBadge: "Ödeme Özeti",
+        pageSubtitle: "Rezervasyonunu tamamla ve faturana ulaş",
+        btnPastReceipts: "Faturalarım",
+        step1Title: "Rezervasyon ve Başvuru Bilgileri",
+        lblSpecialNotes: "Satıcıya İletilecek Ek Not (İsteğe Bağlı)",
+        notesPlaceholder: "Varış saatiniz, oda tercihiniz veya özel talebinizi yazabilirsiniz...",
+        step2Title: "Ödeme Yöntemi Seçin",
+        paymentStepBadge: "Ödeme adımı",
+        payWallet: "RotaSmart Cüzdan",
+        payWalletSub: "Bakiyenizden ödeyin",
+        payCard: "Kredi / Banka Kartı",
+        payCardSub: "Kartla ödeme",
+        payIban: "Banka Transferi / IBAN",
+        payIbanSub: "Banka havalesi",
+        lblCardName: "Kart Üzerindeki İsim",
+        lblCardNum: "Kart Numarası",
+        lblCardExp: "Son Kullanma (AA/YY)",
+        ibanTitle: "RotaSmart Escrow Resmi IBAN (Alıcı: RotaSmart Teknoloji A.Ş.)",
+        ibanMemoHint: "Açıklama Kodu:",
+        lblTransferSender: "Gönderici Ad Soyad veya Dekont No",
+        copyBtn: "Kopyala",
+        copiedBtn: "Kopyalandı!",
+        localDemoNotice: "Ödeme akışı simülasyondur: harici kart tahsilatı veya banka transferi yapılmaz; tutar RotaSmart uygulama bakiyenizden düşülür.",
+        invoiceSimulationNotice: "Bu ödeme yerel olarak simüle edilmiştir; harici bir kart tahsilatı veya banka transferi yapılmamıştır.",
+        walletBalanceLbl: "Mevcut Cüzdan Bakiyeniz:",
+        walletDesc: "Tutar kullanılabilir RotaSmart bakiyenizden düşülür ve hizmet tamamlanana kadar bekletilir.",
+        walletInsufficientMsg: "Cüzdan bakiyeniz yetersiz.",
+        btnTopupNow: "Cüzdana Para Yükle",
+        btnPayAndGenerateReceipt: "Ödemeyi Onayla ve Fatura Oluştur",
+        processingBtn: "Ödeme İşleniyor...",
+        summaryTitle: "Ödeme ve Rezervasyon Özeti",
+        lblMerchant: "Hizmet Sağlayıcı",
+        studentAutoMsg: "Öğrenci profiliniz doğrulandı — %15 indirim uygulandı.",
+        lblUnitPrice: "Birim Fiyat",
+        lblDurationQty: "Süre / Miktar",
+        lblSubtotal: "Ara Toplam",
+        lblDiscount: "Öğrenci İndirimi (%15)",
+        lblEscrowFee: "Escrow Güvence Ücreti",
+        lblFree: "ÜCRETSİZ",
+        lblTotal: "Toplam Ödenecek",
+        escrowNote: "Ödeme tutarı kullanılabilir bakiyenizden düşülür.",
+        recMainTitle: "Ödeme ve Rezervasyon Faturası",
+        recSuccessSub: "Ödeme başarıyla kaydedildi",
+        recReleasedSub: "Ödeme satıcıya aktarıldı",
+        recRefundedSub: "Ödeme cüzdanınıza iade edildi",
+        recPaidStamp: "ÖDENDİ",
+        recReleasedStamp: "AKTARILDI",
+        recRefundedStamp: "İADE EDİLDİ",
+        recServiceBox: "Hizmet ve Sağlayıcı Bilgileri",
+        recCategoryLbl: "Kategori:",
+        recLocationLbl: "Konum:",
+        recMerchantLbl: "Sağlayıcı:",
+        recPaymentBox: "Müşteri ve Ödeme Bilgileri",
+        recPayMethodLbl: "Ödeme Yöntemi:",
+        recStatusLbl: "Durum:",
+        recEscrowHeld: "Escrow hesabında bekletiliyor",
+        recReleased: "Satıcıya aktarıldı",
+        recRefunded: "Cüzdana iade edildi",
+        recBookingStatusLbl: "Rezervasyon durumu:",
+        recBookingRequested: "Satıcı yanıtı bekleniyor",
+        recBookingAccepted: "Onaylandı · hizmetin tamamlanması bekleniyor",
+        recBookingCompleted: "Tamamlandı",
+        recBookingRejected: "Reddedildi / iptal edildi",
+        recBookingDisputed: "İncelemede",
+        category_housing: "Konut",
+        category_education: "Eğitim",
+        category_transport: "Ulaşım",
+        category_tourism: "Turizm",
+        category_food: "Yiyecek ve İçecek",
+        category_jobs: "İş İlanları",
+        recDetailsBox: "Rezervasyon Detayları",
+        recGrandTotal: "Ödenen Toplam",
+        recEscrowCodeTitle: "Hizmet Onay Kodu (PIN)",
+        recSavedNotice: "Hizmet teslim edildiğinde bu kodu sağlayıcıyla paylaşın.",
+        btnPrintReceipt: "Faturayı Yazdır / PDF",
+        btnDownloadFile: "Faturayı İndir",
+        btnGoBookings: "Rezervasyonlarıma Git",
+        modalReceiptsTitle: "Kayıtlı Faturalarım",
+        noReceiptsYet: "Henüz kayıtlı bir faturanız bulunmuyor.",
+        specStartDate: "Başlangıç / Giriş",
+        specEndDate: "Bitiş / Çıkış",
+        specDuration: "Süre / Dönem",
+        specGuests: "Kişi / Adet",
+        specPassport: "Pasaport / Kimlik",
+        specNotes: "Müşteri Notu",
+        invoiceNoLbl: "Fatura No",
+        dateLbl: "Tarih",
+        customerLbl: "Müşteri",
+        serviceLbl: "Hizmet",
+        providerLbl: "Sağlayıcı",
+        locationLbl: "Konum",
+        paymentMethodLbl: "Ödeme Yöntemi",
+        subtotalLbl: "Ara Toplam",
+        discountLbl: "İndirim",
+        totalLbl: "Toplam",
+        paymentStatusLbl: "Durum",
+        confirmationPinLbl: "Onay Kodu",
+        errLoginRequired: "Ödeme işlemi için oturum açın.",
+        errMissingBooking: "Rezervasyon bilgisi bulunamadı. Lütfen ilan sayfasından tekrar başlayın.",
+        errInvoiceLoad: "Fatura yüklenemedi.",
+        errFillCard: "Lütfen kart bilgilerini eksiksiz girin.",
+        errFillIban: "Lütfen gönderici adını veya dekont numarasını girin."
+      },
+      ar: {
+        pageTitle: "روتا سمارت | الدفع والفاتورة",
+        escrowBadge: "ملخص الدفع",
+        pageSubtitle: "أكمل حجزك واطّلع على فاتورتك",
+        btnPastReceipts: "فواتيري",
+        step1Title: "تفاصيل الحجز والطلب المعتمدة",
+        lblSpecialNotes: "ملاحظة إضافية لمزوّد الخدمة (اختياري)",
+        notesPlaceholder: "يمكنك كتابة موعد وصولك، تفضيلات الغرفة، أو أي ملاحظة إضافية...",
+        step2Title: "اختر وسيلة الدفع",
+        paymentStepBadge: "خطوة الدفع",
+        payWallet: "محفظة RotaSmart",
+        payWalletSub: "الدفع من رصيدك",
+        payCard: "بطاقة ائتمان / خصم",
+        payCardSub: "الدفع بالبطاقة",
+        payIban: "تحويل بنكي / IBAN",
+        payIbanSub: "حوالة بنكية",
+        lblCardName: "الاسم على البطاقة",
+        lblCardNum: "رقم البطاقة",
+        lblCardExp: "تاريخ الانتهاء (MM/YY)",
+        ibanTitle: "رقم الآيبان الرسمي للضمان (المستفيد: RotaSmart Teknoloji A.Ş.)",
+        ibanMemoHint: "كود المرجع في الوصف:",
+        lblTransferSender: "اسم المرسل الكامل أو رقم الإيصال",
+        copyBtn: "نسخ",
+        copiedBtn: "تم النسخ!",
+        localDemoNotice: "عملية الدفع محاكاة: لا يتم تحصيل مبلغ من بطاقة خارجية أو تنفيذ تحويل بنكي؛ تُخصم القيمة من رصيد RotaSmart داخل التطبيق.",
+        invoiceSimulationNotice: "تمت محاكاة الدفع محلياً؛ لم يتم تحصيل مبلغ من بطاقة خارجية أو تنفيذ تحويل بنكي.",
+        walletBalanceLbl: "رصيد محفظتك الحالي:",
+        walletDesc: "تُخصم القيمة من رصيد RotaSmart المتاح وتبقى معلّقة حتى اكتمال الخدمة.",
+        walletInsufficientMsg: "رصيد محفظتك غير كافٍ.",
+        btnTopupNow: "شحن المحفظة",
+        btnPayAndGenerateReceipt: "تأكيد الدفع وإصدار الفاتورة",
+        processingBtn: "جارٍ معالجة الدفع...",
+        summaryTitle: "ملخص الحجز والدفع",
+        lblMerchant: "مزوّد الخدمة",
+        studentAutoMsg: "تم التحقق من ملفك كطالب — تم تطبيق خصم 15% تلقائياً.",
+        lblUnitPrice: "سعر الوحدة",
+        lblDurationQty: "المدة / الكمية",
+        lblSubtotal: "المجموع الفرعي",
+        lblDiscount: "خصم الطلاب (15%)",
+        lblEscrowFee: "رسوم حماية Escrow",
+        lblFree: "مجاناً",
+        lblTotal: "الإجمالي المطلوب دفعه",
+        escrowNote: "تُخصم قيمة الدفع من رصيدك المتاح وفقاً للطريقة المحددة.",
+        recMainTitle: "فاتورة الدفع والحجز",
+        recSuccessSub: "تم تسجيل الدفع بنجاح",
+        recReleasedSub: "تم تحويل المبلغ إلى البائع",
+        recRefundedSub: "تمت إعادة المبلغ إلى محفظتك",
+        recPaidStamp: "مدفوع",
+        recReleasedStamp: "تم التحويل",
+        recRefundedStamp: "تم الاسترداد",
+        recServiceBox: "بيانات الخدمة ومزوّدها",
+        recCategoryLbl: "القسم:",
+        recLocationLbl: "الموقع:",
+        recMerchantLbl: "مزوّد الخدمة:",
+        recPaymentBox: "بيانات العميل والدفع",
+        recPayMethodLbl: "وسيلة الدفع:",
+        recStatusLbl: "حالة الضمان:",
+        recEscrowHeld: "معلّق في حساب الضمان",
+        recReleased: "تم تحويله إلى البائع",
+        recRefunded: "أُعيد إلى المحفظة",
+        recBookingStatusLbl: "حالة الحجز:",
+        recBookingRequested: "بانتظار ردّ التاجر",
+        recBookingAccepted: "تمت الموافقة · بانتظار إتمام الخدمة",
+        recBookingCompleted: "مكتمل",
+        recBookingRejected: "مرفوض / ملغى",
+        recBookingDisputed: "قيد المراجعة",
+        category_housing: "السكن",
+        category_education: "التعليم",
+        category_transport: "النقل",
+        category_tourism: "السياحة",
+        category_food: "الطعام والشراب",
+        category_jobs: "الوظائف",
+        recDetailsBox: "تفاصيل الحجز",
+        recGrandTotal: "إجمالي المبلغ المدفوع",
+        recEscrowCodeTitle: "رمز تأكيد الخدمة (PIN)",
+        recSavedNotice: "شارك هذا الرمز مع مزوّد الخدمة عند تسليم الخدمة.",
+        btnPrintReceipt: "طباعة الفاتورة / PDF",
+        btnDownloadFile: "تحميل الفاتورة",
+        btnGoBookings: "الذهاب إلى حجوزاتي",
+        modalReceiptsTitle: "سجل فواتيري المحفوظة",
+        noReceiptsYet: "لا توجد فواتير محفوظة حتى الآن.",
+        specStartDate: "تاريخ البدء / الوصول",
+        specEndDate: "تاريخ الانتهاء / المغادرة",
+        specDuration: "المدة / الفصل",
+        specGuests: "العدد / الكمية",
+        specPassport: "رقم الجواز / الهوية",
+        specNotes: "ملاحظات العميل",
+        invoiceNoLbl: "رقم الفاتورة",
+        dateLbl: "التاريخ",
+        customerLbl: "العميل",
+        serviceLbl: "الخدمة",
+        providerLbl: "مزوّد الخدمة",
+        locationLbl: "الموقع",
+        paymentMethodLbl: "وسيلة الدفع",
+        subtotalLbl: "المجموع الفرعي",
+        discountLbl: "الخصم",
+        totalLbl: "الإجمالي",
+        paymentStatusLbl: "الحالة",
+        confirmationPinLbl: "رمز التأكيد",
+        errLoginRequired: "يرجى تسجيل الدخول لإتمام الدفع.",
+        errMissingBooking: "لم يتم العثور على بيانات الحجز. ابدأ مجدداً من صفحة الإعلان.",
+        errInvoiceLoad: "تعذّر تحميل الفاتورة.",
+        errFillCard: "يرجى إدخال بيانات البطاقة بشكل صحيح.",
+        errFillIban: "يرجى إدخال اسم المرسل أو رقم إيصال التحويل."
+      },
+      en: {
+        pageTitle: "RotaSmart | Checkout & Invoice",
+        escrowBadge: "Payment Summary",
+        pageSubtitle: "Complete your booking and view your invoice",
+        btnPastReceipts: "My Invoices",
+        step1Title: "Confirmed Booking & Application Details",
+        lblSpecialNotes: "Additional Note for Provider (Optional)",
+        notesPlaceholder: "Include arrival time, room preference, or special requests...",
+        step2Title: "Select Payment Method",
+        paymentStepBadge: "Payment step",
+        payWallet: "RotaSmart Wallet",
+        payWalletSub: "Pay from your available balance",
+        payCard: "Credit / Debit Card",
+        payCardSub: "Pay by card",
+        payIban: "Bank Transfer / IBAN",
+        payIbanSub: "Bank transfer",
+        lblCardName: "Cardholder Name",
+        lblCardNum: "Card Number",
+        lblCardExp: "Expiry Date (MM/YY)",
+        ibanTitle: "Official Escrow IBAN (Beneficiary: RotaSmart Teknoloji A.Ş.)",
+        ibanMemoHint: "Reference Code:",
+        lblTransferSender: "Sender Full Name or Transfer Reference",
+        copyBtn: "Copy",
+        copiedBtn: "Copied!",
+        localDemoNotice: "Checkout is simulated: no external card charge or bank transfer is made; the amount is deducted from your RotaSmart app balance.",
+        invoiceSimulationNotice: "This payment was simulated locally; no external card charge or bank transfer was made.",
+        walletBalanceLbl: "Available Wallet Balance:",
+        walletDesc: "The amount is deducted from your available RotaSmart balance and held until service completion.",
+        walletInsufficientMsg: "Your wallet balance is insufficient.",
+        btnTopupNow: "Top Up Wallet",
+        btnPayAndGenerateReceipt: "Confirm Payment & Generate Invoice",
+        processingBtn: "Processing Payment...",
+        summaryTitle: "Booking & Payment Summary",
+        lblMerchant: "Service Provider",
+        studentAutoMsg: "Student status verified from your profile — 15% discount applied.",
+        lblUnitPrice: "Unit Price",
+        lblDurationQty: "Duration / Qty",
+        lblSubtotal: "Subtotal",
+        lblDiscount: "Student Discount (15%)",
+        lblEscrowFee: "Escrow Protection Fee",
+        lblFree: "FREE",
+        lblTotal: "Total Payable",
+        escrowNote: "The payment amount is deducted from your available balance using the selected method.",
+        recMainTitle: "Payment & Booking Invoice",
+        recSuccessSub: "Payment recorded successfully",
+        recReleasedSub: "Payment released to the merchant",
+        recRefundedSub: "Payment refunded to your wallet",
+        recPaidStamp: "PAID",
+        recReleasedStamp: "RELEASED",
+        recRefundedStamp: "REFUNDED",
+        recServiceBox: "Service & Provider Details",
+        recCategoryLbl: "Category:",
+        recLocationLbl: "Location:",
+        recMerchantLbl: "Provider:",
+        recPaymentBox: "Customer & Payment Details",
+        recPayMethodLbl: "Payment Method:",
+        recStatusLbl: "Escrow Status:",
+        recEscrowHeld: "Held in escrow",
+        recReleased: "Released to merchant",
+        recRefunded: "Returned to wallet",
+        recBookingStatusLbl: "Booking status:",
+        recBookingRequested: "Awaiting merchant response",
+        recBookingAccepted: "Accepted · awaiting service completion",
+        recBookingCompleted: "Completed",
+        recBookingRejected: "Rejected / cancelled",
+        recBookingDisputed: "Under review",
+        category_housing: "Housing",
+        category_education: "Education",
+        category_transport: "Transport",
+        category_tourism: "Tourism",
+        category_food: "Food & Drink",
+        category_jobs: "Jobs",
+        recDetailsBox: "Booking Details",
+        recGrandTotal: "Total Paid",
+        recEscrowCodeTitle: "Service Confirmation PIN",
+        recSavedNotice: "Share this code with the provider when the service is delivered.",
+        btnPrintReceipt: "Print Invoice / PDF",
+        btnDownloadFile: "Download Invoice",
+        btnGoBookings: "Go to My Bookings",
+        modalReceiptsTitle: "My Saved Invoices",
+        noReceiptsYet: "No saved invoices found yet.",
+        specStartDate: "Start / Check-in",
+        specEndDate: "End / Check-out",
+        specDuration: "Duration / Term",
+        specGuests: "Guests / Quantity",
+        specPassport: "Passport / ID",
+        specNotes: "Customer Notes",
+        invoiceNoLbl: "Invoice No.",
+        dateLbl: "Date",
+        customerLbl: "Customer",
+        serviceLbl: "Service",
+        providerLbl: "Provider",
+        locationLbl: "Location",
+        paymentMethodLbl: "Payment method",
+        subtotalLbl: "Subtotal",
+        discountLbl: "Discount",
+        totalLbl: "Total",
+        paymentStatusLbl: "Status",
+        confirmationPinLbl: "Confirmation PIN",
+        errLoginRequired: "Sign in to complete payment.",
+        errMissingBooking: "Booking details were not found. Please restart from the listing page.",
+        errInvoiceLoad: "The invoice could not be loaded.",
+        errFillCard: "Please fill in complete card details.",
+        errFillIban: "Please enter the sender name or transfer reference."
+      }
+    };
+
+    /* =========================================================================
+       2. LIVE TYPING ANIMATION ENGINE (MATCHING WALLET TOPUP & ADD SERVICE)
+       ========================================================================= */
+    function triggerTypingFX(inputEl) {
+      if (!inputEl) return;
+      inputEl.classList.remove('is-typing-active');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('is-typing-active');
+
+      const beam = inputEl.parentElement?.querySelector('.typing-beam');
+      if (beam) {
+        beam.classList.remove('fire');
+        void beam.offsetWidth;
+        beam.classList.add('fire');
+      }
+    }
+
+    /* =========================================================================
+       3. DYNAMIC SERVER LABEL TRANSLATOR
+       ========================================================================= */
+    const dynamicLabelMap = [
+      { keys: ['room type', 'oda tipi', 'نوع الغرفة'], tr: 'Oda Tipi', ar: 'نوع الغرفة', en: 'Room Type' },
+      { keys: ['duration', 'süre', 'المدة'], tr: 'Süre', ar: 'المدة', en: 'Duration' },
+      { keys: ['term', 'dönem', 'الفصل'], tr: 'Akademik Dönem', ar: 'الفصل الدراسي', en: 'Academic Term' },
+      { keys: ['program', 'bölüm', 'التخصص'], tr: 'Bölüm / Program', ar: 'التخصص / البرنامج', en: 'Program' },
+      { keys: ['language', 'dil', 'اللغة'], tr: 'Dil', ar: 'اللغة', en: 'Language' },
+      { keys: ['vehicle', 'araç', 'المركبة'], tr: 'Araç / Transfer', ar: 'المركبة / النقل', en: 'Vehicle / Transfer' },
+      { keys: ['route', 'güzergah', 'المسار'], tr: 'Güzergah', ar: 'المسار', en: 'Route' },
+      { keys: ['pickup', 'alış', 'الاستلام'], tr: 'Alış Noktası', ar: 'نقطة الاستلام', en: 'Pickup Point' },
+      { keys: ['guests', 'kişi', 'الضيوف', 'العدد'], tr: 'Kişi Sayısı', ar: 'عدد الأشخاص', en: 'Guests' },
+      { keys: ['passport', 'pasaport', 'جواز'], tr: 'Pasaport / Kimlik', ar: 'جواز السفر / الهوية', en: 'Passport / ID' },
+      { keys: ['notes', 'not', 'ملاحظات'], tr: 'Müşteri Notu', ar: 'ملاحظات العميل', en: 'Customer Notes' },
+      { keys: ['check-in', 'giriş', 'الدخول'], tr: 'Giriş Tarihi', ar: 'تاريخ الدخول', en: 'Check-In' },
+      { keys: ['check-out', 'çıkış', 'المغادرة'], tr: 'Çıkış Tarihi', ar: 'تاريخ المغادرة', en: 'Check-Out' }
+    ];
+
+    function translateDynamicLabel(rawLabel) {
+      const clean = String(rawLabel || '').trim();
+      const lower = clean.toLowerCase();
+      for (const item of dynamicLabelMap) {
+        if (item.keys.some(k => lower.includes(k))) {
+          return item[currentLang] || item.en;
+        }
+      }
+      return clean;
+    }
+
+    /* =========================================================================
+       4. STATE & INITIALIZATION
+       ========================================================================= */
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    let selectedPayMethod = 'wallet';
+    let bookingData = null;
+    let activeUser = null;
+    let userWalletBalance = 0;
+    let userWalletCurrency = 'TRY';
+    let currentGeneratedReceipt = null;
+    let currentInvoice = null;
+    let serverInvoices = [];
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.tr[key] || key;
+    }
+
+    function showCheckoutError(message) {
+      const box = document.getElementById('checkout-error-box');
+      const text = document.getElementById('checkout-error-text');
+      if (box && text) {
+        text.textContent = message;
+        box.classList.remove('hidden');
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function formatMoney(val, currency = 'TRY') {
+      try {
+        return new Intl.NumberFormat(currentLang || 'tr', { style: 'currency', currency }).format(Number(val) || 0);
+      } catch (_) {
+        return `${Number(val || 0).toFixed(2)} ${currency}`;
+      }
+    }
+
+    function animateMoney(element, value, currency = 'TRY', prefix = '') {
+      if (!element) return;
+      if (element.dataset.moneyAnimationFrame) {
+        cancelAnimationFrame(Number(element.dataset.moneyAnimationFrame));
+        delete element.dataset.moneyAnimationFrame;
+      }
+      const target = Number(value) || 0;
+      const render = amount => { element.textContent = `${prefix}${formatMoney(amount, currency)}`; };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        render(target);
+        return;
+      }
+      let startTime;
+      const duration = 700;
+      const update = timestamp => {
+        if (startTime === undefined) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        render(target * (1 - Math.pow(1 - progress, 3)));
+        if (progress < 1) {
+          element.dataset.moneyAnimationFrame = String(requestAnimationFrame(update));
+        } else {
+          delete element.dataset.moneyAnimationFrame;
+        }
+      };
+      element.dataset.moneyAnimationFrame = String(requestAnimationFrame(update));
+    }
+
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      document.getElementById('currentLanguageLabel').textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      if (bookingData) renderBookingSummaryUI();
+      if (currentInvoice) {
+        currentGeneratedReceipt = invoiceToReceipt(currentInvoice);
+        renderReceiptView(currentGeneratedReceipt);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const chev = document.getElementById('langChevronIcon');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        toggleLanguageMenu(false);
+        closeSavedReceiptsModal();
+      }
+    });
+
+    /* =========================================================================
+       5. LOAD BOOKING DATA FROM listing-detail.html & USER PROFILE
+       ========================================================================= */
+    function loadBookingContext() {
+      const params = new URLSearchParams(window.location.search);
+      let stored = null;
+      try {
+        stored = JSON.parse(sessionStorage.getItem('rotasmart_pending_booking') || 'null');
+      } catch (_) {}
+
+      try {
+        activeUser = JSON.parse(localStorage.getItem('rotasmart_active_user') || sessionStorage.getItem('rotasmart_active_user') || 'null');
+      } catch (_) {}
+
+      const v = activeUser?.verification || {};
+      const profileIsStudent = Boolean(v.isVerifiedStudent || v.studentStatus === 'approved' || v.isStudent || activeUser?.role === 'student');
+
+      const unitPrice = Number(stored?.unitPrice || 0);
+      const units = Number(stored?.units || 1);
+      const subtotal = Number(stored?.subtotal ?? (unitPrice * units));
+      const discount = Number(stored?.discount ?? (profileIsStudent ? (subtotal * 0.15).toFixed(2) : 0));
+      const totalPayable = Number(stored?.totalPayable ?? (subtotal - discount));
+
+      if (!stored?.listingId) {
+        bookingData = null;
+        showCheckoutError(t('errMissingBooking'));
+        document.getElementById('submit-pay-btn').disabled = true;
+        return;
+      }
+
+      bookingData = {
+        listingId: stored.listingId,
+        title: stored.title || '',
+        category: String(stored.category || params.get('category') || '').toUpperCase(),
+        city: stored.city || '',
+        country: stored.country || '',
+        photoUrl: stored.photoUrl || '',
+        merchantId: stored.merchantId || '',
+        merchantName: stored.merchantName || '',
+        unitPrice,
+        currency: stored.currency || params.get('currency') || 'TRY',
+        units,
+        durationLabel: stored.durationLabel || params.get('duration') || '',
+        subtotal,
+        isStudent: profileIsStudent,
+        discount,
+        totalPayable,
+        dateStart: stored?.dateStart || '',
+        dateEnd: stored?.dateEnd || '',
+        quantity: stored?.quantity || 1,
+        intakeTerm: stored?.intakeTerm || '',
+        passportNo: stored?.passportNo || ''
+      };
+
+      const refEl = document.getElementById('iban-booking-ref');
+      if (refEl) refEl.textContent = `BOOK-${String(bookingData.listingId).slice(-6).toUpperCase()}`;
+    }
+
+    function renderBookingSummaryUI() {
+      if (!bookingData) return;
+
+      const catKey = `category_${bookingData.category.toLowerCase()}`;
+      const localizedCat = i18n[currentLang]?.[catKey] || bookingData.category;
+
+      document.getElementById('activeCategoryPill').textContent = localizedCat;
+      document.getElementById('sum_cat_badge').textContent = localizedCat;
+      if (bookingData.photoUrl) document.getElementById('sum_photo').src = bookingData.photoUrl;
+      document.getElementById('sum_title').textContent = bookingData.title;
+      document.getElementById('sum_location').textContent = [bookingData.city, bookingData.country].filter(Boolean).join(', ');
+      document.getElementById('sum_merchant').textContent = bookingData.merchantName;
+
+      document.getElementById('student-auto-badge').classList.toggle('hidden', !bookingData.isStudent);
+      animateMoney(document.getElementById('sum_unit_price'), bookingData.unitPrice, bookingData.currency);
+      document.getElementById('sum_duration').textContent = bookingData.durationLabel;
+      animateMoney(document.getElementById('sum_subtotal'), bookingData.subtotal, bookingData.currency);
+
+      document.getElementById('sum_discount_row').classList.toggle('hidden', bookingData.discount <= 0);
+      animateMoney(document.getElementById('sum_discount'), bookingData.discount, bookingData.currency, '- ');
+      animateMoney(document.getElementById('sum_total'), bookingData.totalPayable, bookingData.currency);
+
+      const specsBox = document.getElementById('imported-booking-specs');
+      specsBox.replaceChildren();
+      const specItems = [
+        bookingData.dateStart ? { label: t('specStartDate'), val: bookingData.dateStart } : null,
+        bookingData.dateEnd ? { label: t('specEndDate'), val: bookingData.dateEnd } : null,
+        bookingData.intakeTerm ? { label: t('specDuration'), val: bookingData.intakeTerm } : { label: t('specDuration'), val: bookingData.durationLabel },
+        { label: t('specGuests'), val: String(bookingData.quantity) },
+        bookingData.passportNo ? { label: t('specPassport'), val: bookingData.passportNo } : null
+      ].filter(Boolean);
+
+      specItems.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.style.animationDelay = `${idx * 0.05}s`;
+        card.className = 'spec-item-reveal rounded-2xl bg-black/25 border border-white/10 p-3 hover:border-purpleBright/40 transition-colors';
+        const label = document.createElement('span');
+        label.className = 'block text-[10px] font-bold text-gray-400 uppercase';
+        label.textContent = s.label;
+        const value = document.createElement('span');
+        value.className = 'block text-xs font-extrabold text-white mt-0.5 font-mono';
+        value.textContent = s.val;
+        card.append(label, value);
+        specsBox.appendChild(card);
+      });
+
+      evaluateWalletSufficiency();
+    }
+
+    /* =========================================================================
+       6. PAYMENT METHOD SWITCHING & INPUT HELPERS
+       ========================================================================= */
+    function selectPayMethod(method) {
+      if (!['wallet', 'card', 'iban'].includes(method)) return;
+      selectedPayMethod = method;
+      ['wallet', 'card', 'iban'].forEach(m => {
+        document.getElementById(`pay-opt-${m}`)?.classList.toggle('selected', m === method);
+      });
+
+      const boxes = {
+        wallet: document.getElementById('wallet-details-box'),
+        card: document.getElementById('card-details-box'),
+        iban: document.getElementById('iban-details-box')
+      };
+
+      Object.entries(boxes).forEach(([key, el]) => {
+        if (!el) return;
+        const isTarget = key === method;
+        el.classList.toggle('hidden', !isTarget);
+        if (isTarget) {
+          el.classList.remove('animate-field-swap');
+          void el.offsetWidth;
+          el.classList.add('animate-field-swap');
+        }
+      });
+
+      document.getElementById('checkout-error-box')?.classList.add('hidden');
+      evaluateWalletSufficiency();
+    }
+
+    function evaluateWalletSufficiency() {
+      const alertBox = document.getElementById('insufficient-wallet-alert');
+      const submitBtn = document.getElementById('submit-pay-btn');
+      if (!alertBox || !submitBtn || !bookingData) return;
+
+      document.getElementById('wallet-balance-display').textContent = formatMoney(userWalletBalance, userWalletCurrency);
+
+      if (selectedPayMethod === 'wallet' && userWalletBalance < bookingData.totalPayable) {
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function formatCardNum(el) {
+      const digits = el.value.replace(/\D/g, '').slice(0, 16);
+      el.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatCardExp(el) {
+      const digits = el.value.replace(/\D/g, '').slice(0, 4);
+      el.value = digits.length >= 3 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const orig = btn.textContent;
+      btn.textContent = t('copiedBtn');
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    /* =========================================================================
+       7. PROCESS ESCROW BOOKING PAYMENT & GENERATE LOCALIZED INVOICE
+       ========================================================================= */
+    async function handleBookingPayment(event) {
+      event.preventDefault();
+      const btn = document.getElementById('submit-pay-btn');
+      const btnLbl = document.getElementById('submit-pay-label');
+      document.getElementById('checkout-error-box').classList.add('hidden');
+
+      if (!bookingData) {
+        showCheckoutError(t('errMissingBooking'));
+        return;
+      }
+      if (!activeUser?.id) {
+        showCheckoutError(t('errLoginRequired'));
+        return;
+      }
+
+      if (selectedPayMethod === 'card') {
+        const holder = document.getElementById('card_holder').value.trim();
+        const num = document.getElementById('card_number').value.replace(/\s/g, '');
+        const exp = document.getElementById('card_exp').value.trim();
+        const cvv = document.getElementById('card_cvv').value.trim();
+        if (!holder || num.length < 15 || exp.length < 4 || cvv.length < 3) {
+          showCheckoutError(t('errFillCard'));
+          return;
+        }
+      } else if (selectedPayMethod === 'iban') {
+        const sender = document.getElementById('iban_sender_ref').value.trim();
+        if (!sender) {
+          showCheckoutError(t('errFillIban'));
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      btnLbl.textContent = t('processingBtn');
+
+      const customerNotes = document.getElementById('cust_notes').value.trim();
+      try {
+        const result = await apiRequest('/api/payments/checkout', {
+          method: 'POST',
+          body: JSON.stringify({
+            listingId: bookingData.listingId,
+            paymentMethod: selectedPayMethod,
+            quantity: bookingData.quantity,
+            checkIn: bookingData.dateStart,
+            checkOut: bookingData.dateEnd,
+            customerNotes
+          })
+        });
+        userWalletBalance = Number(result.financials?.walletBalance) || 0;
+        userWalletCurrency = result.financials?.currency || bookingData.currency;
+        serverInvoices = [result.invoice, ...serverInvoices.filter(item => item.invoiceId !== result.invoice.invoiceId)];
+        updateSavedReceiptsBadge();
+        showReceipt(result.invoice);
+      } catch (error) {
+        showCheckoutError(error.message || t('errInvoiceLoad'));
+      } finally {
+        btn.disabled = false;
+        btnLbl.textContent = t('btnPayAndGenerateReceipt');
+        evaluateWalletSufficiency();
+      }
+    }
+
+    async function apiRequest(path, options = {}) {
+      const response = await RotaSmartApi.fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || `Request failed (${response.status}).`);
+      }
+      return data;
+    }
+
+    function invoiceToReceipt(invoice) {
+      const pricing = invoice.pricing || {};
+      const methodName = String(invoice.paymentMethod || '');
+      const normalizedMethod = methodName.toLowerCase();
+      const categoryName = String(invoice.category || '').toLowerCase();
+
+      const localizedMethod = normalizedMethod.includes('wallet')
+        ? t('payWallet')
+        : (normalizedMethod.includes('card') || normalizedMethod.includes('credit')) ? t('payCard')
+          : (normalizedMethod.includes('bank') || normalizedMethod.includes('iban')) ? t('payIban') : methodName;
+
+      const specs = [
+        invoice.checkIn ? { label: t('specStartDate'), val: formatInvoiceDate(invoice.checkIn) } : null,
+        invoice.checkOut ? { label: t('specEndDate'), val: formatInvoiceDate(invoice.checkOut) } : null,
+        invoice.quantity ? { label: t('specGuests'), val: String(invoice.quantity) } : null,
+        ...(invoice.categoryDetails || []).map(item => ({
+          label: translateDynamicLabel(item.label),
+          val: String(item.value || '')
+        })),
+        invoice.customerNotes ? { label: t('specNotes'), val: invoice.customerNotes } : null
+      ].filter(Boolean);
+
+      return {
+        invoiceNo: invoice.receiptNo || invoice.invoiceId,
+        invoiceId: invoice.invoiceId,
+        date: invoice.createdAt ? new Date(invoice.createdAt).toLocaleString(currentLang || 'tr') : '',
+        customerName: invoice.buyerName || invoice.accountName || '',
+        serviceTitle: invoice.serviceTitle || '',
+        category: i18n[currentLang]?.[`category_${categoryName}`] || invoice.category || '',
+        location: invoice.location || '',
+        merchant: invoice.merchantName || '',
+        payMethod: localizedMethod,
+        paymentStatus: invoice.paymentStatus || '',
+        bookingStatus: invoice.bookingStatus || (invoice.paymentStatus === 'released_to_merchant' ? 'completed' : invoice.paymentStatus === 'refunded' ? 'rejected' : 'requested'),
+        statusNotice: t('invoiceSimulationNotice'),
+        currency: pricing.currency || 'TRY',
+        subtotal: Number(pricing.subtotal) || 0,
+        discount: Number(pricing.discountAmount) || 0,
+        totalPayable: Number(pricing.total) || 0,
+        escrowPin: invoice.escrowPin || '',
+        specs
+      };
+    }
+
+    function formatInvoiceDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(currentLang).format(date);
+    }
+
+    function getInvoiceState(status) {
+      if (status === 'released_to_merchant') {
+        return { label: 'recReleased', stamp: 'recReleasedStamp', subtitle: 'recReleasedSub' };
+      }
+      if (status === 'refunded') {
+        return { label: 'recRefunded', stamp: 'recRefundedStamp', subtitle: 'recRefundedSub' };
+      }
+      return { label: 'recEscrowHeld', stamp: 'recPaidStamp', subtitle: 'recSuccessSub' };
+    }
+
+    function getBookingState(status) {
+      const labels = {
+        requested: 'recBookingRequested',
+        accepted: 'recBookingAccepted',
+        completion_pending: 'recBookingAccepted',
+        completed: 'recBookingCompleted',
+        rejected: 'recBookingRejected',
+        cancelled: 'recBookingRejected',
+        disputed: 'recBookingDisputed'
+      };
+      return t(labels[status] || 'recBookingRequested');
+    }
+
+    function showReceipt(invoice) {
+      currentInvoice = invoice;
+      currentGeneratedReceipt = invoiceToReceipt(invoice);
+      renderReceiptView(currentGeneratedReceipt);
+      document.getElementById('booking-checkout-view').classList.add('hidden');
+      document.getElementById('invoice-error-view').classList.add('hidden');
+      const receiptEl = document.getElementById('receipt-view');
+      receiptEl.classList.remove('hidden');
+      receiptEl.classList.remove('animate-pop-in');
+      void receiptEl.offsetWidth;
+      receiptEl.classList.add('animate-pop-in');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReceiptView(rec) {
+      document.getElementById('rec_number').textContent = rec.invoiceNo;
+      document.getElementById('rec_date').textContent = rec.date;
+      document.getElementById('rec_service_title').textContent = rec.serviceTitle;
+      document.getElementById('rec_category').textContent = rec.category;
+      document.getElementById('rec_location').textContent = rec.location;
+      document.getElementById('rec_merchant').textContent = rec.merchant;
+      document.getElementById('rec_account_name').textContent = rec.customerName;
+      document.getElementById('rec_pay_method').textContent = rec.payMethod;
+      const state = getInvoiceState(rec.paymentStatus);
+      document.getElementById('rec_payment_status').textContent = t(state.label);
+      document.getElementById('rec_booking_status').textContent = getBookingState(rec.bookingStatus);
+      document.getElementById('rec_payment_stamp').textContent = t(state.stamp);
+      document.getElementById('rec_success_sub').textContent = t(state.subtitle);
+      document.getElementById('rec_status_notice').textContent = rec.statusNotice;
+
+      animateMoney(document.getElementById('rec_subtotal'), rec.subtotal, rec.currency);
+      document.getElementById('rec_discount_row').classList.toggle('hidden', rec.discount <= 0);
+      animateMoney(document.getElementById('rec_discount'), rec.discount, rec.currency, '- ');
+      animateMoney(document.getElementById('rec_total'), rec.totalPayable, rec.currency);
+      document.getElementById('rec_escrow_pin').textContent = rec.escrowPin ? `PIN: ${rec.escrowPin}` : '—';
+
+      const detBox = document.getElementById('rec_dynamic_details');
+      detBox.replaceChildren();
+      (rec.specs || []).forEach(sp => {
+        const div = document.createElement('div');
+        div.className = 'rounded-xl bg-black/25 px-3 py-2 border border-white/5';
+        const label = document.createElement('span');
+        label.className = 'text-gray-400';
+        label.textContent = `${sp.label}:`;
+        const value = document.createElement('strong');
+        value.className = 'text-white ms-1';
+        value.textContent = sp.val;
+        div.append(label, value);
+        detBox.appendChild(div);
+      });
+    }
+
+    function downloadReceiptTxt() {
+      if (!currentGeneratedReceipt) return;
+      const r = currentGeneratedReceipt;
+      const lines = [
+        '==================================================',
+        `       ROTASMART — ${t('recMainTitle').toUpperCase()}`,
+        '==================================================',
+        `${t('invoiceNoLbl')}: ${r.invoiceNo}`,
+        `${t('dateLbl')}: ${r.date}`,
+        `${t('customerLbl')}: ${r.customerName}`,
+        `${t('serviceLbl')}: ${r.serviceTitle}`,
+        `${t('recCategoryLbl')} ${r.category}`,
+        `${t('providerLbl')}: ${r.merchant}`,
+        `${t('locationLbl')}: ${r.location}`,
+        `${t('paymentMethodLbl')}: ${r.payMethod}`,
+        `${t('paymentStatusLbl')}: ${t(getInvoiceState(r.paymentStatus).label)}`,
+        '--------------------------------------------------',
+        ...(r.specs || []).map(spec => `${spec.label}: ${spec.val}`),
+        '--------------------------------------------------',
+        `${t('subtotalLbl')}: ${formatMoney(r.subtotal, r.currency)}`,
+        `${t('discountLbl')}: -${formatMoney(r.discount, r.currency)}`,
+        `${t('totalLbl')}: ${formatMoney(r.totalPayable, r.currency)}`,
+        `${t('confirmationPinLbl')}: ${r.escrowPin}`,
+        t('invoiceSimulationNotice'),
+        '=================================================='
+      ].join('\n');
+
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `RotaSmart-Receipt-${r.invoiceNo}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       8. SAVED RECEIPTS HISTORY MODAL & WALLET FETCH
+       ========================================================================= */
+    function updateSavedReceiptsBadge() {
+      const badge = document.getElementById('savedReceiptsBadge');
+      if (badge) badge.textContent = String(serverInvoices.length);
+    }
+
+    async function loadPaymentInvoices() {
+      const data = await apiRequest('/api/payments/invoices');
+      serverInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+      updateSavedReceiptsBadge();
+      return serverInvoices;
+    }
+
+    async function openSavedReceiptsModal() {
+      const modal = document.getElementById('saved-receipts-modal');
+      const listBox = document.getElementById('savedReceiptsList');
+      listBox.replaceChildren();
+      try {
+        await loadPaymentInvoices();
+        if (!serverInvoices.length) {
+          const empty = document.createElement('p');
+          empty.className = 'text-center text-gray-400 py-8';
+          empty.textContent = t('noReceiptsYet');
+          listBox.appendChild(empty);
+        }
+        serverInvoices.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.style.animationDelay = `${idx * 0.05}s`;
+          row.className = 'spec-item-reveal rounded-2xl bg-black/30 border border-white/10 hover:border-purpleBright/40 p-4 flex items-center justify-between gap-3 transition-colors';
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          const number = document.createElement('div');
+          number.className = 'font-mono text-[11px] text-lavender font-bold';
+          number.textContent = `${item.receiptNo || item.invoiceId} • ${item.createdAt ? new Date(item.createdAt).toLocaleString(currentLang) : ''}`;
+          const title = document.createElement('div');
+          title.className = 'font-extrabold text-white text-sm truncate mt-0.5';
+          title.textContent = item.serviceTitle || '';
+          const total = document.createElement('div');
+          total.className = 'text-emeraldAccent font-black mt-1';
+          total.textContent = formatMoney(item.pricing?.total, item.pricing?.currency || 'TRY');
+          info.append(number, title, total);
+          const openButton = document.createElement('button');
+          openButton.type = 'button';
+          openButton.className = 'rounded-xl bg-purpleAccent/25 hover:bg-purpleAccent/40 active:scale-95 border border-purpleBright/40 px-3 py-2 text-xs font-extrabold text-lavender shrink-0 transition';
+          openButton.textContent = t('btnPrintReceipt');
+          openButton.onclick = () => {
+            showReceipt(item);
+            closeSavedReceiptsModal();
+          };
+          row.append(info, openButton);
+          listBox.appendChild(row);
+        });
+      } catch (error) {
+        const message = document.createElement('p');
+        message.className = 'text-center text-rose-200 py-8';
+        message.textContent = error.message || t('errInvoiceLoad');
+        listBox.appendChild(message);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSavedReceiptsModal() {
+      const modal = document.getElementById('saved-receipts-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function loadUserWalletBalance() {
+      if (!activeUser?.id) throw new Error(t('errLoginRequired'));
+      const data = await apiRequest('/api/wallet/' + encodeURIComponent(activeUser.id));
+      if (!data.financials) throw new Error(t('errInvoiceLoad'));
+      userWalletBalance = Number(data.financials.walletBalance) || 0;
+      userWalletCurrency = data.financials.currency || 'TRY';
+      evaluateWalletSufficiency();
+    }
+
+    async function loadInvoiceById(invoiceId) {
+      document.getElementById('booking-checkout-view').classList.add('hidden');
+      try {
+        const data = await apiRequest('/api/payments/invoices/' + encodeURIComponent(invoiceId));
+        showReceipt(data.invoice);
+      } catch (error) {
+        const errorView = document.getElementById('invoice-error-view');
+        errorView.textContent = error.message || t('errInvoiceLoad');
+        errorView.classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      setLanguage(currentLang);
+      const invoiceId = new URLSearchParams(window.location.search).get('invoice');
+      if (invoiceId) {
+        await loadInvoiceById(invoiceId);
+      } else {
+        loadBookingContext();
+        if (bookingData) renderBookingSummaryUI();
+        try {
+          await Promise.all([loadPaymentInvoices(), loadUserWalletBalance()]);
+        } catch (error) {
+          showCheckoutError(error.message || t('errInvoiceLoad'));
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="pageTitle">RotaSmart | Sipariş ve Fatura Yönetimi</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <script>window.RotaSmartApi.loadAsset('admin-page-motion.js');</script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (EN/TR) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.24);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.62), rgba(67, 49, 98, 0.48) 47%, rgba(28, 29, 40, 0.84));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-input-field {
+      background: rgba(24, 25, 36, 0.82);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 36, 0.96);
+      border-color: rgba(216, 203, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32);
+      outline: none;
+    }
+
+    .stat-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    .modal-tab.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #9771F0;
+      box-shadow: 0 6px 18px rgba(121, 86, 216, 0.4);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [hidden] { display: none !important; }
+
+    /* Print Invoice Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #printableInvoiceArea, #printableInvoiceArea * { visibility: visible; }
+      #printableInvoiceArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg';" alt="" class="w-full h-full object-cover object-center scale-105 filter brightness-[0.4] saturate-[1.25]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/95 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob w-[500px] h-[500px] -top-20 -right-20 bg-purpleAccent/40 animate-pulse"></div>
+    <div class="glow-blob w-[450px] h-[450px] bottom-10 -left-32 bg-indigo-500/30"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white transition shrink-0" data-i18n-title="backToAdmin" title="Yönetici Paneline Dön">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Sipariş ve Fatura Yönetimi</h1>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-purpleAccent/30 text-lavender border border-purpleBright/40">ADMIN • ORDERS & INVOICES</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Gerçek rezervasyonları, ödemeleri ve faturaları görüntüleyin</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Export CSV -->
+        <button type="button" onclick="exportOrdersToCSV()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnExport">CSV Dışa Aktar</span>
+        </button>
+        <button type="button" onclick="loadOrders()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-lavender hover:bg-white/10 border border-purpleBright/35 flex items-center gap-1.5 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnRefresh">Yenile</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. BOOKING, INVOICE & ESCROW ANALYTICS -->
+    <section aria-label="Orders and Revenue Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Volume & Platform Revenue -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-emeraldAccent/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-200/90" data-i18n="statTotalVolume">Toplam İşlem Hacmi (GMV)</span>
+            <h3 id="st-total-volume" class="text-2xl sm:text-3xl font-black text-emeraldAccent mt-1">₺0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPlatformComm">Platform Komisyonu</span>
+            <span id="st-commission-total" class="font-extrabold text-white">₺0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statEscrowHeld">Escrow Güvencede Tutulan</span>
+            <span id="st-escrow-held" class="font-extrabold text-amber-300">₺0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Bookings With and Without Invoices -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotalOrders">Toplam Rezervasyon</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">—</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statInvoices">Faturalı İşlemler</span>
+            <span class="font-extrabold text-white"><span id="st-offers">0</span> <span id="st-offers-pct" class="text-[11px] font-black text-purpleBright ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statWithoutInvoice">Faturasız Rezervasyonlar</span>
+            <span class="font-extrabold text-white"><span id="st-bookings">0</span> <span id="st-bookings-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="bar-offers" class="bg-purpleBright h-full" style="width: 50%"></div>
+            <div id="bar-bookings" class="bg-sky-400 h-full" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Execution & Completion Rate -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-sky-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-sky-200/90" data-i18n="statCompleted">Tamamlanan</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-completed" class="text-2xl sm:text-3xl font-black text-white">0</h3>
+              <span id="st-completed-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statInProgress">İşlemde / Devam Eden</span>
+            <span class="font-extrabold text-sky-300"><span id="st-active">0</span> <span id="st-active-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPending">Onay / Ödeme Bekleyen</span>
+            <span class="font-extrabold text-amber-300"><span id="st-pending">0</span> <span id="st-pending-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Delays, Disputes & Canceled -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-rose-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-rose-200/90" data-i18n="statDelayedDisputed">Geciken & İtirazlı İşlemler</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-delayed" class="text-2xl sm:text-3xl font-black text-rose-400">0</h3>
+              <span id="st-delayed-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+            <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statDisputed">Aktif Nifak / İtiraz</span>
+            <span class="font-extrabold text-pink-300"><span id="st-disputed">0</span> <span id="st-disputed-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statCanceled">İptal / İade Edilen</span>
+            <span class="font-extrabold text-gray-300"><span id="st-canceled">0</span> <span id="st-canceled-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DYNAMIC LATE / DISPUTED ORDERS ALERT PANEL -->
+    <div id="lateOrdersBox" class="hidden ios-glass p-5 rounded-3xl space-y-3 border-s-4 border-rose-500">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 animate-pulse"></i>
+          <h3 class="text-sm font-black text-white" data-i18n="lateBoxTitle">Gecikmiş & İtirazlı İşlemler (Acil Müdahale)</h3>
+        </div>
+        <span id="lateOrdersBadge" class="text-xs text-rose-300 font-extrabold bg-rose-500/20 border border-rose-400/35 px-3 py-1 rounded-xl">0</span>
+      </div>
+      <div id="lateOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+    </div>
+
+    <div id="ordersLoadError" class="hidden ios-glass p-4 rounded-2xl border border-rose-400/40 text-sm text-rose-200" role="alert"></div>
+
+    <!-- 5. SEARCH & ADVANCED FILTERS -->
+    <div class="ios-glass p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-1 min-w-[260px] items-center gap-2.5 ios-input-field px-3.5 py-2.5 rounded-xl text-xs">
+        <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+        <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-placeholder="phSearch" placeholder="Sipariş #ID, Fatura No, müşteri, satıcı veya hizmet ara..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="filterKind" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllKinds">Tüm Kayıtlar</option>
+          <option value="booking" data-i18n="kindBooking">Rezervasyon</option>
+          <option value="invoice" data-i18n="filterInvoices">Faturalı</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllStatus">Tüm Durumlar</option>
+          <option value="pending_seller" data-i18n="stPendingSeller">Satıcı Onayı Bekliyor</option>
+          <option value="pending_payment" data-i18n="stPendingPayment">Ödeme Bekliyor</option>
+          <option value="in_progress" data-i18n="stInProgress">İşlemde / Devam Ediyor</option>
+          <option value="completion_pending" data-i18n="stCompletionPending">Tamamlanma Onayı Bekliyor</option>
+          <option value="completed" data-i18n="stCompleted">Tamamlandı</option>
+          <option value="delayed" data-i18n="stDelayed">Gecikmiş</option>
+          <option value="disputed" data-i18n="stDisputed">İtirazlı (Nifak)</option>
+          <option value="canceled" data-i18n="stCanceled">İptal Edildi</option>
+          <option value="refunded" data-i18n="stRefunded">İade Edildi</option>
+        </select>
+
+        <select id="filterCategory" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllCategories">Tüm Kategoriler</option>
+          <option value="housing">Konaklama (Housing)</option>
+          <option value="transport">Ulaşım & Transfer</option>
+          <option value="tourism">Turizm & Turlar</option>
+          <option value="education">Eğitim & Üniversite</option>
+          <option value="consulting">Danışmanlık & Hukuk</option>
+          <option value="food">Yeme & İçme</option>
+        </select>
+
+        <button type="button" onclick="resetFilters()" class="p-2.5 rounded-xl ios-input-field text-lavender hover:text-white transition" data-i18n-title="btnResetFilters" title="Filtreleri Sıfırla">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6. BOOKINGS & INVOICES TABLE -->
+    <div class="ios-glass rounded-3xl overflow-hidden border border-purpleBright/25">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-xs border-collapse">
+          <thead>
+            <tr class="text-gray-300 bg-white/5 border-b border-white/10 font-extrabold">
+              <th class="p-3.5" data-i18n="thOrderInvoice">Sipariş & Fatura No</th>
+              <th class="p-3.5" data-i18n="thParties">Müşteri & Satıcı</th>
+              <th class="p-3.5" data-i18n="thService">Hizmet & Tür</th>
+              <th class="p-3.5" data-i18n="thAmount">Tutar & Komisyon</th>
+              <th class="p-3.5" data-i18n="thEscrow">Escrow Durumu</th>
+              <th class="p-3.5" data-i18n="thDates">Tarihler</th>
+              <th class="p-3.5" data-i18n="thStatus">Durum</th>
+              <th class="p-3.5 text-end" data-i18n="thActions">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyOrdersState" class="hidden p-12 text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 text-lavender flex items-center justify-center mx-auto">
+          <i data-lucide="file-search" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white" data-i18n="emptyTitle">Eşleşen sipariş veya teklif bulunamadı</h3>
+        <p class="text-xs text-gray-400" data-i18n="emptyDesc">Arama kriterlerini veya filtreleri değiştirerek tekrar deneyin.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Sipariş, Teklif ve Fatura Yönetim Merkezi</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOOKING, ESCROW & INVOICE DETAILS -->
+  <!-- ===================================================================== -->
+  <div id="orderDetailsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="ios-glass max-w-4xl w-full rounded-3xl p-5 sm:p-6 space-y-4 border border-purpleBright/45 max-h-[92vh] flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5 shrink-0">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modal_ord_id" class="font-black text-lg text-white font-mono">#ORD-XXXXX</h3>
+            <span id="modal_inv_id" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-extrabold bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/35">INV-XXXX</span>
+            <span id="modal_kind_badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-purpleAccent/25 text-lavender"></span>
+          </div>
+          <p id="modal_ord_created" class="text-xs text-gray-400 mt-0.5">...</p>
+        </div>
+        <button type="button" onclick="closeModal('orderDetailsModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center text-lg">&times;</button>
+      </div>
+
+      <div class="flex justify-end text-xs shrink-0">
+        <button type="button" onclick="switchOrdTab('invoice')" class="p-2.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-ink font-extrabold border border-sky-400/35 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span data-i18n="actPrintInvoice">Faturayı Gör</span>
+        </button>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-white/10 text-xs font-extrabold no-scrollbar shrink-0">
+        <button type="button" onclick="switchOrdTab('info')" id="otab-info" class="modal-tab active px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition" data-i18n="tabOrdInfo">1. Teklif, Sipariş & Taraflar</button>
+        <button type="button" onclick="switchOrdTab('financial')" id="otab-financial" class="modal-tab px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition bg-white/5" data-i18n="tabOrdFinancial">2. Finansal & Escrow</button>
+        <button type="button" onclick="switchOrdTab('invoice')" id="otab-invoice" class="modal-tab px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition bg-white/5" data-i18n="tabOrdInvoice">3. Resmi Fatura (Invoice)</button>
+      </div>
+
+      <!-- TAB CONTENTS BODY -->
+      <div class="space-y-4 overflow-y-auto pe-1 flex-1 text-xs">
+
+        <!-- SECTION 1: Parties & Service -->
+        <div id="osec-info" class="modal-section space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="ios-input-field p-3.5 rounded-2xl space-y-1">
+              <span class="text-sky-300 font-extrabold block" data-i18n="lblCustomerInfo">Müşteri Bilgileri</span>
+              <p id="det_cust_name" class="text-white font-black text-sm"></p>
+              <p id="det_cust_contact" class="text-gray-400 font-mono text-[11px]"></p>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl space-y-1">
+              <span class="text-purpleBright font-extrabold block" data-i18n="lblSellerInfo">Satıcı / Hizmet Sağlayıcı</span>
+              <p id="det_sell_name" class="text-white font-black text-sm"></p>
+              <p id="det_sell_contact" class="text-gray-400 font-mono text-[11px]"></p>
+            </div>
+          </div>
+
+          <div class="ios-input-field p-4 rounded-2xl space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-white font-extrabold" data-i18n="lblServiceDetails">Hizmet, Teklif & Rezervasyon Detayları</span>
+              <span id="det_category_badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white/10 text-lavender uppercase"></span>
+            </div>
+            <p id="det_serv_title" class="text-lavender font-black text-base"></p>
+            <p id="det_offer_notes" class="text-gray-300 leading-relaxed"></p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10 text-gray-300">
+              <div><span data-i18n="lblStartDate">Sipariş / Teklif Tarihi:</span> <strong id="det_date_start" class="text-white block mt-0.5"></strong></div>
+              <div><span data-i18n="lblServiceDate">Hizmet / Teslim Tarihi:</span> <strong id="det_date_end" class="text-white block mt-0.5"></strong></div>
+              <div><span data-i18n="lblPaymentMethod">Ödeme Yöntemi:</span> <strong id="det_pay_method" class="text-emeraldAccent block mt-0.5"></strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Financial & Escrow -->
+        <div id="osec-financial" class="modal-section hidden space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="finBasePrice">Taban Fiyat</span>
+              <strong id="det_base_price" class="text-white text-base font-black mt-1 block">₺0</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="finDiscount">Uygulanan İndirim</span>
+              <strong id="det_discount" class="text-amber-300 text-base font-black mt-1 block">-₺0</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="finCommission">Platform Komisyonu (%8)</span>
+              <strong id="det_commission" class="text-purpleBright text-base font-black mt-1 block">₺0</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="finNetSeller">Satıcı Net Kazancı</span>
+              <strong id="det_seller_net" class="text-emeraldAccent text-base font-black mt-1 block">₺0</strong>
+            </div>
+          </div>
+
+          <div class="ios-input-field p-4 rounded-2xl space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-white" data-i18n="finEscrowTitle">Escrow Güvence Havuzu Durumu:</span>
+              <span id="det_escrow_status" class="px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300">Held</span>
+            </div>
+            <p class="text-gray-400 text-[11px]" data-i18n="finEscrowDesc">Ödeme müşteri hizmet onayını verene kadar RotaSmart Escrow havuzunda güvence altında tutulur.</p>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Printable Invoice -->
+        <div id="osec-invoice" class="modal-section hidden space-y-3">
+          <div class="flex justify-end no-print">
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emeraldAccent text-ink font-black flex items-center gap-1.5 hover:brightness-110 transition">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span data-i18n="btnPrintNow">Faturayı Yazdır / PDF Kaydet</span>
+            </button>
+          </div>
+
+          <div id="printableInvoiceArea" class="bg-[#181926] border border-white/15 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between border-b border-white/10 pb-4">
+              <div>
+                <h4 class="text-lg font-black text-white">RotaSmart Platform</h4>
+              </div>
+              <div class="text-end">
+                <span class="text-xs font-black text-purpleBright uppercase block" data-i18n="invOfficialLabel">FATURA / INVOICE</span>
+                <strong id="inv_number" class="font-mono text-sm text-white block mt-0.5">—</strong>
+                <span id="inv_date" class="text-[11px] text-gray-400 block">—</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 text-xs">
+              <div>
+                <span class="text-gray-400 block font-bold" data-i18n="invBilledTo">Fatura Edilen (Müşteri):</span>
+                <strong id="inv_customer" class="text-white text-sm block mt-0.5">—</strong>
+                <span id="inv_customer_email" class="text-gray-400 font-mono text-[11px]"></span>
+              </div>
+              <div class="text-end">
+                <span class="text-gray-400 block font-bold" data-i18n="invProvider">Hizmet Sağlayıcı (Satıcı):</span>
+                <strong id="inv_seller" class="text-white text-sm block mt-0.5">—</strong>
+              </div>
+            </div>
+
+            <table class="w-full text-start text-xs border-t border-b border-white/10 my-2">
+              <thead>
+                <tr class="text-gray-400 border-b border-white/10">
+                  <th class="py-2" data-i18n="invColDesc">Hizmet Açıklaması</th>
+                  <th class="py-2 text-end" data-i18n="invColSubtotal">Ara Toplam</th>
+                  <th class="py-2 text-end" data-i18n="invColDiscount">İndirim</th>
+                  <th class="py-2 text-end" data-i18n="invColTotal">Genel Toplam</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="inv_service_desc" class="py-3 font-bold text-white">—</td>
+                  <td id="inv_subtotal" class="py-3 text-end font-mono text-gray-300">—</td>
+                  <td id="inv_discount" class="py-3 text-end font-mono text-gray-300">—</td>
+                  <td id="inv_grand_total" class="py-3 text-end font-mono font-black text-emeraldAccent">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="flex items-center justify-between text-[11px] text-gray-400 pt-1">
+              <span id="inv_payment_note"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT STATE ENGINE -->
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Sipariş ve Fatura Yönetimi',
+        pageSubtitle: 'Gerçek rezervasyonları, ödemeleri ve faturaları görüntüleyin',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnExport: 'CSV Dışa Aktar',
+        btnRefresh: 'Yenile',
+        loadError: 'Siparişler yüklenemedi:',
+        loading: 'Siparişler yükleniyor…',
+        emptyTitle: 'Eşleşen sipariş veya fatura bulunamadı',
+        emptyDesc: 'Arama kriterlerini veya filtreleri değiştirerek tekrar deneyin.',
+        // Stats
+        statTotalVolume: 'Toplam İşlem Hacmi (GMV)',
+        statPlatformComm: 'Platform Komisyonu',
+        statEscrowHeld: 'Escrow Güvencede Tutulan',
+        statTotalOrders: 'Toplam Rezervasyon',
+        statInvoices: 'Faturalı İşlemler',
+        statWithoutInvoice: 'Faturasız Rezervasyonlar',
+        statCompleted: 'Tamamlanan',
+        statInProgress: 'İşlemde / Devam Eden',
+        statPending: 'Onay / Ödeme Bekleyen',
+        statDelayedDisputed: 'Geciken & İtirazlı İşlemler',
+        statDisputed: 'Aktif Nifak / İtiraz',
+        statCanceled: 'İptal / İade Edilen',
+        // Late Box
+        lateBoxTitle: 'Gecikmiş & İtirazlı İşlemler (Acil Müdahale)',
+        btnReview: 'Detayları Görüntüle',
+        // Toolbar & Filters
+        phSearch: 'Rezervasyon no, fatura no, müşteri, satıcı veya hizmet ara...',
+        filterAllKinds: 'Tüm Kayıtlar',
+        filterInvoices: 'Faturalı',
+        kindBooking: 'Rezervasyon',
+        filterAllStatus: 'Tüm Durumlar',
+        stPendingSeller: 'Satıcı Onayı Bekliyor',
+        stPendingPayment: 'Ödeme Bekliyor',
+        stInProgress: 'İşlemde / Devam Ediyor',
+        stCompletionPending: 'Tamamlanma Onayı Bekliyor',
+        stCompleted: 'Tamamlandı',
+        stDelayed: 'Gecikmiş',
+        stDisputed: 'İtirazlı (Nifak)',
+        escrowHeld: 'Beklemede',
+        escrowReleased: 'Aktarıldı',
+        escrowAwaiting: 'Yok',
+        paymentStatus: 'Ödeme durumu',
+        stCanceled: 'İptal Edildi',
+        stRefunded: 'İade Edildi',
+        filterAllCategories: 'Tüm Kategoriler',
+        btnResetFilters: 'Filtreleri Sıfırla',
+        // Table Headers & Actions
+        thOrderInvoice: 'Sipariş & Fatura No',
+        thParties: 'Müşteri & Satıcı',
+        thService: 'Hizmet & Tür',
+        thAmount: 'Tutar & Komisyon',
+        thEscrow: 'Escrow Durumu',
+        thDates: 'Tarihler',
+        thStatus: 'Durum',
+        thActions: 'İşlemler',
+        btnDetails: 'Detay',
+        btnInvoice: 'Fatura',
+        // Modal
+        actPrintInvoice: 'Faturayı Gör',
+        tabOrdInfo: 'Rezervasyon ve Taraflar',
+        tabOrdFinancial: '2. Finansal & Escrow',
+        tabOrdInvoice: 'Fatura',
+        lblCustomerInfo: 'Müşteri Bilgileri',
+        lblSellerInfo: 'Satıcı / Hizmet Sağlayıcı',
+        lblServiceDetails: 'Rezervasyon Detayları',
+        lblStartDate: 'Oluşturulma Tarihi:',
+        lblServiceDate: 'Hizmet / Teslim Tarihi:',
+        lblPaymentMethod: 'Ödeme Yöntemi:',
+        finBasePrice: 'Taban Fiyat',
+        finDiscount: 'Uygulanan İndirim',
+        finCommission: 'Platform Komisyonu',
+        finNetSeller: 'Satıcı Net Kazancı',
+        finEscrowTitle: 'Escrow Güvence Havuzu Durumu:',
+        finEscrowDesc: 'Escrow durumu kayıtlı ödeme bilgilerinden gösterilir.',
+        btnPrintNow: 'Faturayı Yazdır / PDF Kaydet',
+        invOfficialLabel: 'FATURA / INVOICE',
+        invBilledTo: 'Fatura Edilen (Müşteri):',
+        invProvider: 'Hizmet Sağlayıcı (Satıcı):',
+        invColDesc: 'Hizmet Açıklaması',
+        invColSubtotal: 'Ara Toplam',
+        invColDiscount: 'İndirim',
+        invColTotal: 'Genel Toplam',
+        footerText: '© 2026 RotaSmart — Sipariş ve Fatura Yönetimi',
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | إدارة الطلبات والفواتير',
+        pageSubtitle: 'عرض الحجوزات والمدفوعات والفواتير الفعلية',
+        backToAdmin: 'العودة إلى لوحة الأدمن',
+        btnExport: 'تصدير CSV',
+        btnRefresh: 'تحديث',
+        loadError: 'تعذر تحميل الطلبات:',
+        loading: 'جارٍ تحميل الطلبات…',
+        emptyTitle: 'لا توجد طلبات أو فواتير مطابقة',
+        emptyDesc: 'جرّب تغيير كلمات البحث أو الفلاتر.',
+        // Stats
+        statTotalVolume: 'إجمالي حجم المعاملات (GMV)',
+        statPlatformComm: 'عمولة المنصة',
+        statEscrowHeld: 'المبالغ المحتجزة في الضمان',
+        statTotalOrders: 'إجمالي الحجوزات',
+        statInvoices: 'الحجوزات المفوترة',
+        statWithoutInvoice: 'حجوزات بلا فاتورة',
+        statCompleted: 'مكتمل',
+        statInProgress: 'قيد التنفيذ حالياً',
+        statPending: 'بانتظار الموافقة / الدفع',
+        statDelayedDisputed: 'المتأخرة والنزاعات النشطة',
+        statDisputed: 'نزاعات نشطة',
+        statCanceled: 'الملغاة / المستردة',
+        // Late Box
+        lateBoxTitle: 'الطلبات المتأخرة والنزاعات (تتطلب تدخلاً فورياً)',
+        btnReview: 'عرض التفاصيل',
+        // Toolbar & Filters
+        phSearch: 'ابحث برقم الحجز أو الفاتورة أو العميل أو التاجر أو الخدمة...',
+        filterAllKinds: 'جميع السجلات',
+        filterInvoices: 'المفوتر',
+        kindBooking: 'حجز',
+        filterAllStatus: 'جميع الحالات',
+        stPendingSeller: 'بانتظار موافقة التاجر',
+        stPendingPayment: 'بانتظار الدفع',
+        stInProgress: 'قيد التنفيذ',
+        stCompletionPending: 'بانتظار تأكيد الاكتمال',
+        stCompleted: 'مكتمل',
+        stDelayed: 'متأخر',
+        stDisputed: 'يوجد نزاع',
+        escrowHeld: 'محتجز',
+        escrowReleased: 'تم التحويل',
+        escrowAwaiting: 'غير متاح',
+        paymentStatus: 'حالة الدفع',
+        stCanceled: 'ملغي',
+        stRefunded: 'مسترد المبلغ',
+        filterAllCategories: 'جميع الأقسام',
+        btnResetFilters: 'إعادة ضبط الفلاتر',
+        // Table Headers & Actions
+        thOrderInvoice: 'رقم الطلب والفاتورة',
+        thParties: 'العميل والتاجر',
+        thService: 'الخدمة والنوع',
+        thAmount: 'المبلغ والعمولة',
+        thEscrow: 'حالة الضمان Escrow',
+        thDates: 'التواريخ',
+        thStatus: 'الحالة',
+        thActions: 'الإجراءات',
+        btnDetails: 'التفاصيل',
+        btnInvoice: 'الفاتورة',
+        // Modal
+        actPrintInvoice: 'عرض الفاتورة',
+        tabOrdInfo: 'الحجز والأطراف',
+        tabOrdFinancial: '2. المالية والضمان Escrow',
+        tabOrdInvoice: 'الفاتورة',
+        lblCustomerInfo: 'بيانات العميل',
+        lblSellerInfo: 'بيانات التاجر / مزود الخدمة',
+        lblServiceDetails: 'تفاصيل الحجز',
+        lblStartDate: 'تاريخ الإنشاء:',
+        lblServiceDate: 'تاريخ التنفيذ / التسليم:',
+        lblPaymentMethod: 'طريقة الدفع:',
+        finBasePrice: 'السعر الأساسي',
+        finDiscount: 'الخصم المطبق',
+        finCommission: 'عمولة المنصة',
+        finNetSeller: 'صافي مستحقات التاجر',
+        finEscrowTitle: 'حالة محفظة الضمان (Escrow):',
+        finEscrowDesc: 'تُعرض حالة الضمان بناءً على بيانات الدفع المسجلة.',
+        btnPrintNow: 'طباعة الفاتورة / حفظ PDF',
+        invOfficialLabel: 'فاتورة / INVOICE',
+        invBilledTo: 'فاتورة إلى (العميل):',
+        invProvider: 'مزود الخدمة (التاجر):',
+        invColDesc: 'وصف الخدمة',
+        invColSubtotal: 'المبلغ قبل الضريبة',
+        invColDiscount: 'الخصم',
+        invColTotal: 'الإجمالي النهائي',
+        footerText: '© 2026 RotaSmart — إدارة الطلبات والفواتير',
+      },
+      en: {
+        pageTitle: 'RotaSmart | Orders & Invoices',
+        pageSubtitle: 'View actual bookings, payments, and invoices',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnExport: 'Export CSV',
+        btnRefresh: 'Refresh',
+        loadError: 'Unable to load orders:',
+        loading: 'Loading orders…',
+        emptyTitle: 'No matching orders or invoices found',
+        emptyDesc: 'Try adjusting your search query or filters.',
+        // Stats
+        statTotalVolume: 'Gross Merchandise Volume (GMV)',
+        statPlatformComm: 'Platform Commission',
+        statEscrowHeld: 'Held in Escrow Pool',
+        statTotalOrders: 'Total Bookings',
+        statInvoices: 'Invoiced Bookings',
+        statWithoutInvoice: 'Bookings Without Invoice',
+        statCompleted: 'Completed',
+        statInProgress: 'In Progress / Active',
+        statPending: 'Pending Approval / Payment',
+        statDelayedDisputed: 'Delayed & Disputed',
+        statDisputed: 'Active Disputes',
+        statCanceled: 'Canceled / Refunded',
+        // Late Box
+        lateBoxTitle: 'Delayed & Disputed Orders (Urgent Action Required)',
+        btnReview: 'View Details',
+        // Toolbar & Filters
+        phSearch: 'Search booking or invoice number, customer, merchant, or service...',
+        filterAllKinds: 'All Records',
+        filterInvoices: 'Invoiced',
+        kindBooking: 'Booking',
+        filterAllStatus: 'All Statuses',
+        stPendingSeller: 'Pending Merchant Approval',
+        stPendingPayment: 'Pending Payment',
+        stInProgress: 'In Progress',
+        stCompletionPending: 'Awaiting Completion Confirmation',
+        stCompleted: 'Completed',
+        stDelayed: 'Delayed',
+        stDisputed: 'Disputed',
+        escrowHeld: 'Held',
+        escrowReleased: 'Released',
+        escrowAwaiting: 'Not available',
+        paymentStatus: 'Payment status',
+        stCanceled: 'Canceled',
+        stRefunded: 'Refunded',
+        filterAllCategories: 'All Categories',
+        btnResetFilters: 'Reset Filters',
+        // Table Headers & Actions
+        thOrderInvoice: 'Order & Invoice ID',
+        thParties: 'Customer & Merchant',
+        thService: 'Service & Type',
+        thAmount: 'Amount & Fee',
+        thEscrow: 'Escrow Status',
+        thDates: 'Dates',
+        thStatus: 'Status',
+        thActions: 'Actions',
+        btnDetails: 'Details',
+        btnInvoice: 'Invoice',
+        // Modal
+        actPrintInvoice: 'View Invoice',
+        tabOrdInfo: 'Booking & Parties',
+        tabOrdFinancial: '2. Financial & Escrow',
+        tabOrdInvoice: 'Invoice',
+        lblCustomerInfo: 'Customer Information',
+        lblSellerInfo: 'Merchant / Provider Information',
+        lblServiceDetails: 'Booking Details',
+        lblStartDate: 'Created Date:',
+        lblServiceDate: 'Service / Delivery Date:',
+        lblPaymentMethod: 'Payment Method:',
+        finBasePrice: 'Base Price',
+        finDiscount: 'Discount Applied',
+        finCommission: 'Platform Commission',
+        finNetSeller: 'Merchant Net Payout',
+        finEscrowTitle: 'Escrow Protection Status:',
+        finEscrowDesc: 'Escrow status is displayed from the recorded payment data.',
+        btnPrintNow: 'Print Invoice / Save PDF',
+        invOfficialLabel: 'INVOICE',
+        invBilledTo: 'Billed To (Customer):',
+        invProvider: 'Service Provider (Merchant):',
+        invColDesc: 'Service Description',
+        invColSubtotal: 'Subtotal',
+        invColDiscount: 'Discount',
+        invColTotal: 'Grand Total',
+        footerText: '© 2026 RotaSmart — Orders & Invoices',
+      }
+    };
+
+    let ordersList = [];
+    let ordersStats = null;
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      renderTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       5. ANALYTICS, LATE ALERTS & TABLE RENDERING
+       ========================================================================= */
+
+    function calcPct(part, total) {
+      return total > 0 ? ((part / total) * 100).toFixed(1) + '%' : '0.0%';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function formatMoney(value, currency) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+      const amount = new Intl.NumberFormat(currentLang, { maximumFractionDigits: 2 }).format(Number(value));
+      const code = /^[A-Z]{3}$/.test(String(currency || '').toUpperCase())
+        ? String(currency).toUpperCase()
+        : '';
+      return code ? `${amount} ${code}` : amount;
+    }
+
+    function formatCurrencyTotals(totals, emptyValue = formatMoney(0, 'TRY')) {
+      const entries = Object.entries(totals || {}).filter(([, amount]) => Number.isFinite(Number(amount)));
+      return entries.length
+        ? entries.map(([currency, amount]) => formatMoney(amount, currency)).join(' • ')
+        : emptyValue;
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? '—'
+        : new Intl.DateTimeFormat(currentLang, { dateStyle: 'medium' }).format(date);
+    }
+
+    function updateAnalyticsCards() {
+      const countIds = ['st-total', 'st-offers', 'st-bookings', 'st-completed', 'st-active', 'st-pending', 'st-delayed', 'st-disputed', 'st-canceled'];
+      const pctIds = ['st-offers-pct', 'st-bookings-pct', 'st-completed-pct', 'st-active-pct', 'st-pending-pct', 'st-delayed-pct', 'st-disputed-pct', 'st-canceled-pct'];
+      if (!ordersStats) {
+        ['st-total-volume', 'st-commission-total', 'st-escrow-held', ...countIds, ...pctIds].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
+        document.getElementById('bar-offers').style.width = '0%';
+        document.getElementById('bar-bookings').style.width = '0%';
+        document.getElementById('lateOrdersBox').classList.add('hidden');
+        return;
+      }
+
+      const total = Number(ordersStats.total) || 0;
+      const invoices = Number(ordersStats.invoices) || 0;
+      const withoutInvoice = Math.max(0, total - invoices);
+      const delayed = Number(ordersStats.delayed) || 0;
+      const disputed = Number(ordersStats.disputed) || 0;
+      const canceled = Number(ordersStats.canceled) || 0;
+
+      document.getElementById('st-total-volume').textContent = formatCurrencyTotals(ordersStats.volumeByCurrency);
+      document.getElementById('st-commission-total').textContent = formatCurrencyTotals(ordersStats.commissionByCurrency, '—');
+      document.getElementById('st-escrow-held').textContent = formatCurrencyTotals(ordersStats.escrowByCurrency);
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-offers').textContent = invoices;
+      document.getElementById('st-bookings').textContent = withoutInvoice;
+      document.getElementById('st-offers-pct').textContent = `(${calcPct(invoices, total)})`;
+      document.getElementById('st-bookings-pct').textContent = `(${calcPct(withoutInvoice, total)})`;
+      document.getElementById('bar-offers').style.width = calcPct(invoices, total);
+      document.getElementById('bar-bookings').style.width = calcPct(withoutInvoice, total);
+      document.getElementById('st-completed').textContent = Number(ordersStats.completed) || 0;
+      document.getElementById('st-completed-pct').textContent = calcPct(ordersStats.completed, total);
+      document.getElementById('st-active').textContent = Number(ordersStats.active) || 0;
+      document.getElementById('st-active-pct').textContent = `(${calcPct(ordersStats.active, total)})`;
+      document.getElementById('st-pending').textContent = Number(ordersStats.pending) || 0;
+      document.getElementById('st-pending-pct').textContent = `(${calcPct(ordersStats.pending, total)})`;
+      document.getElementById('st-delayed').textContent = delayed + disputed;
+      document.getElementById('st-delayed-pct').textContent = calcPct(delayed + disputed, total);
+      document.getElementById('st-disputed').textContent = disputed;
+      document.getElementById('st-disputed-pct').textContent = `(${calcPct(disputed, total)})`;
+      document.getElementById('st-canceled').textContent = canceled;
+      document.getElementById('st-canceled-pct').textContent = `(${calcPct(canceled, total)})`;
+
+      const urgentItems = ordersList.filter(order => ['delayed', 'disputed'].includes(order.status));
+      const lateBox = document.getElementById('lateOrdersBox');
+      const lateGrid = document.getElementById('lateOrdersGrid');
+      document.getElementById('lateOrdersBadge').textContent = String(urgentItems.length);
+      lateBox.classList.toggle('hidden', urgentItems.length === 0);
+      lateGrid.innerHTML = urgentItems.map(order => `
+        <div class="ios-input-field p-3.5 rounded-2xl space-y-2 border border-rose-500/35">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-white font-mono">#${escapeHtml(order.id)}</span>
+            <span class="text-[10px] font-black text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded">${t(order.status === 'disputed' ? 'stDisputed' : 'stDelayed')}</span>
+          </div>
+          <p class="text-gray-200 font-bold truncate">${escapeHtml(order.service)}</p>
+          <p class="text-[11px] text-gray-400">${escapeHtml(order.customer)} → <strong class="text-lavender">${escapeHtml(order.seller)}</strong></p>
+          <button type="button" data-order-id="${escapeHtml(order.id)}" class="review-order w-full py-2 rounded-xl bg-rose-500/25 text-rose-200 font-extrabold hover:bg-rose-500 hover:text-white transition">${t('btnReview')}</button>
+        </div>
+      `).join('');
+      lateGrid.onclick = event => {
+        const button = event.target.closest('.review-order');
+        if (button) openOrderDetails(button.dataset.orderId);
+      };
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        completed: { cls: 'bg-emeraldAccent/20 text-emeraldAccent', label: t('stCompleted') },
+        in_progress: { cls: 'bg-sky-500/20 text-sky-300', label: t('stInProgress') },
+        pending_seller: { cls: 'bg-amber-500/20 text-amber-300', label: t('stPendingSeller') },
+        pending_payment: { cls: 'bg-purpleAccent/25 text-lavender', label: t('stPendingPayment') },
+        completion_pending: { cls: 'bg-amber-500/20 text-amber-300', label: t('stCompletionPending') },
+        delayed: { cls: 'bg-rose-500/20 text-rose-400', label: t('stDelayed') },
+        disputed: { cls: 'bg-pink-500/20 text-pink-300', label: t('stDisputed') },
+        canceled: { cls: 'bg-gray-500/20 text-gray-300', label: t('stCanceled') },
+        refunded: { cls: 'bg-rose-500/15 text-rose-300', label: t('stRefunded') }
+      };
+      const item = map[status] || { cls: 'bg-white/10 text-white', label: '—' };
+      return `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap ${item.cls}">${item.label}</span>`;
+    }
+
+    function renderTable() {
+      updateAnalyticsCards();
+      const tbody = document.getElementById('ordersTableBody');
+      const emptyState = document.getElementById('emptyOrdersState');
+      const search = (document.getElementById('searchInput')?.value || '').trim().toLocaleLowerCase(currentLang);
+      const fKind = document.getElementById('filterKind')?.value || 'all';
+      const fStatus = document.getElementById('filterStatus')?.value || 'all';
+      const fCategory = document.getElementById('filterCategory')?.value || 'all';
+      const filtered = ordersList.filter(order => {
+        const haystack = [order.id, order.invoiceNo, order.customer, order.seller, order.service, order.category]
+          .filter(Boolean).join(' ').toLocaleLowerCase(currentLang);
+        const matchSearch = !search || haystack.includes(search);
+        const matchKind = fKind === 'all' || (fKind === 'invoice' ? order.invoiceExists : order.kind === fKind);
+        const matchStatus = fStatus === 'all' || order.status === fStatus;
+        const matchCategory = fCategory === 'all' || order.category === fCategory;
+        return matchSearch && matchKind && matchStatus && matchCategory;
+      });
+
+      tbody.replaceChildren();
+      emptyState.classList.toggle('hidden', filtered.length > 0);
+      filtered.forEach(order => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-white/[0.04] transition-colors';
+        row.innerHTML = `
+          <td class="p-3.5">
+            <span class="font-mono font-black text-white block">#${escapeHtml(order.id)}</span>
+            <span class="font-mono text-[10px] text-emeraldAccent block mt-0.5">${escapeHtml(order.invoiceNo || '—')}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-extrabold text-white block">${escapeHtml(order.customer || '—')}</span>
+            <span class="text-[11px] text-purpleBright font-bold block mt-0.5">${escapeHtml(order.seller || '—')}</span>
+          </td>
+          <td class="p-3.5 max-w-[260px]">
+            <span class="font-bold text-gray-100 block truncate" title="${escapeHtml(order.service)}">${escapeHtml(order.service || '—')}</span>
+            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/20 text-sky-300">${t('kindBooking')}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-black text-emeraldAccent block">${formatMoney(order.amount, order.currency)}</span>
+            <span class="text-[10px] text-gray-400 block mt-0.5">${t('finCommission')}: ${formatMoney(order.commission, order.currency)}</span>
+          </td>
+          <td class="p-3.5">${getEscrowBadge(order.escrowStatus)}</td>
+          <td class="p-3.5 text-[11px]">
+            <span class="text-gray-400 block">${formatDate(order.dateCreated)}</span>
+            <span class="font-bold text-white block mt-0.5">${formatDate(order.dateService)}</span>
+          </td>
+          <td class="p-3.5">${getStatusBadge(order.status)}</td>
+          <td class="p-3.5 text-end">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" data-order-id="${escapeHtml(order.id)}" data-order-tab="info" class="view-order px-3 py-1.5 rounded-xl bg-purpleAccent/25 hover:bg-purpleAccent text-lavender hover:text-white border border-purpleBright/35 font-extrabold transition flex items-center gap-1">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>${t('btnDetails')}</span>
+              </button>
+              ${order.invoiceExists ? `<button type="button" data-order-id="${escapeHtml(order.id)}" data-order-tab="invoice" title="${t('btnInvoice')}" class="view-order p-1.5 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink transition"><i data-lucide="receipt" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      tbody.onclick = event => {
+        const button = event.target.closest('.view-order');
+        if (button) openOrderDetails(button.dataset.orderId, button.dataset.orderTab);
+      };
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getEscrowBadge(status) {
+      const normalized = String(status || '').toLowerCase();
+      const options = {
+        held: ['bg-amber-500/20 text-amber-300', t('escrowHeld')],
+        disputed: ['bg-pink-500/20 text-pink-300', t('stDisputed')],
+        released: ['bg-emeraldAccent/20 text-emeraldAccent', t('escrowReleased')],
+        refunded: ['bg-rose-500/20 text-rose-300', t('stRefunded')]
+      };
+      const [classes, label] = options[normalized] || ['bg-white/10 text-gray-300', t('escrowAwaiting')];
+      return `<span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${classes}">${label}</span>`;
+    }
+
+    function applyFilters() { renderTable(); }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterKind').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      document.getElementById('filterCategory').value = 'all';
+      renderTable();
+    }
+
+    /* =========================================================================
+       6. ORDER AND INVOICE DETAILS
+       ========================================================================= */
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchOrdTab(key) {
+      document.querySelectorAll('.modal-tab').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-white/5');
+      });
+      const tab = document.getElementById(`otab-${key}`);
+      if (tab) {
+        tab.classList.add('active');
+        tab.classList.remove('bg-white/5');
+      }
+
+      document.querySelectorAll('.modal-section').forEach(s => s.classList.add('hidden'));
+      const sec = document.getElementById(`osec-${key}`);
+      if (sec) sec.classList.remove('hidden');
+    }
+
+    function openOrderDetails(id, initialTab = 'info') {
+      const o = ordersList.find(x => x.id === id);
+      if (!o) return;
+
+      const invoiceTab = document.getElementById('otab-invoice');
+      invoiceTab.classList.toggle('hidden', !o.invoiceExists);
+      if (!o.invoiceExists && initialTab === 'invoice') initialTab = 'info';
+
+      document.getElementById('modal_ord_id').textContent = '#' + o.id;
+      document.getElementById('modal_inv_id').textContent = o.invoiceNo || '—';
+      document.getElementById('modal_inv_id').classList.toggle('hidden', !o.invoiceExists);
+      document.getElementById('inv_number').textContent = o.invoiceNo ? '#' + o.invoiceNo : '—';
+      document.getElementById('modal_kind_badge').textContent = t('kindBooking');
+      document.getElementById('modal_ord_created').textContent = `${t('lblStartDate')} ${formatDate(o.dateCreated)}`;
+
+      // Tab 1: Parties & Service
+      document.getElementById('det_cust_name').textContent = o.customer || '—';
+      document.getElementById('det_cust_contact').textContent = o.customerEmail || '—';
+      document.getElementById('det_sell_name').textContent = o.seller || '—';
+      document.getElementById('det_sell_contact').textContent = o.sellerEmail || '—';
+      document.getElementById('det_category_badge').textContent = o.category || '—';
+      document.getElementById('det_serv_title').textContent = o.service || '—';
+      document.getElementById('det_offer_notes').textContent = o.notes || '—';
+      document.getElementById('det_date_start').textContent = formatDate(o.dateCreated);
+      document.getElementById('det_date_end').textContent = formatDate(o.dateService);
+      document.getElementById('det_pay_method').textContent = o.paymentMethod || '—';
+
+      // Tab 2: Financials
+      document.getElementById('det_base_price').textContent = formatMoney(o.subtotal, o.currency);
+      document.getElementById('det_discount').textContent = formatMoney(o.discount, o.currency);
+      document.getElementById('det_commission').textContent = formatMoney(o.commission, o.currency);
+      document.getElementById('det_seller_net').textContent = formatMoney(o.sellerNet, o.currency);
+      document.getElementById('det_escrow_status').textContent = getEscrowLabel(o.escrowStatus);
+
+      // Tab 3: Official Invoice
+      document.getElementById('inv_date').textContent = formatDate(o.dateCreated);
+      document.getElementById('inv_customer').textContent = o.customer || '—';
+      document.getElementById('inv_customer_email').textContent = o.customerEmail || '';
+      document.getElementById('inv_seller').textContent = o.seller || '—';
+      document.getElementById('inv_service_desc').textContent = o.service || '—';
+      document.getElementById('inv_subtotal').textContent = formatMoney(o.subtotal, o.currency);
+      document.getElementById('inv_discount').textContent = formatMoney(o.discount, o.currency);
+      document.getElementById('inv_grand_total').textContent = formatMoney(o.amount, o.currency);
+      document.getElementById('inv_payment_note').textContent = `${t('paymentStatus')}: ${getPaymentStatusLabel(o.paymentStatus)} • ${o.paymentMethod || t('escrowAwaiting')}`;
+
+      switchOrdTab(initialTab);
+      document.getElementById('orderDetailsModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function loadOrders() {
+      const tableBody = document.getElementById('ordersTableBody');
+      const errorBox = document.getElementById('ordersLoadError');
+      errorBox.classList.add('hidden');
+      if (!ordersStats) {
+        tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-300">${t('loading')}</td></tr>`;
+      }
+
+      try {
+        const response = await RotaSmartApi.fetch('/api/admin/orders');
+        const payload = await response.json();
+        if (!response.ok || !payload.success) {
+          throw new Error(payload.message || `${t('loadError')} HTTP ${response.status}`);
+        }
+        if (!Array.isArray(payload.orders) || !payload.stats || typeof payload.stats !== 'object') {
+          throw new Error(t('loadError'));
+        }
+        ordersList = payload.orders;
+        ordersStats = payload.stats;
+        renderTable();
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : t('loadError');
+        errorBox.textContent = `${t('loadError')} ${detail}`;
+        errorBox.classList.remove('hidden');
+        if (!ordersStats) renderTable();
+      }
+    }
+
+    function exportOrdersToCSV() {
+      const csvCell = value => {
+        let text = String(value ?? '');
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const rows = [
+        ['Booking ID', 'Invoice No', 'Customer', 'Merchant', 'Service', 'Amount', 'Currency', 'Escrow', 'Created At', 'Service Date', 'Status'],
+        ...ordersList.map(order => [
+          order.id, order.invoiceNo, order.customer, order.seller, order.service,
+          order.amount, order.currency, order.escrowStatus, order.dateCreated, order.dateService, order.status
+        ])
+      ];
+      const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_orders_invoices_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => window.URL.revokeObjectURL(url), 0);
+    }
+
+    function getEscrowLabel(status) {
+      const labels = {
+        held: t('escrowHeld'),
+        disputed: t('stDisputed'),
+        released: t('escrowReleased'),
+        refunded: t('stRefunded')
+      };
+      return labels[String(status || '').toLowerCase()] || t('escrowAwaiting');
+    }
+
+    function getPaymentStatusLabel(status) {
+      const labels = {
+        paid_escrow: t('escrowHeld'),
+        held: t('escrowHeld'),
+        released: t('escrowReleased'),
+        released_to_merchant: t('escrowReleased'),
+        refunded: t('stRefunded'),
+        disputed: t('stDisputed'),
+        not_paid: t('stPendingPayment'),
+        pending: t('stPendingPayment'),
+        pending_payment: t('stPendingPayment')
+      };
+      return labels[String(status || '').toLowerCase()] || (status ? String(status).replace(/_/g, ' ') : t('escrowAwaiting'));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      loadOrders();
+    });
+  </script>
+</body>
+</html>

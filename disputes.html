@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="pageTitle">RotaSmart | Şikayet ve Anlaşmazlık Çözüm Merkezi</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <script>window.RotaSmartApi.loadAsset('admin-page-motion.js');</script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (EN/TR) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.24);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.62), rgba(67, 49, 98, 0.48) 47%, rgba(28, 29, 40, 0.84));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-input-field {
+      background: rgba(24, 25, 36, 0.82);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 36, 0.96);
+      border-color: rgba(216, 203, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32);
+      outline: none;
+    }
+
+    .stat-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    .modal-tab.active {
+      background: linear-gradient(135deg, #7956D8, #9771F0);
+      color: #ffffff;
+      border-color: #9771F0;
+      box-shadow: 0 6px 18px rgba(121, 86, 216, 0.4);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.jpg';" alt="" class="w-full h-full object-cover object-center scale-105 filter brightness-[0.4] saturate-[1.25]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/95 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob w-[500px] h-[500px] -top-20 -right-20 bg-purpleAccent/40 animate-pulse"></div>
+    <div class="glow-blob w-[450px] h-[450px] bottom-10 -left-32 bg-rose-500/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white transition shrink-0" data-i18n-title="backToAdmin" title="Yönetici Paneline Dön">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Şikayet ve Anlaşmazlık Çözüm Merkezi</h1>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-300 border border-rose-400/40">ADMIN • ARBITRATION</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">İnceleme bekleyen müşteri ve satıcı bildirimlerini denetleyin, hakemlik yapın ve Escrow kararları verin</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Export CSV -->
+        <button type="button" onclick="exportDisputesToCSV()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnExport">CSV Dışa Aktar</span>
+        </button>
+        <button type="button" id="refreshIncomingComplaints" onclick="loadIncomingComplaints()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-lavender hover:bg-white/10 border border-white/10 disabled:opacity-50" data-i18n="complaintsRefresh">Yenile</button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. COMPLAINTS, DISPUTES & ESCROW ANALYTICS (WITH PERCENTAGES) -->
+    <section aria-label="Disputes and Complaints Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Reports & Reporter Split (Users vs Merchants) -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotal">Toplam Şikayet & Bildirim</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statByUsers">Müşteri Şikayetleri</span>
+            <span class="font-extrabold text-white"><span id="st-by-users">0</span> <span id="st-by-users-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statByMerchants">Satıcı Bildirimleri</span>
+            <span class="font-extrabold text-white"><span id="st-by-merchants">0</span> <span id="st-by-merchants-pct" class="text-[11px] font-black text-purpleBright ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="bar-users" class="bg-sky-400 h-full" style="width: 50%"></div>
+            <div id="bar-merchants" class="bg-purpleBright h-full" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Pending Review & Urgent Cases -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-amber-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-amber-200/90" data-i18n="statPendingReview">İnceleme Bekleyenler</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-pending" class="text-2xl sm:text-3xl font-black text-amber-300">0</h3>
+              <span id="st-pending-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="hourglass" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statInReview">Hakem İncelemesinde</span>
+            <span class="font-extrabold text-sky-300"><span id="st-in-review">0</span> <span id="st-in-review-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statUrgentCases">Acil / Yüksek Öncelikli</span>
+            <span class="font-extrabold text-rose-400"><span id="st-urgent">0</span> <span id="st-urgent-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Frozen Escrow Dispute Pool -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-rose-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-rose-200/90" data-i18n="statFrozenEscrow">Dondurulmuş Anlaşmazlık Tutarı</span>
+            <h3 id="st-frozen-amount" class="text-2xl sm:text-3xl font-black text-rose-400 mt-1">₺0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statRefundedTotal">İade Edilen Toplam Tutar</span>
+            <span id="st-refunded-amount" class="font-extrabold text-white">₺0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statReleasedTotal">Satıcıya Aktarılan Tutar</span>
+            <span id="st-released-amount" class="font-extrabold text-emeraldAccent">₺0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Resolved Rate & Verdict Breakdown -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-emeraldAccent/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-200/90" data-i18n="statResolved">Çözülen & Kapatılan Dosyalar</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-resolved" class="text-2xl sm:text-3xl font-black text-emeraldAccent">0</h3>
+              <span id="st-resolved-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-emeraldAccent/20 text-emeraldAccent">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statFavorCustomer">Müşteri Lehine Çözülen</span>
+            <span class="font-extrabold text-sky-300"><span id="st-favor-customer">0</span> <span id="st-favor-customer-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statFavorMerchant">Satıcı Lehine Çözülen</span>
+            <span class="font-extrabold text-purpleBright"><span id="st-favor-merchant">0</span> <span id="st-favor-merchant-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p id="incomingComplaintsError" role="alert" class="hidden text-xs font-bold text-rose-200"></p>
+
+    <!-- 3. PENDING REVIEW & PRIORITY QUEUE PANEL -->
+    <div id="pendingQueueBox" class="hidden ios-glass p-5 rounded-3xl space-y-3 border-s-4 border-amber-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-amber-300 animate-pulse"></i>
+          <h3 class="text-sm font-black text-white" data-i18n="queueBoxTitle">İnceleme Bekleyen Müşteri & Satıcı Bildirimleri</h3>
+        </div>
+        <span id="pendingQueueBadge" class="text-xs text-amber-200 font-extrabold bg-amber-500/20 border border-amber-400/35 px-3 py-1 rounded-xl">0</span>
+      </div>
+      <div id="pendingQueueGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+    </div>
+
+    <!-- 4. SEARCH & ADVANCED FILTERS -->
+    <div class="ios-glass p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-1 min-w-[260px] items-center gap-2.5 ios-input-field px-3.5 py-2.5 rounded-xl text-xs">
+        <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+        <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-placeholder="phSearch" placeholder="Dosya #ID, Sipariş No, şikayetçi, karşı taraf veya konu ara..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="filterReporterRole" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllRoles">Tüm Taraflar (Müşteri / Satıcı)</option>
+          <option value="customer" data-i18n="roleCustomer">Müşteri Bildirimi</option>
+          <option value="merchant" data-i18n="roleMerchant">Satıcı Bildirimi</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllStatus">Tüm Durumlar</option>
+          <option value="pending_review" data-i18n="stPendingReview">İnceleme Bekliyor</option>
+          <option value="in_review" data-i18n="stInReview">Hakem İncelemesinde</option>
+          <option value="resolved_customer" data-i18n="stResolvedCustomer">Çözüldü (Müşteri Lehine)</option>
+          <option value="resolved_merchant" data-i18n="stResolvedMerchant">Çözüldü (Satıcı Lehine)</option>
+          <option value="resolved_split" data-i18n="stResolvedSplit">Çözüldü (Ortak Uzlaşma)</option>
+          <option value="dismissed" data-i18n="stDismissed">Reddedildi / Kapatıldı</option>
+          <option value="resolved" data-i18n="stResolved">Çözüldü</option>
+          <option value="closed" data-i18n="stClosed">Kapatıldı</option>
+        </select>
+
+        <select id="filterPriority" onchange="applyFilters()" class="ios-input-field px-3 py-2.5 rounded-xl text-white font-bold cursor-pointer" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllPriority">Tüm Öncelikler</option>
+          <option value="high" data-i18n="prioHigh">Yüksek / Acil</option>
+          <option value="medium" data-i18n="prioMedium">Orta</option>
+          <option value="low" data-i18n="prioLow">Düşük</option>
+        </select>
+
+        <button type="button" onclick="resetFilters()" class="p-2.5 rounded-xl ios-input-field text-lavender hover:text-white transition" data-i18n-title="btnResetFilters" title="Filtreleri Sıfırla">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6. COMPLAINTS & DISPUTES TABLE -->
+    <div class="ios-glass rounded-3xl overflow-hidden border border-purpleBright/25">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-xs border-collapse">
+          <thead>
+            <tr class="text-gray-300 bg-white/5 border-b border-white/10 font-extrabold">
+              <th class="p-3.5" data-i18n="thCaseId">Dosya & Sipariş No</th>
+              <th class="p-3.5" data-i18n="thReporter">Şikayetçi (Bildiren)</th>
+              <th class="p-3.5" data-i18n="thRespondent">Şikayet Edilen Taraf</th>
+              <th class="p-3.5" data-i18n="thSubject">Konu & Kategori</th>
+              <th class="p-3.5" data-i18n="thAmount">Anlaşmazlık Tutarı</th>
+              <th class="p-3.5" data-i18n="thPriority">Öncelik</th>
+              <th class="p-3.5" data-i18n="thStatus">Durum & Karar</th>
+              <th class="p-3.5 text-end" data-i18n="thActions">Hakemlik</th>
+            </tr>
+          </thead>
+          <tbody id="disputesTableBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyDisputesState" class="hidden p-12 text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 text-lavender flex items-center justify-center mx-auto">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white" data-i18n="emptyTitle">Eşleşen şikayet veya anlaşmazlık bulunamadı</h3>
+        <p class="text-xs text-gray-400" data-i18n="emptyDesc">Arama kelimesini veya filtre seçeneklerini değiştirerek tekrar deneyin.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Şikayet ve Anlaşmazlık Çözüm Merkezi</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ARBITRATION & DISPUTE RESOLUTION CONSOLE (3 TABS)            -->
+  <!-- ===================================================================== -->
+  <div id="disputeModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="ios-glass max-w-4xl w-full rounded-3xl p-5 sm:p-6 space-y-4 border border-purpleBright/45 max-h-[92vh] flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5 shrink-0">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modal_case_id" class="font-black text-lg text-white font-mono">#DSP-XXXX</h3>
+            <span id="modal_ord_ref" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-extrabold bg-purpleAccent/25 text-lavender border border-purpleBright/35">#ORD-XXXXX</span>
+            <span id="modal_prio_badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300">HIGH</span>
+          </div>
+          <p id="modal_case_meta" class="text-xs text-gray-400 mt-0.5">...</p>
+        </div>
+        <button type="button" onclick="closeModal('disputeModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center text-lg">&times;</button>
+      </div>
+
+      <!-- 3 Tabs Navigation -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-white/10 text-xs font-extrabold no-scrollbar shrink-0">
+        <button type="button" onclick="switchDspTab('details')" id="dtab-details" class="modal-tab active px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition" data-i18n="tabDetails">1. Şikayet Detayları & Taraflar</button>
+        <button type="button" onclick="switchDspTab('verdict')" id="dtab-verdict" class="modal-tab px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition bg-white/5" data-i18n="tabVerdict">2. Hakem Kararı & Escrow</button>
+        <button type="button" onclick="switchDspTab('logs')" id="dtab-logs" class="modal-tab px-4 py-2 rounded-xl border border-white/10 whitespace-nowrap transition bg-white/5" data-i18n="tabLogs">3. İnceleme Geçmişi & Mesajlar</button>
+      </div>
+
+      <!-- TAB CONTENTS BODY -->
+      <div class="space-y-4 overflow-y-auto pe-1 flex-1 text-xs">
+
+        <!-- TAB 1: Details, Statements & Evidence -->
+        <div id="dsec-details" class="modal-section space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="ios-input-field p-3.5 rounded-2xl space-y-1 border border-sky-400/25">
+              <span class="text-sky-300 font-extrabold block" data-i18n="lblReporterParty">Bildiren Taraf (Şikayetçi)</span>
+              <p id="det_reporter_name" class="text-white font-black text-sm"></p>
+              <span id="det_reporter_role" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300"></span>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl space-y-1 border border-rose-400/25">
+              <span class="text-rose-300 font-extrabold block" data-i18n="lblRespondentParty">Şikayet Edilen Taraf</span>
+              <p id="det_respondent_name" class="text-white font-black text-sm"></p>
+              <span id="det_respondent_role" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300"></span>
+            </div>
+          </div>
+
+          <div class="ios-input-field p-4 rounded-2xl space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 id="det_subject" class="text-sm font-black text-lavender">...</h4>
+              <span id="det_category" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white/10 text-white uppercase"></span>
+            </div>
+            <div class="space-y-1">
+              <span class="text-gray-400 font-bold block" data-i18n="lblClaimDesc">Şikayetçi Açıklaması:</span>
+              <p id="det_description" class="text-gray-200 leading-relaxed bg-black/25 p-3 rounded-xl border border-white/5"></p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-gray-400 font-bold block" data-i18n="lblAdminResolution">Yönetici Notu / Çözüm:</span>
+              <p id="det_response" class="text-gray-300 leading-relaxed bg-black/25 p-3 rounded-xl border border-white/5"></p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
+              <span class="text-gray-400" data-i18n="lblEvidenceCount">Eklenen Kanıtlar:</span>
+              <span id="det_evidence" class="font-mono font-bold text-emeraldAccent">3 Ekran Görüntüsü / Dekont</span>
+            </div>
+          </div>
+
+          <div id="complaintAdminActions" class="ios-input-field p-4 rounded-2xl space-y-3 hidden">
+            <h4 class="font-extrabold text-lavender" data-i18n="complaintAdminTools">Complaint actions</h4>
+            <label for="complaintAdminNote" class="text-gray-300 font-bold block" data-i18n="complaintAdminNote">Administrator note</label>
+            <textarea id="complaintAdminNote" rows="3" maxlength="2000" class="w-full bg-black/25 border border-white/10 rounded-xl p-3 text-white outline-none focus:border-purpleBright/60 resize-y" data-i18n-placeholder="complaintNotePlaceholder"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="complaintReviewButton" type="button" onclick="updateComplaintStatus('in_review')" class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-200 border border-amber-400/30 font-extrabold hover:bg-amber-500/25 disabled:opacity-50" data-i18n="complaintStartReview">Start review</button>
+              <button id="complaintResolveButton" type="button" onclick="updateComplaintStatus('resolved')" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-extrabold hover:bg-emerald-500/25 disabled:opacity-50" data-i18n="complaintResolve">Resolve complaint</button>
+            </div>
+            <p id="complaintActionError" class="text-rose-300 font-bold hidden" role="alert" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- TAB 2: Arbitration Verdict & Escrow Release -->
+        <div id="dsec-verdict" class="modal-section hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="verdictAmount">Dondurulmuş Escrow Tutarı</span>
+              <strong id="det_dispute_amount" class="text-lg font-black text-rose-400 mt-1 block">₺0</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="verdictCurrentStatus">Mevcut Dosya Durumu</span>
+              <strong id="det_current_status" class="text-sm font-black text-amber-300 mt-1.5 block">-</strong>
+            </div>
+            <div class="ios-input-field p-3.5 rounded-2xl">
+              <span class="text-gray-400 block" data-i18n="verdictOrderRef">İlgili Sipariş</span>
+              <strong id="det_order_ref_box" class="text-sm font-mono font-black text-lavender mt-1.5 block">#ORD-0000</strong>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-bold text-white" data-i18n="lblAdminVerdictNote">Hakem Karar Gerekçesi (Her iki tarafa bildirilir):</label>
+            <textarea id="verdict_note_input" rows="2" placeholder="İncelenen kanıtlar doğrultusunda verilen karar açıklaması..." class="w-full ios-input-field p-2.5 rounded-xl text-white"></textarea>
+          </div>
+
+          <!-- 4 Binding Verdict Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="resolveDisputeVerdict('resolved_customer')" class="p-3 rounded-2xl bg-sky-500/20 text-sky-200 hover:bg-sky-500 hover:text-ink border border-sky-400/40 font-black flex items-center justify-center gap-2 transition">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              <span data-i18n="btnFavorCustomer">Müşteri Lehine Çöz (%100 Para İadesi)</span>
+            </button>
+
+            <button type="button" onclick="resolveDisputeVerdict('resolved_merchant')" class="p-3 rounded-2xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink border border-emeraldAccent/40 font-black flex items-center justify-center gap-2 transition">
+              <i data-lucide="store" class="w-4 h-4"></i>
+              <span data-i18n="btnFavorMerchant">Satıcı Lehine Çöz (Escrow Aktar)</span>
+            </button>
+
+            <button type="button" onclick="resolveDisputeVerdict('resolved_split')" class="p-3 rounded-2xl bg-purpleAccent/25 text-lavender hover:bg-purpleAccent hover:text-white border border-purpleBright/40 font-black flex items-center justify-center gap-2 transition">
+              <i data-lucide="split" class="w-4 h-4"></i>
+              <span data-i18n="btnSplit50">Ortak Uzlaşma (%50 İade / %50 Satıcı)</span>
+            </button>
+
+            <button type="button" onclick="resolveDisputeVerdict('dismissed')" class="p-3 rounded-2xl bg-white/10 text-gray-200 hover:bg-rose-500 hover:text-white border border-white/15 font-black flex items-center justify-center gap-2 transition">
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+              <span data-i18n="btnDismissCase">Şikayeti Reddet ve Kapat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: Audit Logs & Admin Reply -->
+        <div id="dsec-logs" class="modal-section hidden space-y-3">
+          <div id="det_logs_list" class="ios-input-field p-4 rounded-2xl space-y-2 font-mono text-[11px] text-gray-200"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/50 bg-[#1a192b] text-lavender text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- JAVASCRIPT STATE ENGINE -->
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Şikayet ve Anlaşmazlık Çözüm Merkezi',
+        pageSubtitle: 'İnceleme bekleyen müşteri ve satıcı bildirimlerini denetleyin, hakemlik yapın ve Escrow kararları verin',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnExport: 'CSV Dışa Aktar',
+        // Stats
+        statTotal: 'Toplam Şikayet & Bildirim',
+        statByUsers: 'Müşteri Şikayetleri',
+        statByMerchants: 'Satıcı Bildirimleri',
+        statPendingReview: 'İnceleme Bekleyenler',
+        statInReview: 'Hakem İncelemesinde',
+        statUrgentCases: 'Acil / Yüksek Öncelikli',
+        statFrozenEscrow: 'Dondurulmuş Anlaşmazlık Tutarı',
+        statRefundedTotal: 'İade Edilen Toplam Tutar',
+        statReleasedTotal: 'Satıcıya Aktarılan Tutar',
+        statResolved: 'Çözülen & Kapatılan Dosyalar',
+        statFavorCustomer: 'Müşteri Lehine Çözülen',
+        statFavorMerchant: 'Satıcı Lehine Çözülen',
+        // Queue Box
+        queueBoxTitle: 'İnceleme Bekleyen Müşteri & Satıcı Bildirimleri',
+        btnArbitrate: 'Dosyayı İncele & Karar Ver',
+        // Toolbar & Filters
+        btnCreateDispute: 'Yeni Şikayet / Nifak Kaydı Aç',
+        btnGenerate5Disputes: '5 Rastgele Gerçekçi Şikayet & Nifak Oluştur',
+        btnDeleteTestDisputes: 'Test Bildirimlerini Temizle',
+        btnBulkReview: 'İncelemeye Al',
+        btnBulkDelete: 'Toplu Sil',
+        selectedSuffix: 'seçildi',
+        phSearch: 'Dosya #ID, Sipariş No, şikayetçi, karşı taraf veya konu ara...',
+        filterAllRoles: 'Tüm Taraflar (Müşteri / Satıcı)',
+        roleCustomer: 'Müşteri Bildirimi',
+        roleMerchant: 'Satıcı Bildirimi',
+        rolePlatform: 'Platform',
+        filterAllStatus: 'Tüm Durumlar',
+        stPendingReview: 'İnceleme Bekliyor',
+        stInReview: 'Hakem İncelemesinde',
+        stResolvedCustomer: 'Çözüldü (Müşteri Lehine)',
+        stResolvedMerchant: 'Çözüldü (Satıcı Lehine)',
+        stResolvedSplit: 'Çözüldü (Ortak Uzlaşma)',
+        stDismissed: 'Reddedildi / Kapatıldı',
+        stResolved: 'Çözüldü',
+        stClosed: 'Kapatıldı',
+        filterAllPriority: 'Tüm Öncelikler',
+        prioHigh: 'Yüksek / Acil',
+        prioMedium: 'Orta',
+        prioLow: 'Düşük',
+        btnResetFilters: 'Filtreleri Sıfırla',
+        // Table Headers
+        thCaseId: 'Dosya & Sipariş No',
+        thReporter: 'Şikayetçi (Bildiren)',
+        thRespondent: 'Şikayet Edilen Taraf',
+        thSubject: 'Konu & Kategori',
+        thAmount: 'Anlaşmazlık Tutarı',
+        thPriority: 'Öncelik',
+        thStatus: 'Durum & Karar',
+        thActions: 'Hakemlik',
+        btnReviewCase: 'İncele',
+        emptyTitle: 'Eşleşen şikayet veya anlaşmazlık bulunamadı',
+        emptyDesc: 'Arama kelimesini veya filtre seçeneklerini değiştirerek tekrar deneyin.',
+        // Modal
+        tabDetails: '1. Şikayet Detayları & Taraflar',
+        tabVerdict: '2. Hakem Kararı & Escrow',
+        tabLogs: '3. İnceleme Geçmişi & Mesajlar',
+        lblReporterParty: 'Bildiren Taraf (Şikayetçi)',
+        lblRespondentParty: 'Şikayet Edilen Taraf',
+        lblClaimDesc: 'Şikayetçi Açıklaması:',
+        lblAdminResolution: 'Yönetici Notu / Çözüm:',
+        lblEvidenceCount: 'Eklenen Kanıtlar:',
+        verdictAmount: 'Dondurulmuş Escrow Tutarı',
+        verdictCurrentStatus: 'Mevcut Dosya Durumu',
+        verdictOrderRef: 'İlgili Sipariş',
+        lblAdminVerdictNote: 'Hakem Karar Gerekçesi (Her iki tarafa bildirilir):',
+        btnFavorCustomer: 'Müşteri Lehine Çöz (%100 Para İadesi)',
+        btnFavorMerchant: 'Satıcı Lehine Çöz (Escrow Aktar)',
+        btnSplit50: 'Ortak Uzlaşma (%50 İade / %50 Satıcı)',
+        btnDismissCase: 'Şikayeti Reddet ve Kapat',
+        phAdminMsg: 'Taraflara resmi hakem mesajı veya ek belge talebi yazın...',
+        btnSendMsg: 'Gönder',
+        modalCreateTitle: 'Yeni Şikayet / Anlaşmazlık Kaydı Aç',
+        lblReporterType: 'Bildiren Taraf Türü',
+        lblPriority: 'Öncelik Seviyesi',
+        lblReporterName: 'Şikayetçi Adı',
+        lblRespondentName: 'Şikayet Edilen Taraf',
+        lblOrderIdRef: 'İlgili Sipariş No',
+        lblDisputeAmount: 'Anlaşmazlık Tutarı (₺)',
+        lblSubjectTitle: 'Şikayet / Nifak Başlığı',
+        lblDetailsText: 'Detaylı Açıklama',
+        btnCancel: 'İptal',
+        btnSaveDispute: 'Kaydı Oluştur',
+        footerText: '© 2026 RotaSmart — Şikayet ve Anlaşmazlık Çözüm Merkezi',
+        // Toasts
+        toastVerdictSaved: 'Hakem kararı uygulandı ve Escrow bakiyesi güncellendi!',
+        toast5Generated: '5 gerçekçi müşteri ve satıcı şikayeti oluşturuldu!',
+        toastTestsDeleted: 'Tüm test bildirimleri temizlendi.',
+        toastCreated: 'Yeni şikayet kaydı oluşturuldu!',
+        complaintsTitle: 'Platforma Gönderilen Şikayetler',
+        complaintsDescription: 'Kullanıcı ve satıcıların destek formundan gönderdiği kayıtlar ve rezervasyon anlaşmazlıkları.',
+        complaintsLoading: 'Şikayetler yükleniyor...',
+        complaintsEmpty: 'Henüz gönderilmiş şikayet yok.',
+        complaintsError: 'Şikayetler yüklenemedi',
+        complaintsRefresh: 'Yenile',
+        complaintFrom: 'Gönderen',
+        complaintReference: 'İlgili kayıt',
+        complaintEvidence: 'Ekler',
+        complaintStatusOpen: 'Yeni',
+        complaintStatusPending: 'İnceleme bekliyor',
+        complaintAmount: 'Tutar',
+        complaintListing: 'İlan',
+        complaintCategory: 'Kategori',
+        complaintLocation: 'Konum',
+        complaintListingDescription: 'İlan açıklaması',
+        complaintOpenListing: 'İlanı aç',
+        complaintTypeMerchant: 'Satıcı şikayeti',
+        complaintTypeUser: 'Kullanıcı şikayeti',
+        complaintTypeInvoice: 'Fatura / rezervasyon',
+        complaintTypeBug: 'Teknik sorun',
+        complaintTypeGeneral: 'Genel bildirim',
+        complaintTypeBooking: 'Rezervasyon anlaşmazlığı',
+        complaintAdminTools: 'Şikayet işlemleri',
+        complaintAdminNote: 'Yönetici notu / çözüm açıklaması',
+        complaintNotePlaceholder: 'İnceleme veya çözüm notu girin (isteğe bağlı)...',
+        complaintStartReview: 'İncelemeye al',
+        complaintResolve: 'Şikayeti çöz',
+        complaintUpdating: 'Kaydediliyor...',
+        toastComplaintUpdated: 'Şikayet durumu güncellendi ve kullanıcı bilgilendirildi.'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | مركز الشكاوى والنزاعات والتحكيم',
+        pageSubtitle: 'مراجعة بلاغات العملاء والتجار التي تنتظر البت، التحكيم العادل، وإدارة أموال الضمان Escrow',
+        backToAdmin: 'العودة إلى لوحة الأدمن',
+        btnExport: 'تصدير CSV',
+        // Stats
+        statTotal: 'إجمالي الشكاوى والبلاغات',
+        statByUsers: 'بلاغات العملاء ضد التجار',
+        statByMerchants: 'بلاغات التجار ضد العملاء',
+        statPendingReview: 'بانتظار المراجعة والبت',
+        statInReview: 'قيد التحكيم حالياً',
+        statUrgentCases: 'بلاغات عاجلة وعالية الأولوية',
+        statFrozenEscrow: 'المبالغ المجمدة للنزاعات',
+        statRefundedTotal: 'إجمالي المسترد للعملاء',
+        statReleasedTotal: 'إجمالي المحرر للتجار',
+        statResolved: 'الملفات المحلولة والمغلقة',
+        statFavorCustomer: 'حُسمت لصالح العميل',
+        statFavorMerchant: 'حُسمت لصالح التاجر',
+        // Queue Box
+        queueBoxTitle: 'بلاغات العملاء والتجار التي تنتظر المراجعة الفورية',
+        btnArbitrate: 'فتح ملف التحكيم واتخاذ قرار',
+        // Toolbar & Filters
+        btnCreateDispute: 'فتح ملف شكوى / نزاع جديد',
+        btnGenerate5Disputes: 'إنشاء 5 شكاوى وبلاغات تجريبية واقعية',
+        btnDeleteTestDisputes: 'حذف البلاغات التجريبية',
+        btnBulkReview: 'تحويل للمراجعة',
+        btnBulkDelete: 'حذف المحدد',
+        selectedSuffix: 'محدد',
+        phSearch: 'ابحث برقم الملف #ID، رقم الطلب، المبلّغ، الطرف الآخر أو الموضوع...',
+        filterAllRoles: 'جميع الأطراف (عملاء / تجار)',
+        roleCustomer: 'بلاغ من عميل',
+        roleMerchant: 'بلاغ من تاجر',
+        rolePlatform: 'المنصة',
+        filterAllStatus: 'جميع الحالات',
+        stPendingReview: 'بانتظار المراجعة',
+        stInReview: 'قيد التحكيم',
+        stResolvedCustomer: 'محلول (لصالح العميل)',
+        stResolvedMerchant: 'محلول (لصالح التاجر)',
+        stResolvedSplit: 'محلول (تسوية 50% / 50%)',
+        stDismissed: 'مرفوض / مغلق',
+        stResolved: 'تم الحل',
+        stClosed: 'مغلقة',
+        filterAllPriority: 'جميع الأولويات',
+        prioHigh: 'عالية / عاجل',
+        prioMedium: 'متوسطة',
+        prioLow: 'منخفضة',
+        btnResetFilters: 'إعادة ضبط الفلاتر',
+        // Table Headers
+        thCaseId: 'رقم الملف والطلب',
+        thReporter: 'مقدّم البلاغ (الشاكي)',
+        thRespondent: 'الطرف المشكوّ بحقه',
+        thSubject: 'موضوع الشكوى والقسم',
+        thAmount: 'المبلغ المتنازع عليه',
+        thPriority: 'الأولوية',
+        thStatus: 'الحالة والقرار',
+        thActions: 'التحكيم',
+        btnReviewCase: 'مراجعة',
+        emptyTitle: 'لم يتم العثور على شكاوى أو نزاعات مطابقة',
+        emptyDesc: 'جرّب تغيير كلمات البحث أو إعادة ضبط الفلاتر.',
+        // Modal
+        tabDetails: '1. تفاصيل الشكوى والأطراف والأدلة',
+        tabVerdict: '2. قرار التحكيم والضمان Escrow',
+        tabLogs: '3. سجل المراجعة والمراسلات',
+        lblReporterParty: 'الطرف المبلّغ (الشاكي)',
+        lblRespondentParty: 'الطرف المشكوّ بحقه',
+        lblClaimDesc: 'تفاصيل ادعاء مقدّم البلاغ:',
+        lblAdminResolution: 'ملاحظة الإدارة / الحل:',
+        lblEvidenceCount: 'المرفقات والأدلة:',
+        verdictAmount: 'المبلغ المجمد في الضمان',
+        verdictCurrentStatus: 'حالة الملف الحالية',
+        verdictOrderRef: 'الطلب المرتبط',
+        lblAdminVerdictNote: 'حيثيات قرار التحكيم (تُرسل للطرفين):',
+        btnFavorCustomer: 'الحسم لصالح العميل (استرداد 100%)',
+        btnFavorMerchant: 'الحسم لصالح التاجر (تحرير الضمان)',
+        btnSplit50: 'تسوية عادلة (50% للعميل / 50% للتاجر)',
+        btnDismissCase: 'رفض الشكوى وإغلاق الملف',
+        phAdminMsg: 'اكتب رسالة رسمية للأطراف أو اطلب مستندات إضافية...',
+        btnSendMsg: 'إرسال',
+        modalCreateTitle: 'فتح سجل شكوى أو نزاع جديد',
+        lblReporterType: 'صفة مقدّم البلاغ',
+        lblPriority: 'درجة الأولوية',
+        lblReporterName: 'اسم مقدّم البلاغ',
+        lblRespondentName: 'اسم الطرف المشكوّ بحقه',
+        lblOrderIdRef: 'رقم الطلب المرتبط',
+        lblDisputeAmount: 'المبلغ المتنازع عليه (₺)',
+        lblSubjectTitle: 'عنوان الشكوى أو النزاع',
+        lblDetailsText: 'شرح التفاصيل',
+        btnCancel: 'إلغاء',
+        btnSaveDispute: 'حفظ وفتح الملف',
+        footerText: '© 2026 RotaSmart — مركز الشكاوى والنزاعات والتحكيم',
+        // Toasts
+        toastVerdictSaved: 'تم اعتماد قرار التحكيم وتحديث رصيد الضمان بنجاح!',
+        toast5Generated: 'تم إنشاء 5 شكاوى وبلاغات تجريبية للعملاء والتجار!',
+        toastTestsDeleted: 'تم حذف جميع البلاغات التجريبية.',
+        toastCreated: 'تم فتح ملف الشكوى بنجاح!',
+        complaintsTitle: 'الشكاوى المرسلة للمنصة',
+        complaintsDescription: 'البلاغات المرسلة عبر نموذج الدعم ونزاعات الحجوزات.',
+        complaintsLoading: 'جارٍ تحميل الشكاوى...',
+        complaintsEmpty: 'لا توجد شكاوى مرسلة حتى الآن.',
+        complaintsError: 'تعذر تحميل الشكاوى',
+        complaintsRefresh: 'تحديث',
+        complaintFrom: 'مقدم الشكوى',
+        complaintReference: 'المرجع',
+        complaintEvidence: 'المرفقات',
+        complaintStatusOpen: 'جديدة',
+        complaintStatusPending: 'بانتظار المراجعة',
+        complaintAmount: 'المبلغ',
+        complaintListing: 'الإعلان',
+        complaintCategory: 'القسم',
+        complaintLocation: 'الموقع',
+        complaintListingDescription: 'وصف الإعلان',
+        complaintOpenListing: 'فتح الإعلان',
+        complaintTypeMerchant: 'شكوى على تاجر',
+        complaintTypeUser: 'شكوى على مستخدم',
+        complaintTypeInvoice: 'فاتورة / حجز',
+        complaintTypeBug: 'خطأ تقني',
+        complaintTypeGeneral: 'بلاغ عام',
+        complaintTypeBooking: 'نزاع حجز',
+        complaintAdminTools: 'إجراءات الشكوى',
+        complaintAdminNote: 'ملاحظة الإدارة / شرح الحل',
+        complaintNotePlaceholder: 'اكتب ملاحظة للمراجعة أو شرح الحل (اختياري)...',
+        complaintStartReview: 'بدء المراجعة',
+        complaintResolve: 'حل الشكوى',
+        complaintUpdating: 'جارٍ الحفظ...',
+        toastComplaintUpdated: 'تم تحديث حالة الشكوى وإشعار المستخدم.'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Complaints & Disputes Arbitration Center',
+        pageSubtitle: 'Review pending customer and merchant reports, arbitrate disputes, and issue Escrow verdicts',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnExport: 'Export CSV',
+        // Stats
+        statTotal: 'Total Complaints & Reports',
+        statByUsers: 'Customer Reports',
+        statByMerchants: 'Merchant Reports',
+        statPendingReview: 'Pending Review',
+        statInReview: 'Under Arbitration',
+        statUrgentCases: 'High / Urgent Priority',
+        statFrozenEscrow: 'Frozen Escrow Dispute Pool',
+        statRefundedTotal: 'Total Refunded to Customers',
+        statReleasedTotal: 'Total Released to Merchants',
+        statResolved: 'Resolved & Closed Cases',
+        statFavorCustomer: 'Resolved in Customer Favor',
+        statFavorMerchant: 'Resolved in Merchant Favor',
+        // Queue Box
+        queueBoxTitle: 'Customer & Merchant Reports Awaiting Immediate Review',
+        btnArbitrate: 'Inspect & Issue Verdict',
+        // Toolbar & Filters
+        btnCreateDispute: 'Open New Complaint / Dispute',
+        btnGenerate5Disputes: 'Generate 5 Realistic Complaints & Disputes',
+        btnDeleteTestDisputes: 'Clear Test Reports',
+        btnBulkReview: 'Mark In Review',
+        btnBulkDelete: 'Delete Selected',
+        selectedSuffix: 'selected',
+        phSearch: 'Search by Case #ID, Order ID, reporter, respondent, or subject...',
+        filterAllRoles: 'All Parties (Customers / Merchants)',
+        roleCustomer: 'Customer Report',
+        roleMerchant: 'Merchant Report',
+        rolePlatform: 'Platform',
+        filterAllStatus: 'All Statuses',
+        stPendingReview: 'Pending Review',
+        stInReview: 'Under Arbitration',
+        stResolvedCustomer: 'Resolved (Customer Favor)',
+        stResolvedMerchant: 'Resolved (Merchant Favor)',
+        stResolvedSplit: 'Resolved (50/50 Split)',
+        stDismissed: 'Dismissed / Closed',
+        stResolved: 'Resolved',
+        stClosed: 'Closed',
+        filterAllPriority: 'All Priorities',
+        prioHigh: 'High / Urgent',
+        prioMedium: 'Medium',
+        prioLow: 'Low',
+        btnResetFilters: 'Reset Filters',
+        // Table Headers
+        thCaseId: 'Case & Order ID',
+        thReporter: 'Complainant (Reporter)',
+        thRespondent: 'Respondent Party',
+        thSubject: 'Subject & Category',
+        thAmount: 'Disputed Amount',
+        thPriority: 'Priority',
+        thStatus: 'Status & Verdict',
+        thActions: 'Arbitration',
+        btnReviewCase: 'Review',
+        emptyTitle: 'No matching complaints or disputes found',
+        emptyDesc: 'Try adjusting your search query or filter options.',
+        // Modal
+        tabDetails: '1. Claim Details & Parties',
+        tabVerdict: '2. Arbitration Verdict & Escrow',
+        tabLogs: '3. Audit Log & Messages',
+        lblReporterParty: 'Complainant (Reporter)',
+        lblRespondentParty: 'Respondent Party',
+        lblClaimDesc: 'Complainant Statement:',
+        lblAdminResolution: 'Administrator Note / Resolution:',
+        lblEvidenceCount: 'Attached Evidence:',
+        verdictAmount: 'Frozen Escrow Amount',
+        verdictCurrentStatus: 'Current Case Status',
+        verdictOrderRef: 'Linked Order',
+        lblAdminVerdictNote: 'Arbitration Ruling Reason (Notifies both parties):',
+        btnFavorCustomer: 'Rule for Customer (100% Refund)',
+        btnFavorMerchant: 'Rule for Merchant (Release Escrow)',
+        btnSplit50: 'Fair Settlement (50% Refund / 50% Merchant)',
+        btnDismissCase: 'Dismiss Complaint & Close',
+        phAdminMsg: 'Write an official arbitrator note or request evidence...',
+        btnSendMsg: 'Send',
+        modalCreateTitle: 'Open New Complaint / Dispute Case',
+        lblReporterType: 'Reporter Role',
+        lblPriority: 'Priority Level',
+        lblReporterName: 'Reporter Name',
+        lblRespondentName: 'Respondent Party Name',
+        lblOrderIdRef: 'Linked Order ID',
+        lblDisputeAmount: 'Disputed Amount (₺)',
+        lblSubjectTitle: 'Complaint Subject',
+        lblDetailsText: 'Detailed Description',
+        btnCancel: 'Cancel',
+        btnSaveDispute: 'Create Case',
+        footerText: '© 2026 RotaSmart — Complaints & Disputes Arbitration Center',
+        // Toasts
+        toastVerdictSaved: 'Arbitration ruling applied and Escrow updated!',
+        toast5Generated: '5 realistic customer & merchant complaints generated!',
+        toastTestsDeleted: 'All test reports have been removed.',
+        toastCreated: 'New complaint record created!',
+        complaintsTitle: 'Complaints Submitted to the Platform',
+        complaintsDescription: 'Reports submitted through the support form and booking disputes.',
+        complaintsLoading: 'Loading complaints...',
+        complaintsEmpty: 'No complaints have been submitted yet.',
+        complaintsError: 'Could not load complaints',
+        complaintsRefresh: 'Refresh',
+        complaintFrom: 'From',
+        complaintReference: 'Reference',
+        complaintEvidence: 'Attachments',
+        complaintStatusOpen: 'New',
+        complaintStatusPending: 'Pending review',
+        complaintAmount: 'Amount',
+        complaintListing: 'Listing',
+        complaintCategory: 'Category',
+        complaintLocation: 'Location',
+        complaintListingDescription: 'Listing description',
+        complaintOpenListing: 'Open listing',
+        complaintTypeMerchant: 'Merchant complaint',
+        complaintTypeUser: 'User complaint',
+        complaintTypeInvoice: 'Invoice / booking',
+        complaintTypeBug: 'Technical issue',
+        complaintTypeGeneral: 'General report',
+        complaintTypeBooking: 'Booking dispute',
+        complaintAdminTools: 'Complaint actions',
+        complaintAdminNote: 'Administrator note / resolution details',
+        complaintNotePlaceholder: 'Add a review or resolution note (optional)...',
+        complaintStartReview: 'Start review',
+        complaintResolve: 'Resolve complaint',
+        complaintUpdating: 'Saving...',
+        toastComplaintUpdated: 'Complaint status updated and the user was notified.'
+      }
+    };
+
+    /* =========================================================================
+       2. BACKEND COMPLAINTS & DISPUTES
+       ========================================================================= */
+    let disputesList = [];
+    let currentSelectedCaseId = null;
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+
+    function normalizeComplaintStatus(status) {
+      const value = String(status || '').toLowerCase();
+      if (['open', 'pending'].includes(value)) return 'pending_review';
+      if (['in_review', 'under_review'].includes(value)) return 'in_review';
+      if (['resolved_customer', 'resolved_merchant', 'resolved_split', 'dismissed', 'resolved', 'closed'].includes(value)) return value;
+      return 'pending_review';
+    }
+
+    function normalizeComplaint(complaint) {
+      const senderRole = String(complaint.sender?.role || '').toLowerCase();
+      const typeLabelKeys = {
+        against_merchant: 'complaintTypeMerchant',
+        against_user: 'complaintTypeUser',
+        invoice_issue: 'complaintTypeInvoice',
+        platform_bug: 'complaintTypeBug',
+        general_other: 'complaintTypeGeneral'
+      };
+      return {
+        ...complaint,
+        id: complaint.ticketId || complaint.id,
+        orderId: complaint.referenceId || complaint.listingId || '—',
+        reporterName: complaint.sender?.name || '—',
+        reporterRole: ['merchant', 'seller'].includes(senderRole) ? 'merchant' : 'customer',
+        respondentName: complaint.targetParty || complaint.listing?.sellerName || 'RotaSmart',
+        respondentRole: complaint.type === 'against_merchant'
+          ? 'merchant'
+          : complaint.type === 'against_user'
+            ? 'customer'
+            : 'platform',
+        category: complaint.type || complaint.listing?.category || 'general',
+        categoryLabelKey: typeLabelKeys[complaint.type] || '',
+        description: complaint.message || '',
+        response: complaint.resolutionNote || complaint.adminNote || '',
+        evidence: Array.isArray(complaint.attachments) && complaint.attachments.length
+          ? `${complaint.attachments.length} ${t('complaintEvidence')}`
+          : '',
+        amount: complaint.amount != null && Number.isFinite(Number(complaint.amount)) ? Number(complaint.amount) : null,
+        currency: complaint.currency || complaint.listing?.currency || 'TRY',
+        priority: ['high', 'medium', 'low'].includes(complaint.priority) ? complaint.priority : '',
+        status: normalizeComplaintStatus(complaint.status),
+        sourceType: 'complaint',
+        sourceId: complaint.id,
+        logs: Array.isArray(complaint.logs) ? complaint.logs : []
+      };
+    }
+
+    function normalizeBookingDispute(dispute) {
+      const bookingStatus = String(dispute.dispute?.status || '').toLowerCase();
+      const resolutionAction = String(dispute.dispute?.resolutionAction || '').toLowerCase();
+      let status = 'pending_review';
+      if (bookingStatus === 'resolved') {
+        status = resolutionAction === 'refund'
+          ? 'resolved_customer'
+          : resolutionAction === 'release'
+            ? 'resolved_merchant'
+            : 'dismissed';
+      } else if (['in_review', 'under_review'].includes(bookingStatus)) {
+        status = 'in_review';
+      }
+      return {
+        id: dispute.dispute?.ticketId || dispute.bookingId,
+        orderId: dispute.invoiceId || dispute.bookingId || '—',
+        ticketId: dispute.dispute?.ticketId || dispute.bookingId,
+        reporterName: dispute.buyerName || '—',
+        reporterRole: 'customer',
+        respondentName: dispute.merchantName || '—',
+        respondentRole: 'merchant',
+        category: 'booking_dispute',
+        categoryLabelKey: 'complaintTypeBooking',
+        subject: dispute.listingTitle || t('complaintTypeBooking'),
+        description: dispute.dispute?.reason || '',
+        response: dispute.dispute?.resolutionNote || '',
+        evidence: Array.isArray(dispute.dispute?.attachments) && dispute.dispute.attachments.length
+          ? `${dispute.dispute.attachments.length} ${t('complaintEvidence')}`
+          : '',
+        amount: dispute.disputeAmount != null && Number.isFinite(Number(dispute.disputeAmount)) ? Number(dispute.disputeAmount) : null,
+        currency: dispute.disputeCurrency || dispute.currency || 'TRY',
+        paymentStatus: dispute.paymentStatus || '',
+        resolutionAction,
+        priority: ['high', 'medium', 'low'].includes(dispute.dispute?.priority) ? dispute.dispute.priority : '',
+        status,
+        createdAt: dispute.dispute?.createdAt || dispute.createdAt || '',
+        sourceType: 'booking',
+        sourceId: dispute.bookingId,
+        attachments: dispute.dispute?.attachments || [],
+        sender: { name: dispute.buyerName || '—', email: '' },
+        type: 'booking_dispute',
+        targetParty: dispute.merchantName || '',
+        referenceId: dispute.invoiceId || dispute.bookingId || '',
+        listingTitle: dispute.listingTitle || '',
+        logs: []
+      };
+    }
+
+    const escapeHtml = value => String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    function caseCategoryLabel(dispute) {
+      return dispute.categoryLabelKey ? t(dispute.categoryLabelKey) : dispute.category || 'general';
+    }
+
+    function renderIncomingComplaints() {
+      if (!incomingComplaintsLoaded) return;
+      const list = document.getElementById('incomingComplaintsList');
+      if (!list) return;
+      list.replaceChildren();
+
+      if (!incomingComplaints.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-gray-400';
+        empty.textContent = t('complaintsEmpty');
+        list.appendChild(empty);
+        return;
+      }
+
+      incomingComplaints.forEach(complaint => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-start justify-between gap-2';
+        const title = document.createElement('h3');
+        title.className = 'font-extrabold text-white';
+        title.textContent = complaint.subject || '—';
+        const ticket = document.createElement('span');
+        ticket.className = 'rounded-lg bg-amber-400/10 px-2 py-1 font-mono text-[11px] text-amber-200';
+        ticket.textContent = complaint.ticketId || complaint.id || '—';
+        const status = document.createElement('span');
+        status.className = 'rounded-lg bg-purpleBright/10 px-2 py-1 text-[11px] text-lavender';
+        status.textContent = complaint.status === 'open'
+          ? t('complaintStatusOpen')
+          : complaint.status === 'pending'
+            ? t('complaintStatusPending')
+            : String(complaint.status || '—');
+        header.append(title, ticket, status);
+
+        const sender = document.createElement('p');
+        sender.className = 'text-xs text-gray-300';
+        const submittedAt = complaint.createdAt ? new Date(complaint.createdAt).toLocaleString(currentLang) : '—';
+        sender.textContent = `${t('complaintFrom')}: ${complaint.sender?.name || '—'} (${complaint.sender?.email || '—'}) · ${submittedAt}`;
+        const reference = document.createElement('p');
+        reference.className = 'text-xs text-gray-400';
+        const typeLabelKeys = {
+          against_merchant: 'complaintTypeMerchant',
+          against_user: 'complaintTypeUser',
+          invoice_issue: 'complaintTypeInvoice',
+          platform_bug: 'complaintTypeBug',
+          general_other: 'complaintTypeGeneral',
+          booking_dispute: 'complaintTypeBooking'
+        };
+        const typeLabel = typeLabelKeys[complaint.type] ? t(typeLabelKeys[complaint.type]) : complaint.type || '—';
+        reference.textContent = `${t('complaintReference')}: ${[complaint.targetParty, complaint.referenceId].filter(Boolean).join(' · ') || '—'} · ${typeLabel}`;
+        const listing = document.createElement('p');
+        listing.className = 'text-xs text-gray-300';
+        const listingDetails = complaint.listing;
+        const listingPrice = listingDetails && listingDetails.price != null
+          ? new Intl.NumberFormat(currentLang, { style: 'currency', currency: listingDetails.currency || 'TRY' }).format(Number(listingDetails.price) || 0)
+          : '';
+        listing.textContent = listingDetails
+          ? [
+            `${t('complaintListing')}: ${listingDetails.title || complaint.listingTitle || '—'}`,
+            listingDetails.category ? `${t('complaintCategory')}: ${listingDetails.category}` : '',
+            listingDetails.location ? `${t('complaintLocation')}: ${listingDetails.location}` : '',
+            listingPrice
+          ].filter(Boolean).join(' · ')
+          : (complaint.listingTitle ? `${t('complaintListing')}: ${complaint.listingTitle}` : '');
+        const listingLink = document.createElement('a');
+        listingLink.className = 'inline-flex text-xs font-bold text-lavender underline underline-offset-2';
+        listingLink.textContent = t('complaintOpenListing');
+        if (listingDetails?.id) {
+          listingLink.href = `listing-detail.html?id=${encodeURIComponent(listingDetails.id)}`;
+          listingLink.target = '_blank';
+          listingLink.rel = 'noopener noreferrer';
+        }
+        const amount = document.createElement('p');
+        amount.className = 'text-xs text-emerald-200';
+        amount.textContent = complaint.amount == null
+          ? ''
+          : `${t('complaintAmount')}: ${new Intl.NumberFormat(currentLang, { style: 'currency', currency: complaint.currency || 'TRY' }).format(Number(complaint.amount) || 0)}`;
+        const message = document.createElement('p');
+        message.className = 'whitespace-pre-wrap break-words rounded-xl bg-black/20 p-3 text-xs leading-5 text-gray-200';
+        message.textContent = complaint.message || '';
+        card.append(header, sender, reference);
+        if (listing.textContent) card.appendChild(listing);
+        if (listingDetails?.id) card.appendChild(listingLink);
+        if (listingDetails?.description) {
+          const description = document.createElement('p');
+          description.className = 'max-h-20 overflow-hidden whitespace-pre-wrap break-words rounded-xl border border-white/5 bg-white/[0.03] p-3 text-xs leading-5 text-gray-400';
+          description.textContent = `${t('complaintListingDescription')}: ${listingDetails.description}`;
+          card.appendChild(description);
+        }
+        if (amount.textContent) card.appendChild(amount);
+        card.appendChild(message);
+
+        if (Array.isArray(complaint.attachments) && complaint.attachments.length) {
+          const evidenceLabel = document.createElement('p');
+          evidenceLabel.className = 'text-[11px] font-bold text-lavender';
+          evidenceLabel.textContent = `${t('complaintEvidence')}:`;
+          const evidence = document.createElement('div');
+          evidence.className = 'flex flex-wrap gap-2';
+          complaint.attachments.forEach(attachment => {
+            if (!/^data:image\/(?:jpeg|png|webp);base64,/i.test(attachment.dataUrl || '')) return;
+            const image = document.createElement('img');
+            image.src = attachment.dataUrl;
+            image.alt = attachment.name || t('complaintEvidence');
+            image.className = 'h-16 w-16 rounded-lg border border-white/10 object-cover';
+            evidence.appendChild(image);
+          });
+          if (evidence.childElementCount) card.append(evidenceLabel, evidence);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    async function loadIncomingComplaints() {
+      const errorBox = document.getElementById('incomingComplaintsError');
+      const refreshButton = document.getElementById('refreshIncomingComplaints');
+      refreshButton.disabled = true;
+      errorBox.classList.add('hidden');
+      try {
+        const [complaintsResult, disputesResult] = await Promise.allSettled([
+          window.RotaSmartApi.fetch('/api/complaints').then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.success) throw new Error(data.message || t('complaintsError'));
+            return Array.isArray(data.complaints) ? data.complaints : [];
+          }),
+          window.RotaSmartApi.fetch('/api/bookings/disputes').then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.success) throw new Error(data.message || t('complaintsError'));
+            return Array.isArray(data.disputes) ? data.disputes : [];
+          })
+        ]);
+        const complaints = complaintsResult.status === 'fulfilled' ? complaintsResult.value : [];
+        const bookingDisputes = disputesResult.status === 'fulfilled' ? disputesResult.value.map(normalizeBookingDispute) : [];
+        if (complaintsResult.status === 'rejected' && disputesResult.status === 'rejected') {
+          throw complaintsResult.reason || disputesResult.reason || new Error(t('complaintsError'));
+        }
+        const partialErrors = [
+          complaintsResult.status === 'rejected' ? complaintsResult.reason?.message : '',
+          disputesResult.status === 'rejected' ? disputesResult.reason?.message : ''
+        ].filter(Boolean);
+        const backendComplaints = complaints.map(normalizeComplaint);
+        disputesList = [...backendComplaints, ...bookingDisputes]
+          .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+        errorBox.classList.toggle('hidden', !partialErrors.length);
+        if (partialErrors.length) errorBox.textContent = `${t('complaintsError')}: ${partialErrors.join(' · ')}`;
+        renderTable();
+      } catch (error) {
+        errorBox.textContent = `${t('complaintsError')}: ${error.message || t('complaintsError')}`;
+        errorBox.classList.remove('hidden');
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      renderTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    /* =========================================================================
+       4. GENERATE 5 REALISTIC RANDOM COMPLAINTS & DISPUTES
+       ========================================================================= */
+    /* =========================================================================
+       4. ANALYTICS, PENDING QUEUE & TABLE RENDERING
+       ========================================================================= */
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function formatMoney(value, currency) {
+      if (value == null || !Number.isFinite(Number(value))) return '—';
+      const code = /^[A-Z]{3}$/.test(String(currency || '').toUpperCase()) ? String(currency).toUpperCase() : 'TRY';
+      try {
+        return new Intl.NumberFormat(currentLang, { style: 'currency', currency: code, maximumFractionDigits: 2 }).format(Number(value) || 0);
+      } catch (_) {
+        return `${Number(value) || 0} ${code}`;
+      }
+    }
+
+    function formatCurrencyTotals(records) {
+      const totals = new Map();
+      records.forEach(record => {
+        if (record.amount == null) return;
+        const amount = Number(record.amount);
+        if (!Number.isFinite(amount)) return;
+        const currency = /^[A-Z]{3}$/.test(String(record.currency || '').toUpperCase())
+          ? String(record.currency).toUpperCase()
+          : 'TRY';
+        totals.set(currency, (totals.get(currency) || 0) + amount);
+      });
+      return totals.size
+        ? Array.from(totals, ([currency, amount]) => formatMoney(amount, currency)).join(' · ')
+        : formatMoney(0, 'TRY');
+    }
+
+    function updateAnalyticsCards() {
+      const total = disputesList.length;
+      const byUsers = disputesList.filter(d => d.reporterRole === 'customer').length;
+      const byMerchants = disputesList.filter(d => d.reporterRole === 'merchant').length;
+
+      const pendingReview = disputesList.filter(d => d.status === 'pending_review').length;
+      const inReview = disputesList.filter(d => d.status === 'in_review').length;
+      const urgentCases = disputesList.filter(d => d.priority === 'high' && (d.status === 'pending_review' || d.status === 'in_review')).length;
+
+      const frozenRecords = disputesList.filter(d => d.sourceType === 'booking' && d.paymentStatus === 'disputed');
+      const refundedRecords = disputesList.filter(d => d.sourceType === 'booking' && d.paymentStatus === 'refunded');
+      const releasedRecords = disputesList.filter(d => d.sourceType === 'booking' && d.paymentStatus === 'released_to_merchant');
+      const favorCustomer = disputesList.filter(d => d.status === 'resolved_customer' || d.resolutionAction === 'refund').length;
+      const favorMerchant = disputesList.filter(d => d.status === 'resolved_merchant' || d.resolutionAction === 'release').length;
+      const resolvedStatuses = ['resolved_customer', 'resolved_merchant', 'resolved_split', 'dismissed', 'resolved', 'closed'];
+      const resolvedTotal = disputesList.filter(d => resolvedStatuses.includes(d.status)).length;
+
+      // Card 1: Total & Reporter Split
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-by-users').textContent = byUsers;
+      document.getElementById('st-by-merchants').textContent = byMerchants;
+      const uPct = calcPct(byUsers, total);
+      const mPct = calcPct(byMerchants, total);
+      document.getElementById('st-by-users-pct').textContent = `(${uPct})`;
+      document.getElementById('st-by-merchants-pct').textContent = `(${mPct})`;
+      document.getElementById('bar-users').style.width = total ? uPct : '50%';
+      document.getElementById('bar-merchants').style.width = total ? mPct : '50%';
+
+      // Card 2: Pending Review
+      document.getElementById('st-pending').textContent = pendingReview;
+      document.getElementById('st-pending-pct').textContent = calcPct(pendingReview, total);
+      document.getElementById('st-in-review').textContent = inReview;
+      document.getElementById('st-in-review-pct').textContent = `(${calcPct(inReview, total)})`;
+      document.getElementById('st-urgent').textContent = urgentCases;
+      document.getElementById('st-urgent-pct').textContent = `(${calcPct(urgentCases, total)})`;
+
+      // Card 3: Escrow Financials
+      document.getElementById('st-frozen-amount').textContent = formatCurrencyTotals(frozenRecords);
+      document.getElementById('st-refunded-amount').textContent = formatCurrencyTotals(refundedRecords);
+      document.getElementById('st-released-amount').textContent = formatCurrencyTotals(releasedRecords);
+
+      // Card 4: Resolved Breakdown
+      document.getElementById('st-resolved').textContent = resolvedTotal;
+      document.getElementById('st-resolved-pct').textContent = calcPct(resolvedTotal, total);
+      document.getElementById('st-favor-customer').textContent = favorCustomer;
+      document.getElementById('st-favor-customer-pct').textContent = `(${calcPct(favorCustomer, total)})`;
+      document.getElementById('st-favor-merchant').textContent = favorMerchant;
+      document.getElementById('st-favor-merchant-pct').textContent = `(${calcPct(favorMerchant, total)})`;
+
+      // Render Pending Review Queue Box
+      const pendingItems = disputesList.filter(d => d.status === 'pending_review');
+      const queueBox = document.getElementById('pendingQueueBox');
+      const queueGrid = document.getElementById('pendingQueueGrid');
+      const queueBadge = document.getElementById('pendingQueueBadge');
+
+      if (pendingItems.length > 0) {
+        queueBox.classList.remove('hidden');
+        queueBadge.textContent = `${pendingItems.length}`;
+        queueGrid.innerHTML = pendingItems.slice(0, 6).map(item => `
+          <div class="ios-input-field p-3.5 rounded-2xl space-y-2 border ${item.priority === 'high' ? 'border-rose-400/40' : 'border-amber-400/30'}">
+            <div class="flex justify-between items-center gap-2">
+              <span class="font-black text-white font-mono">#${escapeHtml(item.id)} <span class="text-[10px] text-gray-400">(${escapeHtml(item.orderId)})</span></span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded ${item.reporterRole === 'customer' ? 'bg-sky-500/20 text-sky-300' : 'bg-purpleAccent/25 text-lavender'}">
+                ${item.reporterRole === 'customer' ? t('roleCustomer') : t('roleMerchant')}
+              </span>
+            </div>
+            <p class="text-gray-100 font-extrabold truncate" title="${escapeHtml(item.subject)}">${escapeHtml(item.subject)}</p>
+            <div class="flex items-center justify-between text-[11px] text-gray-400">
+              <span class="truncate">${escapeHtml(item.reporterName)} → <strong class="text-white">${escapeHtml(item.respondentName)}</strong></span>
+              <span class="font-black text-rose-400 shrink-0 ms-2">${formatMoney(item.amount, item.currency)}</span>
+            </div>
+            <button type="button" data-open-case="${escapeHtml(item.id)}" class="w-full py-2 rounded-xl bg-amber-500/25 text-amber-200 font-extrabold hover:bg-amber-500 hover:text-ink transition">${t('btnArbitrate')}</button>
+          </div>
+        `).join('');
+        queueGrid.querySelectorAll('[data-open-case]').forEach(button => {
+          button.addEventListener('click', () => openDisputeModal(button.dataset.openCase));
+        });
+      } else {
+        queueBox.classList.add('hidden');
+      }
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        pending_review: { cls: 'bg-amber-500/20 text-amber-300 border border-amber-400/35', label: t('stPendingReview') },
+        in_review: { cls: 'bg-sky-500/20 text-sky-300 border border-sky-400/35', label: t('stInReview') },
+        resolved_customer: { cls: 'bg-emeraldAccent/20 text-emeraldAccent', label: t('stResolvedCustomer') },
+        resolved_merchant: { cls: 'bg-purpleAccent/25 text-lavender', label: t('stResolvedMerchant') },
+        resolved_split: { cls: 'bg-indigo-500/20 text-indigo-300', label: t('stResolvedSplit') },
+        dismissed: { cls: 'bg-gray-500/20 text-gray-300', label: t('stDismissed') },
+        resolved: { cls: 'bg-emeraldAccent/20 text-emeraldAccent', label: t('stResolved') },
+        closed: { cls: 'bg-gray-500/20 text-gray-300', label: t('stClosed') }
+      };
+      const item = map[status] || { cls: 'bg-white/10 text-white', label: status };
+      return `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap ${item.cls}">${escapeHtml(item.label)}</span>`;
+    }
+
+    function getPriorityBadge(prio) {
+      if (prio === 'high') return `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-500/20 text-rose-400">${t('prioHigh')}</span>`;
+      if (prio === 'low') return `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-500/20 text-gray-300">${t('prioLow')}</span>`;
+      if (prio === 'medium') return `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">${t('prioMedium')}</span>`;
+      return '<span class="text-gray-500">—</span>';
+    }
+
+    function renderTable() {
+      updateAnalyticsCards();
+
+      const tbody = document.getElementById('disputesTableBody');
+      const emptyState = document.getElementById('emptyDisputesState');
+      const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const fRole = document.getElementById('filterReporterRole')?.value || 'all';
+      const fStatus = document.getElementById('filterStatus')?.value || 'all';
+      const fPrio = document.getElementById('filterPriority')?.value || 'all';
+
+      const filtered = disputesList.filter(d => {
+        const haystack = [d.id, d.orderId, d.reporterName, d.respondentName, d.subject, d.category]
+          .filter(Boolean).join(' ').toLowerCase();
+        const matchSearch = !search || haystack.includes(search);
+        const matchRole = fRole === 'all' || d.reporterRole === fRole;
+        const matchStatus = fStatus === 'all' || d.status === fStatus;
+        const matchPrio = fPrio === 'all' || d.priority === fPrio;
+        return matchSearch && matchRole && matchStatus && matchPrio;
+      });
+
+      tbody.replaceChildren();
+      emptyState.classList.toggle('hidden', filtered.length > 0);
+
+      filtered.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.04] transition-colors';
+        tr.innerHTML = `
+          <td class="p-3.5">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-black text-white">#${escapeHtml(d.id)}</span>
+            </div>
+            <span class="font-mono text-[10px] text-lavender block mt-0.5">#${escapeHtml(d.orderId)}</span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-extrabold text-white block">${escapeHtml(d.reporterName)}</span>
+            <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[9px] font-extrabold ${d.reporterRole === 'customer' ? 'bg-sky-500/20 text-sky-300' : 'bg-purpleAccent/25 text-lavender'}">
+              ${d.reporterRole === 'customer' ? t('roleCustomer') : t('roleMerchant')}
+            </span>
+          </td>
+          <td class="p-3.5">
+            <span class="font-bold text-gray-200 block">${escapeHtml(d.respondentName)}</span>
+            <span class="text-[10px] text-gray-400 block mt-0.5">${escapeHtml(d.createdAt || '')}</span>
+          </td>
+          <td class="p-3.5 max-w-[270px]">
+            <span class="font-bold text-gray-100 block truncate" title="${escapeHtml(d.subject)}">${escapeHtml(d.subject)}</span>
+            <span class="text-[10px] uppercase font-mono text-gray-400 block mt-0.5">${escapeHtml(caseCategoryLabel(d))}</span>
+          </td>
+          <td class="p-3.5 font-black text-rose-400">${formatMoney(d.amount, d.currency)}</td>
+          <td class="p-3.5">${getPriorityBadge(d.priority)}</td>
+          <td class="p-3.5">${getStatusBadge(d.status)}</td>
+          <td class="p-3.5 text-end">
+            <button type="button" data-open-case="${escapeHtml(d.id)}" class="px-3 py-1.5 rounded-xl bg-purpleAccent/25 hover:bg-purpleAccent text-lavender hover:text-white border border-purpleBright/35 font-extrabold transition inline-flex items-center gap-1">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
+              <span>${t('btnReviewCase')}</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('[data-open-case]').forEach(button => {
+        button.addEventListener('click', () => openDisputeModal(button.dataset.openCase));
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyFilters() { renderTable(); }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterReporterRole').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      document.getElementById('filterPriority').value = 'all';
+      renderTable();
+    }
+
+    /* =========================================================================
+       5. BACKEND DISPUTE REVIEW
+       ========================================================================= */
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchDspTab(key) {
+      document.querySelectorAll('.modal-tab').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-white/5');
+      });
+      const tab = document.getElementById(`dtab-${key}`);
+      if (tab) {
+        tab.classList.add('active');
+        tab.classList.remove('bg-white/5');
+      }
+
+      document.querySelectorAll('.modal-section').forEach(s => s.classList.add('hidden'));
+      const sec = document.getElementById(`dsec-${key}`);
+      if (sec) sec.classList.remove('hidden');
+    }
+
+    function openDisputeModal(id) {
+      currentSelectedCaseId = id;
+      const d = disputesList.find(x => x.id === id);
+      if (!d) return;
+      const isBookingDispute = d.sourceType === 'booking';
+
+      document.getElementById('modal_case_id').textContent = '#' + d.id;
+      document.getElementById('modal_ord_ref').textContent = '#' + d.orderId;
+      document.getElementById('modal_prio_badge').textContent = d.priority ? d.priority.toUpperCase() : '—';
+      document.getElementById('modal_case_meta').textContent = `${d.createdAt || ''} • ${d.category || ''}`;
+      document.getElementById('dtab-verdict').hidden = !isBookingDispute;
+      document.getElementById('dtab-logs').hidden = !isBookingDispute;
+
+      // Tab 1: Details
+      document.getElementById('det_reporter_name').textContent = d.reporterName;
+      document.getElementById('det_reporter_role').textContent = d.reporterRole === 'customer' ? t('roleCustomer') : t('roleMerchant');
+      document.getElementById('det_respondent_name').textContent = d.respondentName;
+      document.getElementById('det_respondent_role').textContent = d.respondentRole === 'merchant'
+        ? t('roleMerchant')
+        : d.respondentRole === 'customer'
+          ? t('roleCustomer')
+          : t('rolePlatform');
+      document.getElementById('det_subject').textContent = d.subject;
+      document.getElementById('det_category').textContent = caseCategoryLabel(d);
+      document.getElementById('det_description').textContent = d.description || '-';
+      document.getElementById('det_response').textContent = d.response || '—';
+      document.getElementById('det_evidence').textContent = d.evidence || '—';
+      const complaintActions = document.getElementById('complaintAdminActions');
+      const canManageComplaint = d.sourceType === 'complaint' && ['pending_review', 'in_review'].includes(d.status);
+      complaintActions.classList.toggle('hidden', !canManageComplaint);
+      document.getElementById('complaintAdminNote').value = d.adminNote || d.resolutionNote || '';
+      document.getElementById('complaintReviewButton').hidden = !canManageComplaint || d.status === 'in_review';
+      document.getElementById('complaintResolveButton').hidden = !canManageComplaint;
+      const complaintActionError = document.getElementById('complaintActionError');
+      complaintActionError.textContent = '';
+      complaintActionError.classList.add('hidden');
+
+      // Tab 2: Verdict
+      document.getElementById('det_dispute_amount').textContent = formatMoney(d.amount, d.currency);
+      document.getElementById('det_current_status').textContent = t({
+        pending_review: 'stPendingReview',
+        in_review: 'stInReview',
+        resolved_customer: 'stResolvedCustomer',
+        resolved_merchant: 'stResolvedMerchant',
+        resolved_split: 'stResolvedSplit',
+        dismissed: 'stDismissed',
+        resolved: 'stResolved',
+        closed: 'stClosed'
+      }[d.status]) || d.status;
+      document.getElementById('det_order_ref_box').textContent = '#' + d.orderId;
+      document.getElementById('verdict_note_input').value = d.response || '';
+      const verdictButtons = Array.from(document.querySelectorAll('#dsec-verdict button[onclick^="resolveDisputeVerdict"]'));
+      const verdictActions = verdictButtons[0]?.parentElement;
+      if (verdictActions) verdictActions.hidden = !isBookingDispute || d.status !== 'pending_review';
+      verdictButtons.slice(2).forEach(button => { button.hidden = true; });
+      const verdictNote = document.getElementById('verdict_note_input').parentElement;
+      if (verdictNote) verdictNote.hidden = !isBookingDispute;
+
+      // Tab 3: Logs
+      const logs = Array.isArray(d.logs) && d.logs.length
+        ? d.logs
+        : [`${d.createdAt || ''} — ${d.ticketId || d.id} ${d.response || d.description || ''}`];
+      const logsList = document.getElementById('det_logs_list');
+      logsList.replaceChildren();
+      logs.forEach(line => {
+        const entry = document.createElement('div');
+        entry.className = 'p-2.5 rounded-xl bg-white/5 border border-white/5';
+        entry.textContent = line;
+        logsList.appendChild(entry);
+      });
+
+      switchDspTab('details');
+      document.getElementById('disputeModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function updateComplaintStatus(status) {
+      const complaint = disputesList.find(item => item.id === currentSelectedCaseId);
+      if (!complaint || complaint.sourceType !== 'complaint' || !['in_review', 'resolved'].includes(status)) return;
+
+      const buttons = [
+        document.getElementById('complaintReviewButton'),
+        document.getElementById('complaintResolveButton')
+      ];
+      const activeButton = status === 'resolved' ? buttons[1] : buttons[0];
+      const errorBox = document.getElementById('complaintActionError');
+      const previousLabel = activeButton.textContent;
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+      buttons.forEach(button => { button.disabled = true; });
+      activeButton.textContent = t('complaintUpdating');
+
+      try {
+        const response = await window.RotaSmartApi.fetch(`/api/complaints/${encodeURIComponent(complaint.sourceId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status,
+            note: document.getElementById('complaintAdminNote').value.trim()
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.message || t('complaintsError'));
+        const caseId = complaint.id;
+        await loadIncomingComplaints();
+        openDisputeModal(caseId);
+        showToast(t('toastComplaintUpdated'));
+      } catch (error) {
+        errorBox.textContent = error.message || t('complaintsError');
+        errorBox.classList.remove('hidden');
+      } finally {
+        buttons.forEach(button => { button.disabled = false; });
+        activeButton.textContent = previousLabel;
+      }
+    }
+
+    async function resolveDisputeVerdict(newStatus) {
+      const d = disputesList.find(x => x.id === currentSelectedCaseId);
+      if (!d || d.sourceType !== 'booking') return;
+      const note = document.getElementById('verdict_note_input').value.trim();
+      const action = newStatus === 'resolved_customer'
+        ? 'refund'
+        : newStatus === 'resolved_merchant'
+          ? 'release'
+          : null;
+      if (!action) return;
+      try {
+        const response = await window.RotaSmartApi.fetch(`/api/bookings/${encodeURIComponent(d.sourceId)}/dispute`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, resolutionNote: note })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.message || t('complaintsError'));
+        closeModal('disputeModal');
+        await loadIncomingComplaints();
+        showToast(t('toastVerdictSaved'));
+      } catch (error) {
+        showToast(error.message || t('complaintsError'));
+      }
+    }
+
+    function exportDisputesToCSV() {
+      const csvCell = value => {
+        const text = String(value == null ? '' : value);
+        const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
+        return `"${safeText.replace(/"/g, '""')}"`;
+      };
+      const rows = ['CaseID,OrderID,Reporter,ReporterRole,Respondent,Subject,Amount,Currency,Priority,Status,CreatedAt'];
+      disputesList.forEach(d => {
+        rows.push([
+          d.id, d.orderId, d.reporterName, d.reporterRole, d.respondentName,
+          d.subject, d.amount, d.currency, d.priority, d.status, d.createdAt
+        ].map(csvCell).join(','));
+      });
+      const csv = rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_disputes_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden');
+      clearTimeout(window.disputesToastTimer);
+      window.disputesToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      renderTable();
+      loadIncomingComplaints();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#12131C">
+  <title data-i18n="pageTitle">RotaSmart | Kimlik, Öğrenci ve İşletme Doğrulama Merkezi (KYC)</title>
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="api-config.js"></script>
+  <script>window.RotaSmartApi.loadAsset('admin-page-motion.js');</script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (EN/TR) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#12131C',
+            inkCard: '#1A1B28',
+            purpleAccent: '#7956D8',
+            purpleBright: '#9771F0',
+            lavender: '#D8CBFF',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #12131C;
+      --purple: #7956D8;
+      --lavender: #D8CBFF;
+      --glass-border: rgba(216, 203, 255, 0.24);
+    }
+
+    body {
+      background-color: var(--ink);
+      color: #f5f3fa;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .ios-glass {
+      background: linear-gradient(145deg, rgba(42, 39, 56, 0.62), rgba(67, 49, 98, 0.48) 47%, rgba(28, 29, 40, 0.84));
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 60px rgba(8, 9, 18, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .ios-input-field {
+      background: rgba(24, 25, 36, 0.82);
+      border: 1px solid rgba(216, 203, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .ios-input-field:focus-within,
+    .ios-input-field:focus {
+      background: rgba(24, 25, 36, 0.96);
+      border-color: rgba(216, 203, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(121, 86, 216, 0.32);
+      outline: none;
+    }
+
+    .stat-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 203, 255, 0.45);
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-ink text-white min-h-screen flex flex-col relative selection:bg-purpleBright selection:text-white">
+
+  <!-- BACKGROUND LAYER -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img src="background2.jpg" onerror="this.onerror=null; this.src='./background.png';" alt="" class="w-full h-full object-cover object-center scale-105 filter brightness-[0.4] saturate-[1.25]">
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/95 backdrop-blur-[2px]"></div>
+  </div>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="glow-blob w-[500px] h-[500px] -top-20 -right-20 bg-purpleAccent/40 animate-pulse"></div>
+    <div class="glow-blob w-[450px] h-[450px] bottom-10 -left-32 bg-amber-500/20"></div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-3 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8 max-w-[1460px] mx-auto w-full gap-6">
+
+    <!-- 1. FIXED GLASS HEADER -->
+    <header class="ios-glass rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 mx-auto w-auto max-w-[1412px] z-50 bg-[#12131c]/90 backdrop-blur-xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="admin-dashboard.html" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-purpleAccent/40 flex items-center justify-center text-lavender hover:text-white transition shrink-0" data-i18n-title="backToAdmin" title="Yönetici Paneline Dön">
+          <i data-lucide="arrow-left" class="w-5 h-5 rtl:rotate-180"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-white truncate" data-i18n="pageTitle">Kimlik, Öğrenci ve İşletme Doğrulama Merkezi (KYC)</h1>
+            <span class="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">ADMIN • KYC</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-gray-300 truncate" data-i18n="pageSubtitle">Kullanıcı ve işletme doğrulama taleplerini inceleyin</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Refresh Live API -->
+        <button type="button" onclick="loadVerificationRequests(true)" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-lavender hover:bg-purpleAccent/25 border border-purpleBright/35 flex items-center gap-1.5 transition" data-i18n-title="btnRefresh" title="Sunucudan Yenile">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden md:inline" data-i18n="btnRefresh">Yenile</span>
+        </button>
+
+        <!-- Export CSV -->
+        <button type="button" onclick="exportKycToCSV()" class="ios-glass px-3 py-2 rounded-xl text-xs font-extrabold text-emeraldAccent hover:bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" data-i18n="btnExport">CSV Dışa Aktar</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div id="languageControl" class="relative z-[99]">
+          <button id="languageMenuButton" type="button" onclick="toggleLanguageMenu()" aria-expanded="false" class="ios-glass rounded-xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-lavender hover:bg-white/10">
+            <i data-lucide="languages" class="w-4 h-4 text-lavender shrink-0"></i>
+            <span id="currentLanguageLabel" class="text-xs sm:text-sm font-extrabold text-white">TR</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+          </button>
+          <div id="languageMenu" class="absolute right-0 rtl:right-auto rtl:left-0 top-full z-[99] mt-2 min-w-36 rounded-2xl bg-[#161524] border border-purpleBright/50 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.95)]" hidden>
+            <button type="button" onclick="selectLanguage('tr')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>Türkçe</span><span class="text-[10px] text-lavender">TR</span></button>
+            <button type="button" onclick="selectLanguage('ar')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>العربية</span><span class="text-[10px] text-lavender">AR</span></button>
+            <button type="button" onclick="selectLanguage('en')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-bold text-white transition hover:bg-white/10"><span>English</span><span class="text-[10px] text-lavender">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. KYC-ONLY ANALYTICS CARDS (WITH PERCENTAGES) -->
+    <section aria-label="KYC Verification Statistics" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- Card 1: Total Verification Requests & Type Split -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-purpleBright/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-lavender/85" data-i18n="statTotal">Toplam Doğrulama Talebi</span>
+            <h3 id="st-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-purpleAccent/25 border border-purpleBright/35 flex items-center justify-center text-lavender shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statIdentityType">Kimlik / Pasaport (Identity)</span>
+            <span class="font-extrabold text-white"><span id="st-identity">0</span> <span id="st-identity-pct" class="text-[11px] font-black text-purpleBright ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statStudentType">Öğrenci Belgesi (Student)</span>
+            <span class="font-extrabold text-white"><span id="st-student">0</span> <span id="st-student-pct" class="text-[11px] font-black text-sky-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statMerchantType">İşletme Doğrulaması</span>
+            <span class="font-extrabold text-white"><span id="st-merchant">0</span> <span id="st-merchant-pct" class="text-[11px] font-black text-amber-300 ms-1">(0%)</span></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex mt-1">
+            <div id="bar-identity" class="bg-purpleBright h-full transition-all duration-500" style="width: 33.3%"></div>
+            <div id="bar-student" class="bg-sky-400 h-full transition-all duration-500" style="width: 33.3%"></div>
+            <div id="bar-merchant" class="bg-amber-400 h-full transition-all duration-500" style="width: 33.4%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Pending Admin Review -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-amber-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-amber-200/90" data-i18n="statPending">İnceleme Bekleyenler</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-pending" class="text-2xl sm:text-3xl font-black text-amber-300">0</h3>
+              <span id="st-pending-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPendingIdentity">Bekleyen Kimlik Talebi</span>
+            <span class="font-extrabold text-amber-300"><span id="st-pending-id">0</span> <span id="st-pending-id-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPendingStudent">Bekleyen Öğrenci Talebi</span>
+            <span class="font-extrabold text-sky-300"><span id="st-pending-stu">0</span> <span id="st-pending-stu-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statPendingMerchant">Bekleyen İşletme Talebi</span>
+            <span class="font-extrabold text-amber-300"><span id="st-pending-merchant">0</span> <span id="st-pending-merchant-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Verified / Approved Rate -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-emeraldAccent/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-200/90" data-i18n="statApproved">Onaylanan & Doğrulananlar</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-approved" class="text-2xl sm:text-3xl font-black text-emeraldAccent">0</h3>
+              <span id="st-approved-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-emeraldAccent/20 text-emeraldAccent">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emeraldAccent/20 border border-emeraldAccent/35 flex items-center justify-center text-emeraldAccent shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statApprovedId">Onaylı Kimlik Hesabı</span>
+            <span class="font-extrabold text-emeraldAccent"><span id="st-approved-id">0</span> <span id="st-approved-id-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statApprovedStu">Onaylı Öğrenci Hesabı</span>
+            <span class="font-extrabold text-sky-300"><span id="st-approved-stu">0</span> <span id="st-approved-stu-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statApprovedMerchant">Onaylı İşletme</span>
+            <span class="font-extrabold text-amber-300"><span id="st-approved-merchant">0</span> <span id="st-approved-merchant-pct" class="text-[11px] font-black ms-1">(0%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Rejected Requests -->
+      <div class="stat-card ios-glass p-5 rounded-3xl flex flex-col justify-between gap-3 border border-rose-400/35">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold text-rose-200/90" data-i18n="statRejected">Reddedilen Belgeler</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="st-rejected" class="text-2xl sm:text-3xl font-black text-rose-400">0</h3>
+              <span id="st-rejected-pct" class="text-xs font-black px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300">0%</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center text-rose-400 shrink-0">
+            <i data-lucide="file-x-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statDocsAttached">Belge Yüklenmiş Dosyalar</span>
+            <span class="font-extrabold text-white"><span id="st-has-doc">0</span> <span id="st-has-doc-pct" class="text-[11px] font-black text-lavender ms-1">(0%)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-gray-300 font-semibold" data-i18n="statApprovalRatio">Genel Onay Oranı</span>
+            <span id="st-approval-ratio" class="font-extrabold text-emeraldAccent">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS / LOADING BANNERS -->
+    <div id="kycLoadError" role="alert" class="hidden rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs font-bold text-rose-200"></div>
+    <div id="kycLoading" class="hidden rounded-2xl border border-purpleBright/25 bg-white/5 px-4 py-3 text-xs font-bold text-lavender flex items-center gap-2">
+      <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+      <span data-i18n="loadingRequests">Yükleniyor...</span>
+    </div>
+
+    <!-- 3. SEARCH & KYC FILTERS -->
+    <div class="ios-glass p-4 rounded-3xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 border border-purpleBright/25">
+      <div class="flex flex-1 items-center gap-2.5 ios-input-field px-4 py-2.5 rounded-2xl text-xs">
+        <i data-lucide="search" class="w-4 h-4 text-lavender shrink-0"></i>
+        <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-placeholder="phSearch" placeholder="Ad soyad, e-posta, kimlik/pasaport no veya üniversite adı ara..." class="bg-transparent w-full text-white font-semibold focus:outline-none">
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
+        <select id="filterType" onchange="applyFilters()" class="ios-input-field px-4 py-2.5 rounded-2xl text-white font-bold cursor-pointer min-w-[175px]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllTypes">Tüm Doğrulama Türleri</option>
+          <option value="identity" data-i18n="typeIdentity">Kimlik / Pasaport (Identity)</option>
+          <option value="student" data-i18n="typeStudent">Öğrenci Belgesi (Student)</option>
+          <option value="merchant" data-i18n="typeMerchant">İşletme Doğrulaması</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyFilters()" class="ios-input-field px-4 py-2.5 rounded-2xl text-white font-bold cursor-pointer min-w-[155px]" style="color-scheme: dark">
+          <option value="all" data-i18n="filterAllStatus">Tüm Durumlar</option>
+          <option value="pending" data-i18n="stPending">İnceleme Bekliyor</option>
+          <option value="approved" data-i18n="stApproved">Onaylandı</option>
+          <option value="rejected" data-i18n="stRejected">Reddedildi</option>
+        </select>
+
+        <button type="button" onclick="resetFilters()" class="p-2.5 rounded-2xl ios-input-field text-lavender hover:text-white hover:border-purpleBright/60 transition shrink-0" data-i18n-title="btnResetFilters" title="Filtreleri Sıfırla">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. KYC VERIFICATION REQUESTS TABLE (FIXED COLUMN WIDTHS TO PREVENT OVERLAP) -->
+    <div class="ios-glass rounded-3xl overflow-hidden border border-purpleBright/30 shadow-2xl">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[1140px] table-fixed text-start text-xs border-collapse">
+          <colgroup>
+            <col class="w-[24%]"> <!-- Applicant -->
+            <col class="w-[16%]"> <!-- Verification Type -->
+            <col class="w-[16%]"> <!-- Document Details -->
+            <col class="w-[13%]"> <!-- Uploaded Document -->
+            <col class="w-[9%]">  <!-- Submitted Date -->
+            <col class="w-[10%]"> <!-- Status -->
+            <col class="w-[12%]"> <!-- Decision -->
+          </colgroup>
+          <thead>
+            <tr class="text-lavender bg-white/[0.06] border-b border-white/10 font-extrabold uppercase tracking-wider text-[11px]">
+              <th class="px-4 py-3.5 text-start" data-i18n="thApplicant">Başvuru Sahibi</th>
+              <th class="px-3 py-3.5 text-start" data-i18n="thVerifyType">Doğrulama Türü</th>
+              <th class="px-3 py-3.5 text-start" data-i18n="thDocDetails">Belge / Kimlik / Üniversite Bilgisi</th>
+              <th class="px-3 py-3.5 text-start" data-i18n="thDocument">Yüklenen Belge</th>
+              <th class="px-3 py-3.5 text-start" data-i18n="thDate">Başvuru Tarihi</th>
+              <th class="px-3 py-3.5 text-start" data-i18n="thStatus">Doğrulama Durumu</th>
+              <th class="px-4 py-3.5 text-end" data-i18n="thActions">Karar</th>
+            </tr>
+          </thead>
+          <tbody id="kycTableBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyKycState" class="hidden p-14 text-center space-y-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-purpleAccent/20 border border-purpleBright/30 text-lavender flex items-center justify-center mx-auto">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white" data-i18n="emptyTitle">Eşleşen doğrulama talebi bulunamadı</h3>
+        <p class="text-xs text-gray-400" data-i18n="emptyDesc">Şu anda bekleyen talep yok veya filtre kriterleri eşleşmedi.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-gray-400 font-medium border-t border-white/10 mt-auto">
+      <span data-i18n="footerText">© 2026 RotaSmart — Kimlik, Öğrenci ve İşletme Doğrulama Merkezi (KYC)</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DOCUMENT INSPECTION & KYC APPROVAL / REJECTION / STATUS CHANGE -->
+  <!-- ===================================================================== -->
+  <div id="kycInspectModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="ios-glass max-w-xl w-full rounded-[2rem] p-6 sm:p-7 space-y-4 border border-purpleBright/45 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
+        <div class="min-w-0">
+          <span id="modal_kyc_type" class="px-2.5 py-0.5 rounded-md text-[10px] font-black bg-purpleAccent/25 border border-purpleBright/35 text-lavender uppercase">IDENTITY KYC</span>
+          <h3 id="modal_kyc_name" class="font-black text-lg text-white mt-1.5 truncate">...</h3>
+          <p id="modal_kyc_email" class="text-xs text-gray-400 font-mono truncate">...</p>
+        </div>
+        <button type="button" onclick="closeKycModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Verification-Only Fields -->
+      <div class="ios-input-field p-4 rounded-2xl space-y-2.5 text-xs">
+        <div class="flex justify-between items-center gap-3 border-b border-white/10 pb-2">
+          <span class="text-gray-400 shrink-0" data-i18n="lblPrimaryDocInfo">Belge Numarası / Üniversite:</span>
+          <strong id="modal_kyc_primary" class="text-white font-mono text-end break-all">...</strong>
+        </div>
+        <div class="flex justify-between items-center gap-3 border-b border-white/10 pb-2">
+          <span class="text-gray-400 shrink-0" data-i18n="lblSecondaryDocInfo">Ülke / Bölüm:</span>
+          <strong id="modal_kyc_secondary" class="text-lavender text-end">...</strong>
+        </div>
+        <div class="flex justify-between items-center gap-3">
+          <span class="text-gray-400 shrink-0" data-i18n="lblCurrentKycStatus">Mevcut Durum:</span>
+          <span id="modal_kyc_status_badge"></span>
+        </div>
+        <div id="modal_existing_reason_row" class="hidden pt-2 border-t border-white/10 flex justify-between items-start gap-3">
+          <span class="text-rose-300 shrink-0" data-i18n="lblExistingRejectReason">Mevcut Red Sebebi:</span>
+          <span id="modal_existing_reason_text" class="text-rose-200 font-semibold text-end"></span>
+        </div>
+      </div>
+
+      <!-- Preview Uploaded Document Links -->
+      <div class="space-y-2">
+        <div id="modal_doc_preview_box" class="hidden">
+          <a id="modal_doc_preview_link" href="#" target="_blank" rel="noopener" class="w-full py-3 rounded-2xl bg-purpleAccent/30 hover:bg-purpleAccent text-white border border-purpleBright/40 font-black text-xs flex items-center justify-center gap-2 transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span data-i18n="btnPreviewDocFull">Yüklenen Resmi Belgeyi Yeni Sekmede Aç</span>
+          </a>
+        </div>
+        <div id="modal_tax_doc_preview_box" class="hidden">
+          <a id="modal_tax_doc_preview_link" href="#" target="_blank" rel="noopener" class="w-full py-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/40 text-white border border-sky-400/40 font-black text-xs flex items-center justify-center gap-2 transition">
+            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            <span data-i18n="btnPreviewBusinessDoc">İşletme Belgesini Yeni Sekmede Aç</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Rejection Note (Optional) -->
+      <div class="space-y-1.5 text-xs">
+        <label for="modal_reject_reason" class="block font-bold text-gray-200" data-i18n="lblRejectReason">Red Sebebi (Sadece reddedilecekse doldurun):</label>
+        <input type="text" id="modal_reject_reason" data-i18n-placeholder="phRejectReason" placeholder="Örn: Belge fotoğrafı bulanık veya geçerlilik süresi dolmuş..." class="w-full ios-input-field p-3 rounded-xl text-white">
+      </div>
+
+      <!-- Approve / Reject Actions (Updated Dynamically Based on Current Status) -->
+      <div id="modal_actions_container" class="grid grid-cols-2 gap-3 pt-2 border-t border-white/10 text-xs">
+        <button type="button" id="modal_btn_approve" onclick="submitModalDecision(true)" class="py-3 rounded-2xl bg-emeraldAccent text-ink hover:brightness-110 font-black flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="modal_btn_approve_lbl" data-i18n="btnApproveKyc">Doğrulamayı Onayla</span>
+        </button>
+        <button type="button" id="modal_btn_reject" onclick="submitModalDecision(false)" class="py-3 rounded-2xl bg-rose-500/25 text-rose-200 hover:bg-rose-500 hover:text-white border border-rose-400/40 font-black flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="x-circle" class="w-4 h-4"></i>
+          <span id="modal_btn_reject_lbl" data-i18n="btnRejectKyc">Talebi Reddet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl border border-purpleBright/50 bg-[#1a192b] text-lavender text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    /* =========================================================================
+       1. TRILINGUAL TRANSLATIONS (TR / AR / EN)
+       ========================================================================= */
+    const i18n = {
+      tr: {
+        pageTitle: 'RotaSmart | Kimlik, Öğrenci ve İşletme Doğrulama Merkezi (KYC)',
+        pageSubtitle: 'Kimlik, öğrenci ve işletme doğrulama taleplerini inceleyin ve sonuçlandırın',
+        backToAdmin: 'Yönetici Paneline Dön',
+        btnRefresh: 'Yenile',
+        btnExport: 'CSV Dışa Aktar',
+        // Stats
+        statTotal: 'Toplam Doğrulama Talebi',
+        statIdentityType: 'Kimlik / Pasaport (Identity)',
+        statStudentType: 'Öğrenci Belgesi (Student)',
+        statMerchantType: 'İşletme Doğrulaması',
+        statPending: 'İnceleme Bekleyenler',
+        statPendingIdentity: 'Bekleyen Kimlik Talebi',
+        statPendingStudent: 'Bekleyen Öğrenci Talebi',
+        statPendingMerchant: 'Bekleyen İşletme Talebi',
+        statApproved: 'Onaylanan & Doğrulananlar',
+        statApprovedId: 'Onaylı Kimlik Hesabı',
+        statApprovedStu: 'Onaylı Öğrenci Hesabı',
+        statApprovedMerchant: 'Onaylı İşletme',
+        statRejected: 'Reddedilen Belgeler',
+        statDocsAttached: 'Belge Yüklenmiş Dosyalar',
+        statApprovalRatio: 'Genel Onay Oranı',
+        // Toolbar & Filters
+        phSearch: 'Ad, e-posta, belge numarası, üniversite veya işletme bilgisi ara...',
+        filterAllTypes: 'Tüm Doğrulama Türleri',
+        typeIdentity: 'Kimlik / Pasaport (Identity)',
+        typeStudent: 'Öğrenci Belgesi (Student)',
+        typeMerchant: 'İşletme Doğrulaması',
+        filterAllStatus: 'Tüm Durumlar',
+        stPending: 'İnceleme Bekliyor',
+        stApproved: 'Onaylandı',
+        stRejected: 'Reddedildi',
+        btnResetFilters: 'Filtreleri Sıfırla',
+        // Table Headers & Buttons
+        thApplicant: 'Başvuru Sahibi',
+        thVerifyType: 'Doğrulama Türü',
+        thDocDetails: 'Belge / Kimlik / Üniversite Bilgisi',
+        thDocument: 'Yüklenen Belge',
+        thDate: 'Başvuru Tarihi',
+        thStatus: 'Doğrulama Durumu',
+        thActions: 'Karar',
+        btnPreviewDoc: 'Belgeyi Gör',
+        noDocLabel: 'Belge Yok',
+        btnInspect: 'İncele',
+        btnApproveShort: 'Onayla',
+        btnRejectShort: 'Reddet',
+        btnChangeStatus: 'Durumu Değiştir',
+        emptyTitle: 'Eşleşen doğrulama talebi bulunamadı',
+        emptyDesc: 'Henüz doğrulama talebi yok veya hiçbir talep filtrelerle eşleşmiyor.',
+        // Modal
+        lblPrimaryDocInfo: 'Belge Numarası / Üniversite:',
+        lblSecondaryDocInfo: 'Ülke / Bölüm:',
+        lblCurrentKycStatus: 'Mevcut Durum:',
+        lblExistingRejectReason: 'Mevcut Red Sebebi:',
+        btnPreviewDocFull: 'Yüklenen Resmi Belgeyi Yeni Sekmede Aç',
+        btnPreviewBusinessDoc: 'İşletme Belgesini Yeni Sekmede Aç',
+        lblRejectReason: 'Red Sebebi (Sadece reddedilecekse doldurun):',
+        phRejectReason: 'Örn: Belge fotoğrafı bulanık veya geçerlilik süresi dolmuş...',
+        btnApproveKyc: 'Doğrulamayı Onayla',
+        btnRejectKyc: 'Talebi Reddet',
+        btnSwitchToApproved: 'Onaylı Olarak Değiştir',
+        btnSwitchToRejected: 'Reddedildi Olarak Değiştir',
+        footerText: '© 2026 RotaSmart — Kimlik, Öğrenci ve İşletme Doğrulama Merkezi (KYC)',
+        // Toasts
+        toastApproved: 'Doğrulama talebi onaylandı!',
+        toastRejected: 'Doğrulama talebi reddedildi.',
+        loadingRequests: 'Doğrulama talepleri yükleniyor...',
+        loadError: 'Doğrulama talepleri yüklenemedi.',
+        confirmDelete: 'Bu doğrulama talebini ve artık kullanılmayan şifreli belgelerini silmek istediğinizden emin misiniz?',
+        toastDeleted: 'Doğrulama talebi silindi.',
+        deleteWarning: 'Talep silindi ancak bazı şifreli dosyalar temizlenemedi.',
+        deleteError: 'Doğrulama talebi silinemedi.',
+        btnDeleteRequest: 'Talebi Sil'
+      },
+      ar: {
+        pageTitle: 'روتا سمارت | مركز توثيق الهوية والطلاب والتجار (KYC)',
+        pageSubtitle: 'مراجعة واعتماد وثائق إثبات الهوية، جوازات السفر، وشهادات القيد الجامعي والتجاري',
+        backToAdmin: 'العودة إلى لوحة الأدمن',
+        btnRefresh: 'تحديث',
+        btnExport: 'تصدير CSV',
+        // Stats
+        statTotal: 'إجمالي طلبات التوثيق',
+        statIdentityType: 'توثيق الهوية / الجواز (Identity)',
+        statStudentType: 'توثيق القيد الجامعي (Student)',
+        statMerchantType: 'توثيق التاجر',
+        statPending: 'طلبات بانتظار المراجعة',
+        statPendingIdentity: 'هويات بانتظار المراجعة',
+        statPendingStudent: 'وثائق طلاب بانتظار المراجعة',
+        statPendingMerchant: 'طلبات تجار بانتظار المراجعة',
+        statApproved: 'الطلبات المقبولة والموثّقة',
+        statApprovedId: 'هويات موثّقة بنجاح',
+        statApprovedStu: 'حسابات طلاب موثّقة',
+        statApprovedMerchant: 'تجار موثّقون',
+        statRejected: 'الوثائق المرفوضة',
+        statDocsAttached: 'ملفات مرفقة بوثيقة رسمية',
+        statApprovalRatio: 'نسبة القبول الإجمالية',
+        // Toolbar & Filters
+        phSearch: 'ابحث بالاسم أو البريد أو رقم الوثيقة أو الجامعة أو بيانات النشاط...',
+        filterAllTypes: 'جميع أنواع التوثيق',
+        typeIdentity: 'توثيق هوية / جواز سفر',
+        typeStudent: 'توثيق طالب جامعي',
+        typeMerchant: 'توثيق تاجر',
+        filterAllStatus: 'جميع الحالات',
+        stPending: 'بانتظار المراجعة',
+        stApproved: 'مقبول وموثّق',
+        stRejected: 'مرفوض',
+        btnResetFilters: 'إعادة ضبط الفلاتر',
+        // Table Headers & Buttons
+        thApplicant: 'مقدّم الطلب',
+        thVerifyType: 'نوع التوثيق',
+        thDocDetails: 'بيانات الهوية / الجامعة والتخصص',
+        thDocument: 'الوثيقة المرفقة',
+        thDate: 'تاريخ التقديم',
+        thStatus: 'حالة التوثيق',
+        thActions: 'الإجراء',
+        btnPreviewDoc: 'معاينة الوثيقة',
+        noDocLabel: 'بدون مرفق',
+        btnInspect: 'مراجعة',
+        btnApproveShort: 'قبول',
+        btnRejectShort: 'رفض',
+        btnChangeStatus: 'تغيير الحالة',
+        emptyTitle: 'لا توجد طلبات توثيق مطابقة حالياً',
+        emptyDesc: 'لا توجد طلبات توثيق حالياً أو لا توجد نتائج تطابق الفلاتر.',
+        // Modal
+        lblPrimaryDocInfo: 'رقم الوثيقة / اسم الجامعة:',
+        lblSecondaryDocInfo: 'الدولة / التخصص الدراسي:',
+        lblCurrentKycStatus: 'حالة التوثيق الحالية:',
+        lblExistingRejectReason: 'سبب الرفض المسجّل:',
+        btnPreviewDocFull: 'فتح الوثيقة الرسمية المرفوعة في نافذة جديدة',
+        btnPreviewBusinessDoc: 'فتح وثيقة النشاط التجاري في نافذة جديدة',
+        lblRejectReason: 'سبب الرفض (اختياري عند الرفض):',
+        phRejectReason: 'مثال: صورة الوثيقة غير واضحة أو منتهية الصلاحية...',
+        btnApproveKyc: 'اعتماد وقبول التوثيق',
+        btnRejectKyc: 'رفض الطلب',
+        btnSwitchToApproved: 'تغيير الحالة إلى مقبول',
+        btnSwitchToRejected: 'تغيير الحالة إلى مرفوض',
+        footerText: '© 2026 RotaSmart — مركز توثيق الهوية والطلاب والتجار (KYC)',
+        // Toasts
+        toastApproved: 'تم اعتماد وقبول طلب التوثيق بنجاح!',
+        toastRejected: 'تم رفض طلب التوثيق.',
+        loadingRequests: 'جارٍ تحميل طلبات التوثيق...',
+        loadError: 'تعذر تحميل طلبات التوثيق.',
+        confirmDelete: 'هل تريد حذف طلب التوثيق وملفاته المشفّرة غير المستخدمة؟',
+        toastDeleted: 'تم حذف طلب التوثيق.',
+        deleteWarning: 'حُذف الطلب، لكن تعذّر حذف بعض الملفات المشفّرة.',
+        deleteError: 'تعذّر حذف طلب التوثيق.',
+        btnDeleteRequest: 'حذف الطلب'
+      },
+      en: {
+        pageTitle: 'RotaSmart | Identity, Student & Business Verification (KYC)',
+        pageSubtitle: 'Review and verify government ID cards, passports, and university enrollment certificates',
+        backToAdmin: 'Back to Admin Dashboard',
+        btnRefresh: 'Refresh',
+        btnExport: 'Export CSV',
+        // Stats
+        statTotal: 'Total Verification Requests',
+        statIdentityType: 'Government ID / Passport',
+        statStudentType: 'Student Enrollment Certificate',
+        statMerchantType: 'Business Verification',
+        statPending: 'Pending Admin Review',
+        statPendingIdentity: 'Pending Identity Checks',
+        statPendingStudent: 'Pending Student Checks',
+        statPendingMerchant: 'Pending Business Checks',
+        statApproved: 'Verified & Approved',
+        statApprovedId: 'Verified Identities',
+        statApprovedStu: 'Verified Students',
+        statApprovedMerchant: 'Verified Businesses',
+        statRejected: 'Rejected Documents',
+        statDocsAttached: 'Requests with Uploaded File',
+        statApprovalRatio: 'Overall Approval Rate',
+        // Toolbar & Filters
+        phSearch: 'Search by name, email, document number, university, or business details...',
+        filterAllTypes: 'All Verification Types',
+        typeIdentity: 'Identity / Passport KYC',
+        typeStudent: 'Student Verification',
+        typeMerchant: 'Business Verification',
+        filterAllStatus: 'All Statuses',
+        stPending: 'Pending Review',
+        stApproved: 'Approved',
+        stRejected: 'Rejected',
+        btnResetFilters: 'Reset Filters',
+        // Table Headers & Buttons
+        thApplicant: 'Applicant',
+        thVerifyType: 'Verification Type',
+        thDocDetails: 'ID Number / University & Department',
+        thDocument: 'Uploaded Document',
+        thDate: 'Submitted Date',
+        thStatus: 'KYC Status',
+        thActions: 'Decision',
+        btnPreviewDoc: 'View Doc',
+        noDocLabel: 'No File',
+        btnInspect: 'Inspect',
+        btnApproveShort: 'Approve',
+        btnRejectShort: 'Reject',
+        btnChangeStatus: 'Change Status',
+        emptyTitle: 'No matching verification requests found',
+        emptyDesc: 'There are no verification requests yet, or none match the current filters.',
+        // Modal
+        lblPrimaryDocInfo: 'Document Number / University:',
+        lblSecondaryDocInfo: 'Country / Department:',
+        lblCurrentKycStatus: 'Current Status:',
+        lblExistingRejectReason: 'Current Rejection Reason:',
+        btnPreviewDocFull: 'Open Uploaded Official Document in New Tab',
+        btnPreviewBusinessDoc: 'Open Business Document in New Tab',
+        lblRejectReason: 'Rejection Reason (If rejecting):',
+        phRejectReason: 'e.g. Document image is blurry or expired...',
+        btnApproveKyc: 'Approve Verification',
+        btnRejectKyc: 'Reject Request',
+        btnSwitchToApproved: 'Change Status to Approved',
+        btnSwitchToRejected: 'Change Status to Rejected',
+        footerText: '© 2026 RotaSmart — Identity, Student & Business Verification (KYC)',
+        // Toasts
+        toastApproved: 'Verification request approved!',
+        toastRejected: 'Verification request rejected.',
+        loadingRequests: 'Loading verification requests...',
+        loadError: 'Could not load verification requests.',
+        confirmDelete: 'Delete this verification request and any encrypted documents no longer in use?',
+        toastDeleted: 'Verification request deleted.',
+        deleteWarning: 'The request was deleted, but some encrypted files could not be removed.',
+        deleteError: 'Could not delete the verification request.',
+        btnDeleteRequest: 'Delete request'
+      }
+    };
+
+    /* =========================================================================
+       2. STATE & API INTEGRATION
+       ========================================================================= */
+    let kycRecords = [];
+    let activeInspectKey = null;
+    let currentLang = localStorage.getItem('rotasmart_lang') || localStorage.getItem('rotasmart_language') || 'tr';
+    if (!i18n[currentLang]) currentLang = 'tr';
+
+    const t = key => i18n[currentLang]?.[key] || i18n.tr[key] || key;
+
+    async function verificationApi(path, options) {
+      if (typeof RotaSmartApi === 'undefined' || !RotaSmartApi.fetch) {
+        throw new Error(t('loadError'));
+      }
+      const response = await RotaSmartApi.fetch(path, options || {});
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || t('loadError'));
+      }
+      return data;
+    }
+
+    function getDocPreviewUrl(documentId) {
+      if (!/^doc_[a-f0-9]{36}$/.test(String(documentId || ''))) return '';
+      const base = (typeof RotaSmartApi !== 'undefined' && RotaSmartApi.baseUrl) ? RotaSmartApi.baseUrl : '';
+      return `${base}/api/verification/document/${encodeURIComponent(documentId)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    /* =========================================================================
+       3. LANGUAGE SWITCHER
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'tr';
+      localStorage.setItem('rotasmart_lang', currentLang);
+      localStorage.setItem('rotasmart_language', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      const labelEl = document.getElementById('currentLanguageLabel');
+      if (labelEl) labelEl.textContent = currentLang.toUpperCase();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (i18n[currentLang][key]) el.title = i18n[currentLang][key];
+      });
+
+      renderKycTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLanguageMenu(force) {
+      const menu = document.getElementById('languageMenu');
+      const btn = document.getElementById('languageMenuButton');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+    }
+
+    function selectLanguage(lang) {
+      setLanguage(lang);
+      toggleLanguageMenu(false);
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#languageControl')) toggleLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        toggleLanguageMenu(false);
+        closeKycModal();
+      }
+    });
+
+    /* =========================================================================
+       4. LOAD LIVE VERIFICATION REQUESTS
+       ========================================================================= */
+    function normalizeStatus(status, hasSubmittedInfo) {
+      return ['pending', 'approved', 'rejected'].includes(status)
+        ? status
+        : hasSubmittedInfo ? 'pending' : 'unverified';
+    }
+
+    function createRecord(user, type, info, status, primaryInfo, secondaryInfo, documentId, extraDocumentId) {
+      return {
+        key: `${user.id}::${type}`,
+        userId: user.id,
+        type,
+        fullName: user.fullName || '—',
+        email: user.email || '',
+        primaryInfo: primaryInfo || '—',
+        secondaryInfo: secondaryInfo || '—',
+        documentId: documentId || '',
+        extraDocumentId: extraDocumentId || '',
+        rejectionReason: info?.rejectionReason || '',
+        status: normalizeStatus(status, Boolean(info)),
+        submittedAt: info?.submittedAt ? String(info.submittedAt).slice(0, 10) : '—'
+      };
+    }
+
+    async function loadVerificationRequests(manualRefresh = false) {
+      const loading = document.getElementById('kycLoading');
+      const errorBox = document.getElementById('kycLoadError');
+      loading.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      try {
+        const data = await verificationApi('/api/verification/pending');
+        const records = [];
+        (data.requests || []).forEach(user => {
+          if (user.identityInfo || ['pending', 'approved', 'rejected'].includes(user.identityStatus)) {
+            records.push(createRecord(
+              user, 'identity', user.identityInfo, user.identityStatus,
+              user.identityInfo?.idNumber, user.identityInfo?.country, user.identityInfo?.documentId
+            ));
+          }
+          if (user.studentInfo || ['pending', 'approved', 'rejected'].includes(user.studentStatus)) {
+            records.push(createRecord(
+              user, 'student', user.studentInfo, user.studentStatus,
+              user.studentInfo?.university, user.studentInfo?.department, user.studentInfo?.documentId
+            ));
+          }
+          if (user.merchantInfo || ['pending', 'approved', 'rejected'].includes(user.merchantStatus)) {
+            const info = user.merchantInfo || {};
+            const details = [
+              info.idNumber && `ID: ${info.idNumber}`,
+              info.taxNumber && `Tax: ${info.taxNumber}`,
+              info.commercialRecordNo && `Registry: ${info.commercialRecordNo}`
+            ].filter(Boolean).join(' · ');
+            records.push(createRecord(
+              user, 'merchant', info, user.merchantStatus,
+              details, info.country,
+              info.identityDocumentId, info.taxDocumentId
+            ));
+          }
+        });
+        kycRecords = records;
+        renderKycTable();
+      } catch (error) {
+        kycRecords = [];
+        renderKycTable();
+        const detail = error.message && error.message !== t('loadError') ? ` ${error.message}` : '';
+        errorBox.textContent = `${t('loadError')}${detail}`;
+        errorBox.classList.remove('hidden');
+        if (manualRefresh) showToast(error.message || t('loadError'));
+      } finally {
+        loading.classList.add('hidden');
+      }
+      if (manualRefresh && window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================================
+       5. KYC-ONLY ANALYTICS & TABLE RENDERING
+       ========================================================================= */
+    function calcPct(part, total) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(1) + '%';
+    }
+
+    function updateKycStats() {
+      const total = kycRecords.length;
+      const idTotal = kycRecords.filter(r => r.type === 'identity').length;
+      const stuTotal = kycRecords.filter(r => r.type === 'student').length;
+      const merchantTotal = kycRecords.filter(r => r.type === 'merchant').length;
+
+      const pendingList = kycRecords.filter(r => r.status === 'pending');
+      const pendingId = pendingList.filter(r => r.type === 'identity').length;
+      const pendingStu = pendingList.filter(r => r.type === 'student').length;
+      const pendingMerchant = pendingList.filter(r => r.type === 'merchant').length;
+
+      const approvedList = kycRecords.filter(r => r.status === 'approved');
+      const approvedId = approvedList.filter(r => r.type === 'identity').length;
+      const approvedStu = approvedList.filter(r => r.type === 'student').length;
+      const approvedMerchant = approvedList.filter(r => r.type === 'merchant').length;
+
+      const rejectedCount = kycRecords.filter(r => r.status === 'rejected').length;
+      const hasDocCount = kycRecords.filter(r => Boolean(r.documentId || r.extraDocumentId)).length;
+
+      // Card 1: Total & Type Split
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-identity').textContent = idTotal;
+      document.getElementById('st-student').textContent = stuTotal;
+      document.getElementById('st-merchant').textContent = merchantTotal;
+      const idPct = calcPct(idTotal, total);
+      const stuPct = calcPct(stuTotal, total);
+      const merchantPct = calcPct(merchantTotal, total);
+      document.getElementById('st-identity-pct').textContent = `(${idPct})`;
+      document.getElementById('st-student-pct').textContent = `(${stuPct})`;
+      document.getElementById('st-merchant-pct').textContent = `(${merchantPct})`;
+      document.getElementById('bar-identity').style.width = total ? idPct : '33.3%';
+      document.getElementById('bar-student').style.width = total ? stuPct : '33.3%';
+      document.getElementById('bar-merchant').style.width = total ? merchantPct : '33.4%';
+
+      // Card 2: Pending
+      document.getElementById('st-pending').textContent = pendingList.length;
+      document.getElementById('st-pending-pct').textContent = calcPct(pendingList.length, total);
+      document.getElementById('st-pending-id').textContent = pendingId;
+      document.getElementById('st-pending-id-pct').textContent = `(${calcPct(pendingId, total)})`;
+      document.getElementById('st-pending-stu').textContent = pendingStu;
+      document.getElementById('st-pending-stu-pct').textContent = `(${calcPct(pendingStu, total)})`;
+      document.getElementById('st-pending-merchant').textContent = pendingMerchant;
+      document.getElementById('st-pending-merchant-pct').textContent = `(${calcPct(pendingMerchant, total)})`;
+
+      // Card 3: Approved
+      document.getElementById('st-approved').textContent = approvedList.length;
+      document.getElementById('st-approved-pct').textContent = calcPct(approvedList.length, total);
+      document.getElementById('st-approved-id').textContent = approvedId;
+      document.getElementById('st-approved-id-pct').textContent = `(${calcPct(approvedId, total)})`;
+      document.getElementById('st-approved-stu').textContent = approvedStu;
+      document.getElementById('st-approved-stu-pct').textContent = `(${calcPct(approvedStu, total)})`;
+      document.getElementById('st-approved-merchant').textContent = approvedMerchant;
+      document.getElementById('st-approved-merchant-pct').textContent = `(${calcPct(approvedMerchant, total)})`;
+
+      // Card 4: Rejected & Docs
+      document.getElementById('st-rejected').textContent = rejectedCount;
+      document.getElementById('st-rejected-pct').textContent = calcPct(rejectedCount, total);
+      document.getElementById('st-has-doc').textContent = hasDocCount;
+      document.getElementById('st-has-doc-pct').textContent = `(${calcPct(hasDocCount, total)})`;
+      const reviewedTotal = approvedList.length + rejectedCount;
+      document.getElementById('st-approval-ratio').textContent = calcPct(approvedList.length, reviewedTotal);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'approved') {
+        return `<span class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-extrabold bg-emeraldAccent/20 text-emeraldAccent border border-emeraldAccent/35">${t('stApproved')}</span>`;
+      }
+      if (status === 'rejected') {
+        return `<span class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-400 border border-rose-400/35">${t('stRejected')}</span>`;
+      }
+      return `<span class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/35">${t('stPending')}</span>`;
+    }
+
+    function renderKycTable() {
+      updateKycStats();
+
+      const tbody = document.getElementById('kycTableBody');
+      const emptyState = document.getElementById('emptyKycState');
+      const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const fType = document.getElementById('filterType')?.value || 'all';
+      const fStatus = document.getElementById('filterStatus')?.value || 'all';
+
+      const filtered = kycRecords.filter(r => {
+        const haystack = [r.fullName, r.email, r.primaryInfo, r.secondaryInfo, r.type]
+          .filter(Boolean).join(' ').toLowerCase();
+        const matchSearch = !search || haystack.includes(search);
+        const matchType = fType === 'all' || r.type === fType;
+        const matchStatus = fStatus === 'all' || r.status === fStatus;
+        return matchSearch && matchType && matchStatus;
+      });
+
+      tbody.replaceChildren();
+      emptyState.classList.toggle('hidden', filtered.length > 0);
+
+      filtered.forEach(r => {
+        const typeLabel = r.type === 'identity' ? t('typeIdentity')
+          : r.type === 'student' ? t('typeStudent') : t('typeMerchant');
+        const typeStyle = r.type === 'identity'
+          ? 'bg-purpleAccent/25 text-lavender border-purpleBright/35'
+          : r.type === 'student'
+            ? 'bg-sky-500/20 text-sky-300 border-sky-400/35'
+            : 'bg-amber-500/20 text-amber-300 border-amber-400/35';
+        const typeIcon = r.type === 'identity' ? 'id-card' : r.type === 'student' ? 'graduation-cap' : 'store';
+
+        const docLinks = [r.documentId, r.extraDocumentId].filter(Boolean).map((documentId, index) => {
+          const docUrl = getDocPreviewUrl(documentId);
+          const label = index === 1 ? t('btnPreviewBusinessDoc') : t('btnPreviewDoc');
+          return docUrl ? `<a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl bg-purpleAccent/30 hover:bg-purpleAccent text-lavender hover:text-white border border-purpleBright/35 font-bold transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(label)}</span>
+          </a>` : '';
+        }).join(' ');
+
+        const isReviewed = r.status === 'approved' || r.status === 'rejected';
+
+        // If pending -> show Approve & Reject buttons.
+        // If approved or rejected -> hide Approve/Reject and show "Change Status" button instead.
+        const decisionControls = isReviewed
+          ? `
+            <button type="button" data-action="change-status" data-key="${escapeHtml(r.key)}" class="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl bg-purpleAccent/25 hover:bg-purpleAccent text-lavender hover:text-white border border-purpleBright/40 font-extrabold transition">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${escapeHtml(t('btnChangeStatus'))}</span>
+            </button>
+          `
+          : `
+            <button type="button" data-action="approve" data-key="${escapeHtml(r.key)}" class="whitespace-nowrap px-3 py-1.5 rounded-xl bg-emeraldAccent/20 text-emeraldAccent hover:bg-emeraldAccent hover:text-ink border border-emeraldAccent/30 font-extrabold transition">
+              ${escapeHtml(t('btnApproveShort'))}
+            </button>
+            <button type="button" data-action="reject" data-key="${escapeHtml(r.key)}" class="whitespace-nowrap px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white border border-rose-400/30 font-extrabold transition">
+              ${escapeHtml(t('btnRejectShort'))}
+            </button>
+          `;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.04] transition-colors align-middle';
+        tr.innerHTML = `
+          <td class="px-4 py-3.5 overflow-hidden">
+            <div class="min-w-0">
+              <span class="font-extrabold text-white block truncate" title="${escapeHtml(r.fullName)}">${escapeHtml(r.fullName)}</span>
+              <span class="font-mono text-[11px] text-gray-400 block truncate mt-0.5" title="${escapeHtml(r.email)}">${escapeHtml(r.email)}</span>
+            </div>
+          </td>
+          <td class="px-3 py-3.5">
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-xl text-[11px] font-extrabold border ${typeStyle}">
+              <i data-lucide="${typeIcon}" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${escapeHtml(typeLabel)}</span>
+            </span>
+          </td>
+          <td class="px-3 py-3.5 overflow-hidden">
+            <div class="min-w-0">
+              <span class="font-bold text-white block truncate" title="${escapeHtml(r.primaryInfo)}">${escapeHtml(r.primaryInfo)}</span>
+              <span class="text-[11px] text-gray-400 block truncate mt-0.5" title="${escapeHtml(r.secondaryInfo)}">${escapeHtml(r.secondaryInfo)}</span>
+            </div>
+          </td>
+          <td class="px-3 py-3.5">
+            <div class="flex flex-col items-start gap-1.5">
+              ${docLinks || `<span class="text-[11px] text-gray-500 font-semibold whitespace-nowrap">${t('noDocLabel')}</span>`}
+            </div>
+          </td>
+          <td class="px-3 py-3.5 text-[11px] font-mono text-gray-300 whitespace-nowrap">${escapeHtml(r.submittedAt || '—')}</td>
+          <td class="px-3 py-3.5">${getStatusBadge(r.status)}</td>
+          <td class="px-4 py-3.5 text-end">
+            <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <button type="button" data-action="inspect" data-key="${escapeHtml(r.key)}" class="p-2 rounded-xl bg-white/10 hover:bg-purpleAccent text-white font-extrabold transition shrink-0" title="${escapeHtml(t('btnInspect'))}">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+              ${decisionControls}
+              <button type="button" data-action="delete" data-key="${escapeHtml(r.key)}" class="p-2 rounded-xl bg-rose-500/10 text-rose-300 hover:bg-rose-500 hover:text-white border border-rose-400/20 font-extrabold transition shrink-0" title="${escapeHtml(t('btnDeleteRequest'))}">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('kycTableBody').addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const { action, key } = button.dataset;
+      if (action === 'inspect' || action === 'change-status') openKycModal(key);
+      if (action === 'approve') reviewKycDecision(key, true);
+      if (action === 'reject') {
+        const reason = window.prompt(t('phRejectReason'));
+        if (reason !== null) reviewKycDecision(key, false, reason);
+      }
+      if (action === 'delete') deleteKycRequest(key);
+    });
+
+    function applyFilters() { renderKycTable(); }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      renderKycTable();
+    }
+
+    /* =========================================================================
+       6. APPROVE / REJECT / CHANGE STATUS / DELETE REQUESTS
+       ========================================================================= */
+    async function reviewKycDecision(key, approved, reason = '') {
+      const record = kycRecords.find(r => r.key === key);
+      if (!record) return;
+
+      try {
+        await verificationApi(`/api/verification/review/${encodeURIComponent(record.userId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: record.type, approved, rejectionReason: reason })
+        });
+        closeKycModal();
+        await loadVerificationRequests();
+        showToast(approved ? t('toastApproved') : t('toastRejected'));
+      } catch (error) {
+        showToast(error.message || t('loadError'));
+      }
+    }
+
+    async function deleteKycRequest(key) {
+      const record = kycRecords.find(item => item.key === key);
+      if (!record || !window.confirm(t('confirmDelete'))) return;
+
+      try {
+        const result = await verificationApi(`/api/verification/review/${encodeURIComponent(record.userId)}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: record.type })
+        });
+        closeKycModal();
+        await loadVerificationRequests();
+        showToast(result.warning ? t('deleteWarning') : t('toastDeleted'));
+      } catch (error) {
+        showToast(`${t('deleteError')} ${error.message}`);
+      }
+    }
+
+    function openKycModal(key) {
+      activeInspectKey = key;
+      const r = kycRecords.find(x => x.key === key);
+      if (!r) return;
+
+      document.getElementById('modal_kyc_type').textContent = r.type === 'identity'
+        ? t('typeIdentity') : r.type === 'student' ? t('typeStudent') : t('typeMerchant');
+      document.getElementById('modal_kyc_name').textContent = r.fullName;
+      document.getElementById('modal_kyc_email').textContent = r.email;
+      document.getElementById('modal_kyc_primary').textContent = r.primaryInfo;
+      document.getElementById('modal_kyc_secondary').textContent = r.secondaryInfo;
+      document.getElementById('modal_kyc_status_badge').innerHTML = getStatusBadge(r.status);
+      document.getElementById('modal_reject_reason').value = r.rejectionReason || '';
+
+      const reasonRow = document.getElementById('modal_existing_reason_row');
+      const reasonText = document.getElementById('modal_existing_reason_text');
+      if (r.status === 'rejected' && r.rejectionReason) {
+        reasonText.textContent = r.rejectionReason;
+        reasonRow.classList.remove('hidden');
+      } else {
+        reasonRow.classList.add('hidden');
+      }
+
+      // Configure Modal Action Buttons based on current status
+      const approveBtn = document.getElementById('modal_btn_approve');
+      const rejectBtn = document.getElementById('modal_btn_reject');
+      const approveLbl = document.getElementById('modal_btn_approve_lbl');
+      const rejectLbl = document.getElementById('modal_btn_reject_lbl');
+      const actionsContainer = document.getElementById('modal_actions_container');
+
+      if (r.status === 'approved') {
+        approveBtn.classList.add('hidden');
+        rejectBtn.classList.remove('hidden');
+        rejectLbl.textContent = t('btnSwitchToRejected');
+        actionsContainer.className = 'grid grid-cols-1 gap-3 pt-2 border-t border-white/10 text-xs';
+      } else if (r.status === 'rejected') {
+        rejectBtn.classList.add('hidden');
+        approveBtn.classList.remove('hidden');
+        approveLbl.textContent = t('btnSwitchToApproved');
+        actionsContainer.className = 'grid grid-cols-1 gap-3 pt-2 border-t border-white/10 text-xs';
+      } else {
+        approveBtn.classList.remove('hidden');
+        rejectBtn.classList.remove('hidden');
+        approveLbl.textContent = t('btnApproveKyc');
+        rejectLbl.textContent = t('btnRejectKyc');
+        actionsContainer.className = 'grid grid-cols-2 gap-3 pt-2 border-t border-white/10 text-xs';
+      }
+
+      const docUrl = getDocPreviewUrl(r.documentId);
+      const previewBox = document.getElementById('modal_doc_preview_box');
+      const previewLink = document.getElementById('modal_doc_preview_link');
+      const taxPreviewBox = document.getElementById('modal_tax_doc_preview_box');
+      const taxPreviewLink = document.getElementById('modal_tax_doc_preview_link');
+      if (docUrl) {
+        previewLink.href = docUrl;
+        previewBox.classList.remove('hidden');
+      } else {
+        previewBox.classList.add('hidden');
+      }
+      const extraDocUrl = getDocPreviewUrl(r.extraDocumentId);
+      if (extraDocUrl) {
+        taxPreviewLink.href = extraDocUrl;
+        taxPreviewBox.classList.remove('hidden');
+      } else {
+        taxPreviewBox.classList.add('hidden');
+      }
+
+      document.getElementById('kycInspectModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeKycModal() {
+      document.getElementById('kycInspectModal').classList.add('hidden');
+    }
+
+    function submitModalDecision(approved) {
+      if (!activeInspectKey) return;
+      const reason = document.getElementById('modal_reject_reason').value.trim();
+      reviewKycDecision(activeInspectKey, approved, reason);
+    }
+
+    /* =========================================================================
+       7. CSV EXPORT
+       ========================================================================= */
+    function exportKycToCSV() {
+      let csv = 'FullName,Email,VerificationType,PrimaryDocumentInfo,SecondaryInfo,Status,SubmittedAt\n';
+      kycRecords.forEach(r => {
+        const values = [r.fullName, r.email, r.type, r.primaryInfo, r.secondaryInfo, r.status, r.submittedAt]
+          .map(value => `"${String(value || '').replace(/"/g, '""')}"`);
+        csv += `${values.join(',')}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotasmart_kyc_verifications_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = String(msg || '');
+      toast.classList.remove('hidden');
+      clearTimeout(window.kycToastTimer);
+      window.kycToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      loadVerificationRequests();
+    });
+  </script>
+</body>
+</html>
